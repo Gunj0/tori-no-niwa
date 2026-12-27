@@ -84,7 +84,7 @@
       nests: [{ egg: 'futsu', left: 5, total: 5 }],
       play: { day: '', n: {}, best: {} }, // ミニゲーム。n は day にごほうびをもらった回数
       keep: 0,              // 自動ごはんが使わずに残しておく、ミニゲームのごほうび
-      pats: {},             // id -> なでた回数
+      full: {},             // id -> なでた回数（ごきげんのゲージが満ちた回数）
       seaSeen: false,       // 「うみべ」が開いた知らせを見たか
       auto: false, sound: true, last: now,
     };
@@ -102,7 +102,7 @@
     s.feathers = int(raw.feathers);
     for (const sp of SPECIES) {
       const n = int(obj(raw.dex)[sp.id], 1e9); if (n) s.dex[sp.id] = n;
-      const pt = int(obj(raw.pats)[sp.id], 1e9); if (pt) s.pats[sp.id] = pt;
+      const pt = raw.full ? int(obj(raw.full)[sp.id], 1e9) : int(num(obj(raw.pats)[sp.id], 1e9) / 25); if (pt) s.full[sp.id] = pt; // pats は手を動かした回数だったころの記録。25回で1回ぶん
       const b = obj(raw.birds)[sp.id];
       if (b) { s.birds[sp.id] = { lv: Math.max(1, int(b.lv, 5000)) }; s.dex[sp.id] = s.dex[sp.id] || 1; }
     }
@@ -136,13 +136,13 @@
   const petValue = (s) => tapValue(s) * 20; // じっくりなでて、ごきげんが満ちたとき
 
   /* なでた回数で決まる、なつき度 */
-  const BONDS = [[0, 'はじめまして'], [30, 'なれてきた'], [150, 'なかよし'], [500, 'だいすき'], [1500, 'しんゆう']];
+  const BONDS = [[0, 'はじめまして'], [2, 'なれてきた'], [8, 'なかよし'], [20, 'だいすき'], [50, 'しんゆう']];
   function bond(s, id) {
-    const n = s.pats[id] || 0; let lv = 0; while (lv < BONDS.length - 1 && n >= BONDS[lv + 1][0]) lv++;
+    const n = s.full[id] || 0; let lv = 0; while (lv < BONDS.length - 1 && n >= BONDS[lv + 1][0]) lv++;
     const next = BONDS[lv + 1]; return { n, lv, name: BONDS[lv][1], next: next ? { left: next[0] - n, name: next[1] } : null };
   }
-  /* 1回なでる。なつき度が上がったら up が true */
-  function pat(s, id) { const a = bond(s, id).lv; s.pats[id] = (s.pats[id] || 0) + 1; const b = bond(s, id); return { ...b, up: b.lv > a }; }
+  /* ゲージが満ちるまで、1回なでた。なつき度が上がったら up が true */
+  function pat(s, id) { const a = bond(s, id).lv; s.full[id] = (s.full[id] || 0) + 1; const b = bond(s, id); return { ...b, up: b.lv > a }; }
 
   function earn(s, n) { s.nuts += n; s.totalEarned += n; }
 

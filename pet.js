@@ -118,14 +118,14 @@
     };
   }
 
-  /* on.bond: 今のなつき度 { n, lv, name, next }。on.pat(): 1回なでたと数え、新しいなつき度を返す。
+  /* on.bond: 今のなつき度 { n, lv, name, next }。on.pat(): ゲージが満ちて1回なでたと数え、新しいなつき度を返す。
      on.sing(強さ): 鳴く。on.happy(): ごきげんが満ちた。返した文字を画面に出す */
   function open(id, name, on) {
     const dlg = document.getElementById('pet'); if (!build[id] || dlg.open) return;
     dlg.innerHTML = `<div class="photo"><canvas tabindex="0" role="img" aria-label="${name}。指やマウスでなでる。矢印キーでもなでられる"></canvas><p class="say" aria-live="polite"></p></div>
       <p class="bond"><b></b><span class="hearts" aria-hidden="true"></span><span class="next"></span></p>
       <div class="petbar"><h2>${name}</h2><div class="meter" role="meter" aria-label="ごきげん" aria-valuemin="0" aria-valuemax="100"><i></i></div><button class="buy">とじる</button></div>
-      <p class="credit">体をなでる。まわりを左右に動かすと、向きが変わります</p>`;
+      <p class="credit">体をなでて、ゲージが満ちると1回。まわりを左右に動かすと、向きが変わります</p>`;
     const q = (s) => dlg.querySelector(s), cv = q('canvas'), say = q('.say');
     q('button').onclick = () => dlg.close();
     dlg.showModal(); cv.focus({ preventScroll: true });
@@ -147,11 +147,16 @@
       const e = document.createElement('span'); e.className = 'heart'; e.textContent = '♥'; e.setAttribute('aria-hidden', 'true');
       e.style.left = 35 + Math.random() * 35 + '%'; e.style.top = 25 + Math.random() * 25 + '%'; q('.photo').append(e); setTimeout(() => e.remove(), 1300);
     }
-    /* 体の幅の半分ほど手を動かすごとに、1回と数える */
-    function count(len) {
+    /* なかよしの鳥は、なでているあいだもハートが出る */
+    function rub(len) {
       rubbed += Math.min(len, 0.3); if (rubbed < 0.8) return; rubbed -= 0.8;
-      B = on.pat(); showBond(); if (B.lv >= 2 && Math.random() < 0.12 + 0.1 * B.lv) heart();
-      if (B.up) { hold = 0; speak(`「${B.name}」になった！`, 2.6); hold = 2.6; on.sing(4); flick = 2; hop = 1.5; for (let i = 0; i < 5; i++) setTimeout(() => dlg.open && q('.photo') && heart(), i * 140); }
+      if (B.lv >= 2 && Math.random() < 0.12 + 0.1 * B.lv) heart();
+    }
+    /* ごきげんのゲージが満ちた。これを1回と数える */
+    function full() {
+      const got = on.happy(); B = on.pat(); showBond(); on.sing(B.up ? 4 : 3); flick = 1 + B.lv * 0.5; if (B.lv > 1) hop = B.lv * 0.7;
+      if (!B.up) { speak(got || '♪♪', 2.2); for (let i = 0; i < B.lv; i++) heart(); return; }
+      hold = 0; speak(`「${B.name}」になった！\n${got}`, 3); hold = 3; hop = 1.5; for (let i = 0; i < 5; i++) setTimeout(() => dlg.open && q('.photo') && heart(), i * 140);
     }
 
     /* 画面の位置から、鳥の体に当たる点をさがす */
@@ -171,12 +176,12 @@
         const N = [st[a + 3], st[a + 4], st[a + 5]], un = V.dot(u, N), soft = Math.min(1, st[a + 9] * 11), k = i * 6 + 3, w = i * 3;
         for (let c = 0; c < 3; c++) { dyn[k + c] += (u[c] - N[c] * un - dyn[k + c]) * g * amt; vel[w + c] += (m[c] * 5 - N[c] * Math.min(len, 0.1) * 5) * g * soft; }
       }
-      touch = 0.5; const gain = Math.min(len, 0.2) * 0.048; mood += gain; calm = Math.min(1, calm + gain * 5 * CALM[B.lv]); count(len);
+      touch = 0.5; const gain = Math.min(len, 0.2) * 0.048; mood += gain; calm = Math.min(1, calm + gain * 5 * CALM[B.lv]); rub(len);
       if (!met) { met = true; if (!B.lv) { shy = 1.2; speak('びくっ'); } } // はじめのうちは、さわると身をすくめる
       const k = shy > 0 ? -1 : LEAN[B.lv]; // なつくほど、手のほうへ頭をよせる
       goal[0] = clamp(-Math.atan2(p[2], Math.max(0.3, p[0] + 0.5)) * 0.7, -0.45, 0.45) * k; goal[1] = clamp((p[1] - 0.3) * 0.3, -0.2, 0.12); goal[2] = clamp(p[2] * 0.5, -0.28, 0.28) * k; nextLook = 1.5;
       if (mood > songAt) { songAt += 0.3; on.sing(B.lv > 2 ? 2 : 1); speak(WORD[B.lv]); flick = 1; if (B.lv > 2) heart(); }
-      if (mood >= 1) { mood = 0; songAt = 0.3; on.sing(3); speak(on.happy() || '♪♪', 2.2); flick = 1 + B.lv * 0.5; if (B.lv > 1) hop = B.lv * 0.7; for (let i = 0; i < B.lv; i++) heart(); }
+      if (mood >= 1) { mood = 0; songAt = 0.3; full(); }
     }
     const pos = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]; };
     const area = q('.photo');

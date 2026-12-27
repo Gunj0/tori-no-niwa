@@ -72,10 +72,12 @@ test('うみべは、ほうおうに出会うと開く。海のたまごから�
   assert.equal(C.SPECIES.every((x) => s.dex[x.id]), true);
   const t = C.sanitize(JSON.parse(JSON.stringify(s)), 0); assert.deepEqual(Object.keys(t.birds).sort(), Object.keys(s.birds).sort()); assert.equal(t.seaSeen, false);
 });
-test('なでた回数で、なつき度が上がる', () => {
-  const s = C.newState(0); s.birds.suzume = { lv: 1 }; assert.deepEqual(C.bond(s, 'suzume'), { n: 0, lv: 0, name: 'はじめまして', next: { left: 30, name: 'なれてきた' } });
-  let ups = 0; for (let i = 0; i < 1500; i++) ups += C.pat(s, 'suzume').up; assert.equal(ups, 4);
-  const t = C.sanitize(JSON.parse(JSON.stringify(s)), 0); assert.deepEqual(C.bond(t, 'suzume'), { n: 1500, lv: 4, name: 'しんゆう', next: null }); assert.equal(C.bond(t, 'toki').n, 0);
+test('なでた回数で、なつき度が上がる。前の数え方の記録は換算する', () => {
+  const s = C.newState(0); s.birds.suzume = { lv: 1 }; assert.deepEqual(C.bond(s, 'suzume'), { n: 0, lv: 0, name: 'はじめまして', next: { left: 2, name: 'なれてきた' } });
+  let ups = 0; for (let i = 0; i < 50; i++) ups += C.pat(s, 'suzume').up; assert.equal(ups, 4);
+  const t = C.sanitize(JSON.parse(JSON.stringify(s)), 0); assert.deepEqual(C.bond(t, 'suzume'), { n: 50, lv: 4, name: 'しんゆう', next: null }); assert.equal(C.bond(t, 'toki').n, 0);
+  const old = JSON.parse(JSON.stringify(C.newState(0))); delete old.full; old.pats = { suzume: 210, toki: 10 }; const u = C.sanitize(old, 0);
+  assert.equal(C.bond(u, 'suzume').n, 8); assert.equal(C.bond(u, 'toki').n, 0); assert.equal(C.bond(C.sanitize(JSON.parse(JSON.stringify(u)), 0), 'suzume').n, 8);
 });
 test('うみべの巣とえさ台は、庭と別', () => {
   const s = C.newState(0); s.nuts = 1e15; s.nests = []; assert.equal(C.buyFac(s, 'feeder2'), false); s.dex.houou = 1; s.fac.nest = 1;

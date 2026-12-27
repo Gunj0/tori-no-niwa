@@ -288,7 +288,7 @@
     auto() { S.auto = !S.auto; toast(S.auto ? '木の実の1割までを使って、自動でごはんをあげます' : '自動ごはんを止めました'); },
     pet(d, b) {
       const v = C.tapValue(S), { x, y, w } = flockOf(d.id).at(d.id); C.earn(S, v); chirp(seedOf(d.id));
-      const k = C.pat(S, d.id); if (k.up) { toast(`${C.BY_ID[d.id].name}と「${k.name}」になった！`); chirp(seedOf(d.id), 5); }
+      const k = C.bond(S, d.id);
       b.classList.remove('pat'); void b.offsetWidth; b.classList.add('pat'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('pat'), 400);
       float(x + (Math.random() * 6 - 3), y - w, '+' + fmt(v) + (k.lv > 1 ? ' ♥' : ''));
     },
