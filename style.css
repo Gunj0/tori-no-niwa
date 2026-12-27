@@ -40,8 +40,11 @@ main { max-width: 1240px; margin: 0 auto; }
 @property --sand { syntax: '<color>'; inherits: true; initial-value: #f0dcae; }
 @property --wet { syntax: '<color>'; inherits: true; initial-value: #d3bb8b; }
 @property --rock1 { syntax: '<color>'; inherits: true; initial-value: #b3aa9d; }
+@property --snow1 { syntax: '<color>'; inherits: true; initial-value: #fbfdff; }
+@property --snow2 { syntax: '<color>'; inherits: true; initial-value: #dfeaf3; }
+@property --sea3 { syntax: '<color>'; inherits: true; initial-value: #5cc9c4; }
 @property --rock2 { syntax: '<color>'; inherits: true; initial-value: #8b8378; }
-.scene.flow { transition: --sky1 5s linear, --sky2 5s linear, --h1 5s linear, --h2 5s linear, --g 5s linear, --sun 5s linear, --l1 5s linear, --l2 5s linear, --bark 5s linear, --pond 5s linear, --star 5s linear, --cloud 5s linear, --sea1 5s linear, --sea2 5s linear, --sand 5s linear, --wet 5s linear, --rock1 5s linear, --rock2 5s linear; }
+.scene.flow { transition: --sky1 5s linear, --sky2 5s linear, --h1 5s linear, --h2 5s linear, --g 5s linear, --sun 5s linear, --l1 5s linear, --l2 5s linear, --bark 5s linear, --pond 5s linear, --star 5s linear, --cloud 5s linear, --sea1 5s linear, --sea2 5s linear, --sand 5s linear, --wet 5s linear, --rock1 5s linear, --rock2 5s linear, --snow1 5s linear, --snow2 5s linear, --sea3 5s linear; }
 .scene { position: relative; aspect-ratio: 4 / 3; overflow: hidden; user-select: none; -webkit-user-select: none; background: linear-gradient(var(--sky1), var(--sky2) 75%); }
 .scenery { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene { --sky1: #7cc4ea; --sky2: #def3f7; --h1: #a5d3b4; --h2: #7fbf8c; --g: #5da565; --sun: #fff3b8; --l1: #3f8d54; --l2: #5cab61; --bark: #76543c; --pond: #8ed0ea; --star: 0; --cloud: .9; }
@@ -56,22 +59,27 @@ main { max-width: 1240px; margin: 0 auto; }
 .perch, .nest, .visitor { position: absolute; background: none; border: 0; padding: 0; }
 .perch { transform: translate(-50%, -97%); touch-action: pan-y pinch-zoom; -webkit-touch-callout: none; }
 .scene { touch-action: pan-y pinch-zoom; }
-.world { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.45, 0, .2, 1); } .land { position: absolute; inset: 0; overflow: hidden; } #sea { left: 100%; right: auto; width: 100%; }
-.scene[data-area="1"] .world { transform: translateX(-100%); }
+.world { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.45, 0, .2, 1); } .land { position: absolute; inset: 0; overflow: hidden; } .land { right: auto; width: 100%; } .land.away { visibility: hidden; }
 .go-area { position: absolute; right: 0; top: 56%; z-index: 4; min-height: 44px; padding: 4px 10px 4px 14px; border: 0; border-radius: 22px 0 0 22px; background: rgba(255, 255, 255, .9); font-size: .85rem; font-weight: 700; box-shadow: 0 1px 5px rgba(12, 32, 26, .3); }
-.go-area[hidden] { display: none; } .scene[data-area="1"] .go-area { right: auto; left: 0; border-radius: 0 22px 22px 0; padding: 4px 14px 4px 10px; }
+.go-area[hidden] { display: none; } .go-area.prev { right: auto; left: 0; border-radius: 0 22px 22px 0; padding: 4px 14px 4px 10px; }
 .go-area.dot::after { content: ""; position: absolute; top: 2px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: #d9402f; }
 .sea1 { fill: var(--sea1); } .sea2 { fill: var(--sea2); } .wet { fill: var(--wet); } .sandy { fill: var(--sand); } .rock1 { fill: var(--rock1); } .rock2 { fill: var(--rock2); }
 .foam { stroke: #fff; stroke-opacity: .8; stroke-width: 6; stroke-linecap: round; fill: none; } .crack { stroke: #1c332c; stroke-opacity: .16; stroke-width: 4; stroke-linecap: round; fill: none; }
+.snow1 { fill: var(--snow1); } .snow2 { fill: var(--snow2); } .sea3 { fill: var(--sea3); } .stem { stroke: var(--l2); stroke-width: 5; stroke-linecap: round; fill: none; }
+.scene { --snow1: #fbfdff; --snow2: #dfeaf3; --sea3: #5cc9c4; }
+.scene[data-time=asa] { --snow1: #fff8f1; --snow2: #e6e6ef; --sea3: #7fd0c8; }
+.scene[data-time=yu] { --snow1: #f6d3c0; --snow2: #cfa9b0; --sea3: #b58f8f; }
+.scene[data-time=yoru] { --snow1: #8fa5c4; --snow2: #6b82a6; --sea3: #2c6b80; }
+.flake { animation: snow 9s linear infinite; animation-delay: calc(var(--i) * -1.7s); } @keyframes snow { from { transform: translate(0, -120px); opacity: 0; } 15%, 80% { opacity: 1; } to { transform: translate(30px, 260px); opacity: 0; } }
 .scene { --sea1: #6db9dc; --sea2: #4f9fca; --sand: #f0dcae; --wet: #d3bb8b; --rock1: #b3aa9d; --rock2: #8b8378; }
 .scene[data-time=asa] { --sea1: #93c4dd; --sea2: #6ea9cb; --sand: #f4dfb9; }
 .scene[data-time=yu] { --sea1: #d39a86; --sea2: #8d6f97; --sand: #dcae80; --wet: #a98068; --rock1: #a58578; --rock2: #765f63; }
 .scene[data-time=yoru] { --sea1: #32527f; --sea2: #263f69; --sand: #6d7280; --wet: #4d5568; --rock1: #596578; --rock2: #3d475b; }
-.perch:is([data-zone=wave]) .face { clip-path: inset(-80% -60% 12% -60%); }
-.pair { display: flex; justify-content: center; } .pair .bird { width: 110px; margin: 10px; }
+.perch:is([data-zone=wave], [data-zone=lake]) .face { clip-path: inset(-80% -60% 12% -60%); }
+.pair { display: flex; justify-content: center; flex-wrap: wrap; } .pair .bird { width: 27%; max-width: 110px; margin: 10px 2%; }
 .flock { position: absolute; inset: 0; isolation: isolate; }
 /* 鳥が隠れないよう、いつも鳥の後ろに置く */
-.feeder { position: absolute; left: 37.5%; top: 84.3%; width: 12.5%; transform: translate(-50%, -100%); z-index: 0; pointer-events: none; } #feeder2 { left: 51%; top: 87%; } .feeder svg { display: block; width: 100%; }
+.feeder { position: absolute; left: 37.5%; top: 84.3%; width: 12.5%; transform: translate(-50%, -100%); z-index: 0; pointer-events: none; } #land1 .feeder { left: 51%; top: 87%; } #land2 .feeder { left: 55%; top: 99%; } #land3 .feeder { left: 54%; } #land4 .feeder { left: 50%; top: 86%; } .feeder svg { display: block; width: 100%; }
 .face { display: block; } .left .face { transform: scaleX(-1); }
 .flap { display: none; transform-origin: 48px 57px; } .fly .flap { display: block; animation: beat .13s ease-in-out infinite alternate; }
 .spread { display: none; transform-origin: 30px 52px; } .fly .spread { display: block; animation: glide .34s ease-in-out infinite alternate; } .fly .folded { display: none; }

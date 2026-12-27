@@ -28,7 +28,7 @@
     { id: 'toki', name: 'トキ', r: 3, note: '翼の内側はうすい朱色。この色を「とき色」とよぶ。' },
     { id: 'inuwashi', name: 'イヌワシ', r: 3, note: '翼を広げると約2メートル。山の空の王さま。' },
     { id: 'houou', name: 'ほうおう', r: 4, note: '16種の鳥と出会った庭にだけ、舞いおりるという。' },
-    // ここから「うみべ」の鳥。ほうおうに出会うと行けるようになる
+    // ここからは、ほうおうに出会うと行ける場所の鳥。うみべ
     { id: 'umineko', name: 'ウミネコ', r: 0, area: 1, note: '「ミャーオ」とネコのような声で鳴く。尾の黒い帯が目じるし。' },
     { id: 'chidori', name: 'コチドリ', r: 0, area: 1, note: '目のまわりに金色の輪。けがをしたふりをして、敵を巣から遠ざける。' },
     { id: 'isohiyo', name: 'イソヒヨドリ', r: 1, area: 1, note: '海辺の岩場で、すんだ声でさえずる。青と赤茶色なのはオス。' },
@@ -37,9 +37,30 @@
     { id: 'miyakodori', name: 'ミヤコドリ', r: 2, area: 1, note: '長くて赤いくちばしで、二枚貝をじょうずにこじ開ける。' },
     { id: 'misago', name: 'ミサゴ', r: 3, area: 1, note: '魚をとるタカ。空中でねらいをつけ、足から水に飛びこむ。' },
     { id: 'etopirika', name: 'エトピリカ', r: 3, area: 1, note: '名前はアイヌ語で「くちばしが美しい」。海にもぐって魚をとる。' },
+    // しつげん
+    { id: 'magamo', name: 'マガモ', r: 0, area: 2, note: '冬に北の国から渡ってくる。つやつやの緑の頭は、オスのしるし。' },
+    { id: 'kaitsuburi', name: 'カイツブリ', r: 0, area: 2, note: 'もぐるのがとても得意。水草を集めて、水に浮かぶ巣をつくる。' },
+    { id: 'yoshikiri', name: 'オオヨシキリ', r: 1, area: 2, note: 'ヨシの茎にとまり、「ギョギョシ」とにぎやかに歌う夏の鳥。' },
+    { id: 'ooban', name: 'オオバン', r: 1, area: 2, note: '真っ黒な体に白いくちばし。足の指には、泳ぐためのひれがある。' },
+    { id: 'ohakucho', name: 'オオハクチョウ', r: 2, area: 2, note: '冬になると、家族で北の国から渡ってくる。くちばしの黄色が目じるし。' },
+    { id: 'kounotori', name: 'コウノトリ', r: 3, area: 2, note: '声のかわりに、くちばしをカタカタ鳴らす。一度は日本の空から姿を消した。' },
+    // ゆきやま
+    { id: 'uso', name: 'ウソ', r: 0, area: 3, note: '「フィー」と口笛のように鳴く。名前も、口笛をさす昔の言葉から。' },
+    { id: 'hoshigarasu', name: 'ホシガラス', r: 0, area: 3, note: '体の白い点が星のよう。ハイマツの実をあちこちにたくわえる。' },
+    { id: 'kikuitadaki', name: 'キクイタダキ', r: 1, area: 3, note: '日本でいちばん小さな鳥のなかま。頭に菊の花びらのような黄色い羽。' },
+    { id: 'ginzanmashiko', name: 'ギンザンマシコ', r: 2, area: 3, note: '雪の似合う赤い鳥。北国の高い山で、ハイマツの実を食べる。' },
+    { id: 'kumagera', name: 'クマゲラ', r: 2, area: 3, note: '日本でいちばん大きなキツツキ。真っ黒な体に、赤いぼうし。' },
+    { id: 'shirofukuro', name: 'シロフクロウ', r: 3, area: 3, note: '北極のまわりでくらす、雪のように白いフクロウ。昼間も活動する。' },
+    // みなみのしま
+    { id: 'shirogashira', name: 'シロガシラ', r: 0, area: 4, note: '沖縄の町や畑でおなじみ。頭の後ろの白い羽が目じるし。' },
+    { id: 'kinbato', name: 'キンバト', r: 1, area: 4, note: '南の島の森を歩く小さなハト。翼が緑色にきらきら光る。' },
+    { id: 'akahige', name: 'アカヒゲ', r: 1, area: 4, note: '南の島の歌い手。学名は、コマドリと取りちがえて「コマドリ」とつけられた。' },
+    { id: 'akashobin', name: 'アカショウビン', r: 2, area: 4, note: '火のように赤いカワセミのなかま。「キョロロロー」と森にひびく。' },
+    { id: 'rurikakesu', name: 'ルリカケス', r: 2, area: 4, note: '奄美大島とそのまわりにだけすむ、るり色と栗色の鳥。' },
+    { id: 'yanbarukuina', name: 'ヤンバルクイナ', r: 3, area: 4, note: '沖縄島の北の森にだけすむ。ほとんど飛べず、すばやく走る。' },
   ];
-  const AREAS = ['にわ', 'うみべ'], areaOf = (x) => x.area || 0;
-  const baseOf = (id) => RARITY[BY_ID[id].r].base * (areaOf(BY_ID[id]) ? 40 : 1);
+  const AREAS = ['にわ', 'うみべ', 'しつげん', 'ゆきやま', 'みなみのしま'], AREA_BASE = [1, 40, 80, 150, 280], areaOf = (x) => x.area || 0;
+  const baseOf = (id) => RARITY[BY_ID[id].r].base * AREA_BASE[areaOf(BY_ID[id])];
   const BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
 
   const EGGS = [
@@ -49,13 +70,16 @@
     { id: 'niji', name: 'にじのたまご', cost: 2e8, grow: 1.3, time: 3600, odds: [0, 0, 35, 65], color: '#f7c3d6', spot: '#8b6fd0' },
     { id: 'shio', name: 'しおかぜのたまご', area: 1, cost: 1e9, grow: 1.25, time: 1800, odds: [44, 40, 15, 1], color: '#d5ecee', spot: '#5b93a5' },
     { id: 'oki', name: 'おきのたまご', area: 1, cost: 3e10, grow: 1.3, time: 3600, odds: [0, 24, 46, 30], color: '#5d8fc4', spot: '#e9f3fa' },
+    { id: 'numa', name: 'あさつゆのたまご', area: 2, cost: 5e9, grow: 1.28, time: 2400, odds: [40, 34, 19, 7], color: '#dfe8b8', spot: '#7f9a4e' },
+    { id: 'yuki', name: 'こなゆきのたまご', area: 3, cost: 2e10, grow: 1.28, time: 2700, odds: [40, 26, 26, 8], color: '#f2f7fb', spot: '#9db8d6' },
+    { id: 'minami', name: 'たいようのたまご', area: 4, cost: 8e10, grow: 1.28, time: 3000, odds: [34, 34, 24, 8], color: '#ffd9a0', spot: '#e2703a' },
   ];
   const EGG_BY_ID = Object.fromEntries(EGGS.map((e) => [e.id, e]));
   const LEGEND_WEIGHT = 20;
 
   const FACILITIES = [
     { id: 'feeder', name: 'えさ台', cost: 150, grow: 3, max: 40, text: (l) => `木の実の集まり ×${(1.2 ** l).toFixed(2)}` },
-    { id: 'feeder2', name: 'うみべのえさ台', area: 1, cost: 5e8, grow: 3, max: 30, text: (l) => `うみべの鳥の木の実 ×${(1.2 ** l).toFixed(2)}` },
+    ...[5e8, 2.5e9, 1e10, 4e10].map((cost, i) => ({ id: 'feeder' + (i + 2), name: AREAS[i + 1] + 'のえさ台', area: i + 1, cost, grow: 3, max: 30, text: (l) => `${AREAS[i + 1]}の鳥の木の実 ×${(1.2 ** l).toFixed(2)}` })),
     { id: 'bath', name: '水あび場', cost: 60, grow: 2, max: 25, text: (l) => `なでるたびに、毎秒ぶんの${10 + l * 5}%` },
     { id: 'warm', name: 'ひだまりの巣', cost: 400, grow: 2.4, max: 15, text: (l) => `たまごをあたためる時間 −${Math.round((1 - 0.92 ** l) * 100)}%` },
     { id: 'nest', name: '巣をふやす', cost: 2500, grow: 40, max: 2, text: (l) => `場所ごとに${1 + l}こまであたためられる` },
@@ -85,7 +109,7 @@
       play: { day: '', n: {}, best: {} }, // ミニゲーム。n は day にごほうびをもらった回数
       keep: 0,              // 自動ごはんが使わずに残しておく、ミニゲームのごほうび
       full: {},             // id -> なでた回数（ごきげんのゲージが満ちた回数）
-      seaSeen: false,       // 「うみべ」が開いた知らせを見たか
+      areaSeen: 1,          // 開いた知らせを見た場所の数（1は庭だけ）
       auto: false, sound: true, last: now,
     };
   }
@@ -113,13 +137,13 @@
       .map((n) => { const total = num(n.total, 3600) || EGG_BY_ID[n.egg].time; return { egg: n.egg, total, left: num(n.left, total) }; });
     const pl = obj(raw.play); s.play.day = typeof pl.day === 'string' ? pl.day.slice(0, 10) : '';
     for (const p of PLAYS) { s.play.n[p.id] = int(obj(pl.n)[p.id], PLAY_A_DAY); s.play.best[p.id] = int(obj(pl.best)[p.id], 1e9); }
-    s.keep = num(raw.keep, s.nuts); s.seaSeen = raw.seaSeen === true; s.auto = raw.auto === true; s.sound = raw.sound !== false;
+    s.keep = num(raw.keep, s.nuts); s.areaSeen = Math.max(1, int(raw.areaSeen, AREAS.length) || (raw.seaSeen === true ? 2 : 1)); s.auto = raw.auto === true; s.sound = raw.sound !== false;
     s.last = num(raw.last) || now;
     return s;
   }
 
   const facLv = (s, id) => s.fac[id] || 0;
-  const nestCount = (s) => 1 + facLv(s, 'nest'); // にわ・うみべ、それぞれの巣の数
+  const nestCount = (s) => 1 + facLv(s, 'nest'); // 場所ごとの巣の数
   const nestArea = (n) => areaOf(EGG_BY_ID[n.egg]), sameArea = (a, b) => nestArea(a) === nestArea(b);
   const nestFree = (s, area) => nestCount(s) - s.nests.filter((n) => nestArea(n) === area).length;
   const stars = (s, id) => Math.min(STAR_MAX, Math.max(0, (s.dex[id] || 0) - 1));
@@ -128,7 +152,7 @@
   const levelPower = (lv) => lv * 1.5 ** Math.floor(lv / 10);
   function birdRate(s, id) {
     const b = s.birds[id]; if (!b) return 0;
-    return baseOf(id) * levelPower(b.lv) * (1 + 0.25 * stars(s, id)) * globalMult(s) * (areaOf(BY_ID[id]) ? 1.2 ** facLv(s, 'feeder2') : 1);
+    return baseOf(id) * levelPower(b.lv) * (1 + 0.25 * stars(s, id)) * globalMult(s) * (areaOf(BY_ID[id]) ? 1.2 ** facLv(s, 'feeder' + (areaOf(BY_ID[id]) + 1)) : 1);
   }
   const rate = (s) => Object.keys(s.birds).reduce((a, id) => a + birdRate(s, id), 0);
   const tapValue = (s) => 1 + rate(s) * (0.1 + 0.05 * facLv(s, 'bath'));

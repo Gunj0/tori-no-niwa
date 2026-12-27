@@ -23,14 +23,34 @@
     wave: (r) => [between(r, 90, 440), between(r, 428, 446)],
     shore: (r) => [between(r, 90, 560), between(r, 494, 510)],
     sand: (r) => [between(r, 80, 480), between(r, 556, 588)],
+    // しつげん
+    snag: (r) => [between(r, 580, 745), 236],
+    reed: (r) => [[76, 372], [128, 344], [184, 376]][Math.floor(r() * 3)],
+    plank: (r) => [between(r, 470, 740), 446],
+    lake: (r) => [between(r, 100, 480), between(r, 490, 524)],
+    bank: (r) => [between(r, 80, 480), between(r, 570, 590)],
+    // ゆきやま
+    firUp: (r) => [between(r, 75, 285), 226],
+    firLow: (r) => [between(r, 70, 330), 346],
+    ridge: (r) => [between(r, 560, 740), 336],
+    snowB: (r) => [between(r, 90, 560), between(r, 486, 504)],
+    snowF: (r) => [between(r, 80, 480), between(r, 560, 588)],
+    // みなみのしま
+    gajuUp: (r) => [between(r, 330, 620), 216],
+    gajuLow: (r) => [between(r, 370, 620), 346],
+    leafB: (r) => [between(r, 90, 560), between(r, 490, 506)],
+    leafF: (r) => [between(r, 80, 480), between(r, 560, 588)],
   };
-  const TREE = ['up', 'low'], GROUND = ['back', 'front', 'shore', 'sand'], WATER = ['pond', 'wave'];
+  const TREE = ['up', 'low'], GROUND = ['back', 'front', 'shore', 'sand', 'plank', 'bank', 'snowB', 'snowF', 'leafB', 'leafF'], WATER = ['pond', 'wave', 'lake'];
   const HABITAT = {
     suzume: [...TREE, ...GROUND], mejiro: TREE, shijukara: [...TREE, 'back'], tsubame: [...TREE, 'twig'], uguisu: TREE,
     yamagara: [...TREE, 'back'], sekirei: GROUND, ruribitaki: [...TREE, 'back'], kawasemi: ['low'], shimaenaga: TREE,
     oshidori: ['pond', 'pond', 'back'], fukuro: ['up'], raicho: GROUND, tancho: ['back', 'pond'], toki: ['back', 'pond'], inuwashi: ['up', 'twig'], houou: ['twig', 'up'],
     umineko: ['cliff', 'rock', 'wave', 'shore', 'sand'], chidori: ['shore', 'sand'], isohiyo: ['cliff', 'ledge', 'rock'], aosagi: ['shore', 'rock'],
     umiu: ['rock', 'ledge', 'cliff'], miyakodori: ['shore', 'sand'], misago: ['cliff', 'ledge'], etopirika: ['ledge', 'cliff', 'wave'],
+    magamo: ['lake', 'lake', 'bank'], kaitsuburi: ['lake'], yoshikiri: ['reed', 'snag'], ooban: ['lake', 'bank'], ohakucho: ['lake', 'lake', 'bank'], kounotori: ['plank', 'bank'],
+    uso: ['firUp', 'firLow', 'snowB'], hoshigarasu: ['firUp', 'ridge', 'snowB'], kikuitadaki: ['firUp', 'firLow'], ginzanmashiko: ['firLow', 'ridge', 'snowF'], kumagera: ['firUp', 'firLow'], shirofukuro: ['ridge', 'snowF'],
+    shirogashira: ['gajuUp', 'gajuLow', 'leafB'], kinbato: ['leafB', 'leafF', 'gajuLow'], akahige: ['gajuLow', 'leafB'], akashobin: ['gajuUp', 'gajuLow'], rurikakesu: ['gajuUp', 'gajuLow', 'leafF'], yanbarukuina: ['leafB', 'leafF'],
   };
 
   /* 幅は庭の幅に対する%。横に4割ほど重なるまでは許す */
@@ -45,10 +65,11 @@
     }
     return null;
   }
-  function moveKind(from, to) {
+  const RUNNER = ['yanbarukuina']; // 飛べない鳥
+  function moveKind(from, to, id) {
     const d = Math.hypot(to.x - from.x, to.y - from.y), g = (z) => GROUND.includes(z);
     if (from.zone === to.zone && WATER.includes(to.zone)) return 'swim';
-    if (g(from.zone) && g(to.zone) && d < 230) return 'walk';
+    if (g(from.zone) && g(to.zone) && (d < 230 || RUNNER.includes(id))) return 'walk';
     if (from.zone === to.zone && d < 130) return 'hop';
     return 'fly';
   }
@@ -86,13 +107,14 @@
       b.next = now + rest();
       if (!to) return;
       if (still.matches) { Object.assign(b, to); place(b); wet(b, true); return; }
-      const kind = moveKind(b, to), d = Math.hypot(to.x - b.x, to.y - b.y);
-      b.move = { kind, to, x: b.x, y: b.y, t: 0, dur: Math.max(kind === 'fly' ? 900 : 400, d / SPEED[kind] * 1000), hops: Math.max(1, Math.round(d / 30)), arc: Math.min(90, 25 + d * 0.15) };
+      const kind = moveKind(b, to, b.id), d = Math.hypot(to.x - b.x, to.y - b.y);
+      b.move = { kind, to, x: b.x, y: b.y, t: 0, dur: Math.max(kind === 'fly' ? 900 : 400, d / SPEED[kind] / (RUNNER.includes(b.id) ? 2 : 1) * 1000), hops: Math.max(1, Math.round(d / 30)), arc: Math.min(90, 25 + d * 0.15) };
       face(b, to.x < b.x); b.el.classList.add(kind); wet(b, kind === 'swim');
     }
-    let last = 0;
+    let last = 0, off = 0; // off: 見えていない場所は、時刻を止めておく
     function frame(now) {
       const dt = Math.min(50, now - last); last = now;
+      if (off) { requestAnimationFrame(frame); return; }
       for (const b of birds.values()) {
         if (b.held) continue;
         const m = b.move;
@@ -109,6 +131,10 @@
     requestAnimationFrame((t) => { last = t; frame(t); });
     return {
       sync,
+      sleep(on) {
+        if (on && !off) off = performance.now();
+        else if (!on && off) { const d = performance.now() - off; off = 0; for (const b of birds.values()) b.next += d; }
+      },
       hold(id, on) { const b = birds.get(id); if (b) b.held = on; },
       at(id) { const b = birds.get(id); return b && { x: b.x / 8, y: (b.y - b.lift) / 6, w: b.w }; },
     };

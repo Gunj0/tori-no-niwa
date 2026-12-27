@@ -56,36 +56,43 @@
   const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 
   /* ---- 庭 ---- */
-  $('scenery').innerHTML = A.SCENE; $('seascape').innerHTML = A.SEA;
-  const flocks = ['flock', 'flock2'].map((h) => window.Flock.create({
-    host: $(h), make: (id, st) => A.bird(id, st, true), size: (id) => A.SPOTS[id][2], name: (id) => C.BY_ID[id].name,
+  $('world').innerHTML = A.SCENES.map((s, a) => `<div class="land" id="land${a}" style="left:${a * 100}%">${s}<div class="flock"><div class="feeder"></div></div><div class="nests"></div></div>`).join('');
+  const lands = A.SCENES.map((s, a) => $('land' + a)), part = (a, c) => lands[a].querySelector('.' + c);
+  const flocks = lands.map((l, a) => window.Flock.create({
+    host: part(a, 'flock'), make: (id, st) => A.bird(id, st, true), size: (id) => A.SPOTS[id][2], name: (id) => C.BY_ID[id].name,
     home: (id) => ({ zone: window.Flock.HABITAT[id][0], x: A.SPOTS[id][0], y: A.SPOTS[id][1] }),
   }));
   const areaOf = (id) => C.areaOf(C.BY_ID[id]), flockOf = (id) => flocks[areaOf(id)];
-  /* にわ(0)と、うみべ(1)。横にすべらせて行き来する */
-  let area = 0;
+  /* 場所は横にならんでいて、すべらせて行き来する。見えていない場所は止めておく */
+  let area = 0, restT = 0;
+  const restLands = () => lands.forEach((l, a) => { l.classList.toggle('away', a !== area); flocks[a].sleep(a !== area); });
   function goArea(a) {
-    if (a === area || !C.areaOpen(S, a)) return;
-    area = a; $('scene').dataset.area = a; $('garden').inert = a === 1; $('sea').inert = a === 0; $('fx').innerHTML = '';
+    if (a === area || !lands[a] || !C.areaOpen(S, a)) return;
+    lands.forEach((l, i) => { if (i >= Math.min(a, area) && i <= Math.max(a, area)) l.classList.remove('away'); l.inert = i !== a; });
+    area = a; flocks[a].sleep(false); $('world').style.transform = `translateX(${-100 * a}%)`; $('fx').innerHTML = '';
+    clearTimeout(restT); restT = setTimeout(restLands, 900);
   }
   function drawArea() {
     if (!C.areaOpen(S, area)) goArea(0);
-    const b = $('go'); b.hidden = !C.areaOpen(S, 1); if (b.hidden) return;
-    set(b, area ? '‹ にわ' : 'うみべ ›'); b.setAttribute('aria-label', C.AREAS[1 - area] + 'へ行く');
-    b.classList.toggle('dot', S.nests.some((n) => n.left <= 0 && C.nestArea(n) !== area));
+    for (const [id, d] of [['prev', -1], ['go', 1]]) { // その向きのどこかに、かえりそうなたまごがあれば印をつける
+      const b = $(id), to = area + d; b.hidden = !C.AREAS[to] || !C.areaOpen(S, to); if (b.hidden) continue;
+      set(b, d < 0 ? '‹ ' + C.AREAS[to] : C.AREAS[to] + ' ›'); b.setAttribute('aria-label', C.AREAS[to] + 'へ行く');
+      b.classList.toggle('dot', S.nests.some((n) => n.left <= 0 && (C.nestArea(n) - area) * d > 0));
+    }
   }
+  lands.forEach((l, i) => { l.inert = i !== 0; }); restLands();
   let sceneKey = '';
   function drawScene() {
     const time = C.dayPhase(Date.now()); if ($('scene').dataset.time !== time) $('scene').dataset.time = time;
     const ids = Object.keys(S.birds).sort();
-    const fs = ['feeder', 'feeder2'].map((f) => A.feederStage(C.facLv(S, f))), key = fs + '|' + ids.map((i) => i + C.stage(S.birds[i].lv)).join() + '|' + S.nests.map((n) => n.egg + (n.left > 0)).join() + C.nestCount(S);
+    const fs = lands.map((l, a) => A.feederStage(C.facLv(S, a ? 'feeder' + (a + 1) : 'feeder'))), key = fs + '|' + ids.map((i) => i + C.stage(S.birds[i].lv)).join() + '|' + S.nests.map((n) => n.egg + (n.left > 0)).join() + C.nestCount(S);
     if (key === sceneKey) return;
     sceneKey = key;
     const focus = document.activeElement && document.activeElement.dataset.key;
-    ['feeder', 'feeder2'].forEach((f, a) => { const e = $(f); if (e.dataset.stage !== String(fs[a])) { e.dataset.stage = fs[a]; e.innerHTML = fs[a] ? A.feeder(fs[a], a === 1) : ''; } });
+    fs.forEach((f, a) => { const e = part(a, 'feeder'); if (e.dataset.stage !== String(f)) { e.dataset.stage = f; e.innerHTML = f ? A.feeder(f, a) : ''; } });
     flocks.forEach((f, a) => f.sync(ids.filter((id) => areaOf(id) === a).map((id) => ({ id, stage: C.stage(S.birds[id].lv) }))));
-    ['nests', 'nests2'].forEach((host, a) => { const mine = S.nests.map((n, i) => i).filter((i) => C.nestArea(S.nests[i]) === a);
-    $(host).innerHTML = A.NESTS.slice(0, C.nestCount(S)).map(([x, y], k) => {
+    lands.forEach((l, a) => { const mine = S.nests.map((n, i) => i).filter((i) => C.nestArea(S.nests[i]) === a);
+    part(a, 'nests').innerHTML = A.NESTS.slice(0, C.nestCount(S)).map(([x, y], k) => {
       const i = mine[k], n = S.nests[i], pos = `style="left:${x / 8}%;top:${y / 6}%"`;
       if (!n) return `<div class="nest empty" ${pos}>${A.nest}</div>`;
       return `<button class="nest ${n.left > 0 ? 'warm' : 'ready'}" data-act="nest" data-i="${i}" data-key="n${i}" aria-label="${C.EGG_BY_ID[n.egg].name}${n.left > 0 ? 'をあたためる' : 'をかえす'}" ${pos}><span class="tag"></span>${A.egg(C.EGG_BY_ID[n.egg])}${A.nest}</button>`;
@@ -97,17 +104,18 @@
   function goal() {
     const birds = Object.values(S.birds), top = Math.max(0, ...birds.map((b) => b.lv));
     const hot = S.nests.filter((n) => n.left <= 0);
-    if (hot.length) return `たまごがかえりそう！ ${hot.every((n) => C.nestArea(n)) ? 'うみべの' : ''}巣をタップしよう`;
+    if (hot.length) return `たまごがかえりそう！ ${C.areaOpen(S, 1) ? C.AREAS[C.nestArea(hot.find((n) => C.nestArea(n) === area) || hot[0])] + 'の' : ''}巣をタップしよう`;
     if (!birds.length) return '巣のたまごをタップして、あたためよう';
     if (birds.length === 1 && top < 3) return '鳥をなでて木の実をあつめ、「そだてる」でごはんをあげよう';
     if (birds.length < 3) return '「たまご」で新しいたまごをむかえよう';
     if (!C.facLv(S, 'feeder')) return '「にわ」でえさ台をつくろう';
     if (top < C.ADULT) return `Lv.${C.ADULT}まで育てて、成鳥にしよう`;
-    const left = C.SPECIES.filter((s) => s.r < 4 && !C.areaOf(s) && !S.dex[s.id]).length, sea = C.SPECIES.filter((s) => C.areaOf(s) && !S.dex[s.id]).length;
+    const left = C.SPECIES.filter((s) => s.r < 4 && !C.areaOf(s) && !S.dex[s.id]).length;
+    const far = C.AREAS.map((n, a) => ({ n, a, all: C.SPECIES.filter((s) => C.areaOf(s) === a) })).map((g) => ({ ...g, left: g.all.filter((s) => !S.dex[s.id]).length })).find((g) => g.a && g.left);
     if (left) return `まだ見ぬ鳥はあと${left}種。いろいろなたまごをかえそう`;
     if (!S.dex.houou) return 'にじのたまごから、伝説の鳥が生まれるかもしれない';
-    if (sea === 8) return '「しおかぜのたまご」をかえして、うみべに鳥をよぼう';
-    if (sea) return `うみべの、まだ見ぬ鳥はあと${sea}種。「おきのたまご」からは、まぼろしの鳥も`;
+    if (far && far.left === far.all.length) return `「${C.EGGS.find((e) => C.areaOf(e) === far.a).name}」をかえして、${far.n}に鳥をよぼう`;
+    if (far) return `${far.n}の、まだ見ぬ鳥はあと${far.left}種`;
     return 'すべての鳥と出会った！ ★をふやして、もっとにぎやかな庭に';
   }
 
@@ -265,7 +273,7 @@
   }
   let press = null, longPressed = false;
   const release = () => { if (press) { clearTimeout(press.t); flockOf(press.id).hold(press.id, false); press = null; } };
-  for (const h of ['flock', 'flock2']) $(h).addEventListener('pointerdown', (e) => {
+  for (const l of lands) l.querySelector('.flock').addEventListener('pointerdown', (e) => {
     const b = e.target.closest('.perch'); release(); longPressed = false; if (!b || e.button) return;
     const id = b.dataset.id; flockOf(id).hold(id, true); // 押しているあいだは飛んでいかない
     press = { id, x: e.clientX, y: e.clientY, t: setTimeout(() => { longPressed = true; release(); petOpen(id); }, 450) };
@@ -279,15 +287,15 @@
   addEventListener('pointerup', (e) => {
     if (!swipe) return; const dx = e.clientX - swipe[0], dy = e.clientY - swipe[1]; swipe = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 2 || $('pet').open) return;
-    longPressed = true; goArea(dx < 0 ? 1 : 0); render();
+    longPressed = true; goArea(area + (dx < 0 ? 1 : -1)); render();
   });
   addEventListener('pointercancel', () => { swipe = null; });
 
   const ACT = {
     nade(d) { $('dlg').close(); petOpen(d.id); },
     tab(d) { tab = d.id; },
-    area() { goArea(1 - area); },
-    toSea() { $('dlg').close(); goArea(1); tab = 'eggs'; },
+    area(d) { goArea(area + +d.d); },
+    visit(d) { $('dlg').close(); goArea(+d.id); tab = 'eggs'; },
     play(d) { playOpen(d.id); },
     want(d) { want = d.id === 'max' ? 'max' : +d.id; },
     auto() { S.auto = !S.auto; toast(S.auto ? '木の実の1割までを使って、自動でごはんをあげます' : '自動ごはんを止めました'); },
@@ -309,7 +317,7 @@
       const z = C.stage(b.lv); if (z === a) voice(d.id, 'chip', 0.04);
       if (z > a) { toast(`${C.BY_ID[d.id].name}が${STAGE[z]}に育った！`); voice(d.id, 'song'); }
     },
-    egg(d) { if (C.buyEgg(S, d.id)) toast(`${C.EGG_BY_ID[d.id].name}を${C.areaOf(C.EGG_BY_ID[d.id]) ? 'うみべの' : ''}巣においた`); },
+    egg(d) { if (C.buyEgg(S, d.id)) toast(`${C.EGG_BY_ID[d.id].name}を${C.areaOpen(S, 1) ? C.AREAS[C.areaOf(C.EGG_BY_ID[d.id])] + 'の' : ''}巣においた`); },
     fac(d) { C.buyFac(S, d.id); },
     dex(d) {
       const s = C.BY_ID[d.id], n = S.dex[d.id];
@@ -353,10 +361,11 @@
       const over = r.elapsed > C.offlineCap(S);
       dialog(`<h2>おかえりなさい</h2><p>${fmtTime(r.elapsed)}のあいだに、鳥たちが</p><p class="big">${A.NUT}${fmt(r.gained)}</p><p>の木の実を集めました。</p>${over ? `<p>集められるのは${C.offlineCap(S) / 3600}時間ぶんまで。「夜のあかり」でのばせます。</p>` : ''}<div class="acts">${close}</div>`);
     }
-    if (C.areaOpen(S, 1) && !S.seaSeen && !document.querySelector('dialog[open]')) {
-      S.seaSeen = true; save(); chirp(6, 6);
-      dialog(`<h2>「うみべ」が開いた！</h2><p>ほうおうの羽ばたきで、東の空がひらけました。庭の先に、海が広がっています。</p><div class="pop pair">${A.bird('umineko')}${A.bird('etopirika')}</div>
-        <p>「しおかぜのたまご」から、海の鳥が8種、新しくうまれます。</p><div class="acts"><button class="buy wide" data-act="toSea">うみべへ行く</button><button class="plain" data-act="close">あとで</button></div>`);
+    if (C.areaOpen(S, 1) && S.areaSeen < C.AREAS.length && !document.querySelector('dialog[open]')) {
+      const from = S.areaSeen, names = C.AREAS.slice(from), birds = C.SPECIES.filter((s) => C.areaOf(s) >= from).length; S.areaSeen = C.AREAS.length; save(); chirp(6, 6);
+      dialog(`<h2>${names.length}つの場所が開いた！</h2><p>ほうおうの羽ばたきで、遠くの空までひらけました。庭の先に${names.map((n) => `「${n}」`).join('')}が広がっています。</p>
+        <div class="pop pair">${names.map((n, i) => A.bird(C.SPECIES.find((s) => C.areaOf(s) === from + i).id)).join('')}</div>
+        <p>それぞれの場所のたまごから、あわせて${birds}種の鳥が新しくうまれます。</p><div class="acts"><button class="buy wide" data-act="visit" data-id="${from}">${names[0]}へ行く</button><button class="plain" data-act="close">あとで</button></div>`);
     }
     visitor(Math.min(r.elapsed, 1)); render();
   }
