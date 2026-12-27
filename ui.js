@@ -74,6 +74,7 @@
   }
   function drawArea() {
     if (!C.areaOpen(S, area)) goArea(0);
+    set($('place'), C.AREAS[area]);
     for (const [id, d] of [['prev', -1], ['go', 1]]) { // その向きのどこかに、かえりそうなたまごがあれば印をつける
       const b = $(id), to = area + d; b.hidden = !C.AREAS[to] || !C.areaOpen(S, to); if (b.hidden) continue;
       set(b, d < 0 ? '‹ ' + C.AREAS[to] : C.AREAS[to] + ' ›'); b.setAttribute('aria-label', C.AREAS[to] + 'へ行く');
