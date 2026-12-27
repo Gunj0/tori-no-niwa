@@ -142,7 +142,6 @@
   }
 
   const NUT = '<svg class="nut" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10C5 17 9 21 12 22C15 21 19 17 19 10Z" fill="#c67a35"/><path d="M3 10C3 5 7 3 12 3S21 5 21 10Q12 13 3 10Z" fill="#6f4a2a"/><path d="M12 4V1" stroke="#6f4a2a" stroke-width="2" stroke-linecap="round"/></svg>';
-  const FEATHER = '<svg class="nut" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 9 11 3 21 3C21 13 15 19 6 18Z" fill="#3aa58c"/><path d="M9 17.6C15 17 19 12 21 3C15 5 11 9 9 17.6Z" fill="#8b6fd0"/><path d="M3 22L16 8" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>';
 
   /* 庭の背景 800×600 */
   const leaf = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
@@ -171,5 +170,5 @@
     tancho: [330, 492, 19], toki: [452, 486, 17], raicho: [572, 488, 13.5], oshidori: [150, 556, 16], suzume: [350, 584, 12.5], sekirei: [456, 580, 13], houou: [742, 206, 15] };
   const NESTS = [[556, 590], [656, 590], [752, 590]];
 
-  window.Art = { bird, feeder, feederStage, egg, nest, NUT, FEATHER, SCENE, SPOTS, NESTS };
+  window.Art = { bird, feeder, feederStage, egg, nest, NUT, SCENE, SPOTS, NESTS };
 })();
