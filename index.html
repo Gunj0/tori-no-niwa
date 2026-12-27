@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>とりのにわ</title>
+<meta name="description" content="たまごをかえして、日本の野鳥を育てる放置ゲーム。">
+<meta name="theme-color" content="#1f4037">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>とりのにわ</h1>
+  <div class="purse"><span id="nuts" class="big">0</span><span id="rate" class="sub">毎秒 0</span></div>
+  <button class="gear" data-act="settings">設定</button>
+</header>
+<main>
+  <section class="stage" aria-label="庭">
+    <div id="scene" class="scene"><div id="scenery"></div><div id="flock"></div><div id="nests"></div><div id="sky"></div><div id="fx" aria-hidden="true"></div></div>
+    <p id="goal" class="goal"></p>
+  </section>
+  <section class="side">
+    <div class="tabs" role="tablist" aria-label="メニュー"></div>
+    <div id="panel" class="panel" role="tabpanel"></div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<noscript>このゲームで遊ぶには JavaScript を有効にしてください。</noscript>
+<script src="core.js"></script>
+<script src="birds.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

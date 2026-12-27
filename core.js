@@ -1,0 +1,209 @@
+/* ゲームの計算だけを行う部分（画面には触らない）。Node からもテストできる。 */
+(function (root) {
+  'use strict';
+
+  const RARITY = [
+    { name: 'なじみ', base: 1 },
+    { name: 'ときどき', base: 5 },
+    { name: 'めずらしい', base: 25 },
+    { name: 'まぼろし', base: 140 },
+    { name: 'でんせつ', base: 1500 },
+  ];
+
+  const SPECIES = [
+    { id: 'suzume', name: 'スズメ', r: 0, note: '人の暮らしのそばが好き。水あびも砂あびもする。' },
+    { id: 'mejiro', name: 'メジロ', r: 0, note: '花のみつが大好物。目のまわりの白い輪が目じるし。' },
+    { id: 'shijukara', name: 'シジュウカラ', r: 0, note: '胸に黒いネクタイ模様。鳴き声を組み合わせて伝え合う。' },
+    { id: 'tsubame', name: 'ツバメ', r: 0, note: '春に南の国から渡ってきて、軒先に泥の巣をつくる。' },
+    { id: 'uguisu', name: 'ウグイス', r: 1, note: '「ホーホケキョ」で春を告げる。姿はなかなか見せない。' },
+    { id: 'yamagara', name: 'ヤマガラ', r: 1, note: '木の実を足でおさえて割る。あちこちに隠してたくわえる。' },
+    { id: 'sekirei', name: 'ハクセキレイ', r: 1, note: '長い尾を上下にふりながら、地面をすたすた歩く。' },
+    { id: 'ruribitaki', name: 'ルリビタキ', r: 1, note: 'あざやかな青はオスのしるし。青くなるまで数年かかる。' },
+    { id: 'kawasemi', name: 'カワセミ', r: 2, note: '水に飛びこんで魚をとる。漢字では「翡翠」とも書く。' },
+    { id: 'shimaenaga', name: 'シマエナガ', r: 2, note: '北海道でくらす。冬は羽をふくらませてまんまるになる。' },
+    { id: 'oshidori', name: 'オシドリ', r: 2, note: '水鳥なのに、巣は木のうろの中。はなやかなのはオス。' },
+    { id: 'fukuro', name: 'フクロウ', r: 2, note: '音もなく飛ぶ。暗やみでも耳で獲物の場所がわかる。' },
+    { id: 'raicho', name: 'ライチョウ', r: 3, note: '高い山にすむ。冬は雪にまぎれる真っ白な羽になる。' },
+    { id: 'tancho', name: 'タンチョウ', r: 3, note: '頭の赤いところは羽ではなく皮ふ。つがいで舞をおどる。' },
+    { id: 'toki', name: 'トキ', r: 3, note: '翼の内側はうすい朱色。この色を「とき色」とよぶ。' },
+    { id: 'inuwashi', name: 'イヌワシ', r: 3, note: '翼を広げると約2メートル。山の空の王さま。' },
+    { id: 'houou', name: 'ほうおう', r: 4, note: '16種の鳥と出会った庭にだけ、舞いおりるという。' },
+  ];
+  const BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
+
+  const EGGS = [
+    { id: 'futsu', name: 'ふつうのたまご', cost: 30, grow: 1.35, time: 20, odds: [75, 23, 2, 0], color: '#f4ead6', spot: '#b98d5e' },
+    { id: 'mori', name: 'もりのたまご', cost: 5000, grow: 1.5, time: 180, odds: [12, 60, 27, 1], color: '#b9dba6', spot: '#4f8a4a' },
+    { id: 'sora', name: 'そらのたまご', cost: 1e6, grow: 1.6, time: 900, odds: [0, 20, 62, 18], color: '#a9d8f2', spot: '#3c7fb5' },
+    { id: 'niji', name: 'にじのたまご', cost: 1e9, grow: 1.7, time: 3600, odds: [0, 0, 35, 65], color: '#f7c3d6', spot: '#8b6fd0' },
+  ];
+  const EGG_BY_ID = Object.fromEntries(EGGS.map((e) => [e.id, e]));
+  const LEGEND_WEIGHT = 20;
+
+  const FACILITIES = [
+    { id: 'feeder', name: 'えさ台', cost: 150, grow: 3, max: 40, text: (l) => `木の実の集まり ×${(1.2 ** l).toFixed(2)}` },
+    { id: 'bath', name: '水あび場', cost: 60, grow: 2, max: 25, text: (l) => `なでるたびに、毎秒ぶんの${10 + l * 5}%` },
+    { id: 'warm', name: 'ひだまりの巣', cost: 400, grow: 2.4, max: 15, text: (l) => `たまごをあたためる時間 −${Math.round((1 - 0.92 ** l) * 100)}%` },
+    { id: 'nest', name: '巣をふやす', cost: 2500, grow: 40, max: 2, text: (l) => `同時に${1 + l}こまであたためられる` },
+    { id: 'lantern', name: '夜のあかり', cost: 800, grow: 2.6, max: 10, text: (l) => `留守のあいだ ${4 + l * 2}時間ぶんまで集める` },
+  ];
+  const FAC_BY_ID = Object.fromEntries(FACILITIES.map((f) => [f.id, f]));
+
+  const YOUNG = 5, ADULT = 15, STAR_MAX = 20;
+
+  function newState(now) {
+    return {
+      v: 1, nuts: 0, runEarned: 0, totalEarned: 0, feathers: 0, migrations: 0,
+      birds: {},            // id -> { lv }   いまの庭にいる鳥
+      dex: {},              // id -> かえした回数（渡りをしても残る）
+      bought: {},           // たまごごとの購入数
+      fac: {},
+      nests: [{ egg: 'futsu', left: 5, total: 5 }],
+      auto: false, sound: true, last: now,
+    };
+  }
+
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const num = (v, max) => (typeof v === 'number' && isFinite(v) && v > 0 ? Math.min(v, max || 1e300) : 0);
+  const int = (v, max) => Math.floor(num(v, max));
+
+  /* 保存データを読む。壊れた値や知らない項目は捨てる。 */
+  function sanitize(raw, now) {
+    if (!raw || typeof raw !== 'object' || raw.v !== 1) return null;
+    const s = newState(now), obj = (o) => (o && typeof o === 'object' ? o : {});
+    for (const k of ['nuts', 'runEarned', 'totalEarned']) s[k] = num(raw[k]);
+    s.feathers = int(raw.feathers); s.migrations = int(raw.migrations, 1e9);
+    for (const sp of SPECIES) {
+      const n = int(obj(raw.dex)[sp.id], 1e9); if (n) s.dex[sp.id] = n;
+      const b = obj(raw.birds)[sp.id];
+      if (b) { s.birds[sp.id] = { lv: Math.max(1, int(b.lv, 5000)) }; s.dex[sp.id] = s.dex[sp.id] || 1; }
+    }
+    for (const e of EGGS) s.bought[e.id] = int(obj(raw.bought)[e.id], 1000);
+    for (const f of FACILITIES) s.fac[f.id] = int(obj(raw.fac)[f.id], f.max);
+    s.nests = (Array.isArray(raw.nests) ? raw.nests : []).filter((n) => n && has(EGG_BY_ID, n.egg)).slice(0, nestCount(s))
+      .map((n) => { const total = num(n.total, 3600) || EGG_BY_ID[n.egg].time; return { egg: n.egg, total, left: num(n.left, total) }; });
+    s.auto = raw.auto === true; s.sound = raw.sound !== false;
+    s.last = num(raw.last) || now;
+    return s;
+  }
+
+  const facLv = (s, id) => s.fac[id] || 0;
+  const nestCount = (s) => 1 + facLv(s, 'nest');
+  const stars = (s, id) => Math.min(STAR_MAX, Math.max(0, (s.dex[id] || 0) - 1));
+  const stage = (lv) => (lv >= ADULT ? 2 : lv >= YOUNG ? 1 : 0);
+  const globalMult = (s) => 1.2 ** facLv(s, 'feeder') * (1 + 0.05 * s.feathers);
+  const levelPower = (lv) => lv * 1.5 ** Math.floor(lv / 10);
+  function birdRate(s, id) {
+    const b = s.birds[id]; if (!b) return 0;
+    return RARITY[BY_ID[id].r].base * levelPower(b.lv) * (1 + 0.25 * stars(s, id)) * globalMult(s);
+  }
+  const rate = (s) => Object.keys(s.birds).reduce((a, id) => a + birdRate(s, id), 0);
+  const tapValue = (s) => 1 + rate(s) * (0.1 + 0.05 * facLv(s, 'bath'));
+
+  function earn(s, n) { s.nuts += n; s.runEarned += n; s.totalEarned += n; }
+
+  const FEED_GROW = 1.23;
+  const feedOne = (s, id) => 10 * RARITY[BY_ID[id].r].base ** 1.2 * FEED_GROW ** (s.birds[id].lv - 1);
+  /* want: 回数 または 'max'。{ n, cost } を返す */
+  function feedPlan(s, id, want) {
+    const c = feedOne(s, id);
+    let n = want;
+    if (want === 'max') n = Math.max(1, Math.floor(Math.log(s.nuts * (FEED_GROW - 1) / c + 1) / Math.log(FEED_GROW) + 1e-9));
+    const total = () => (n === 1 ? c : c * (FEED_GROW ** n - 1) / (FEED_GROW - 1));
+    while (want === 'max' && n > 1 && total() > s.nuts) n--; // 端数の誤差で足りなくならないように
+    return { n, cost: total() };
+  }
+  function feed(s, id, want) {
+    if (!s.birds[id]) return false;
+    const p = feedPlan(s, id, want);
+    if (p.cost > s.nuts) return false;
+    s.nuts -= p.cost; s.birds[id].lv += p.n; return true;
+  }
+
+  const eggCost = (s, id) => EGG_BY_ID[id].cost * EGG_BY_ID[id].grow ** (s.bought[id] || 0);
+  const eggTime = (s, id) => EGG_BY_ID[id].time * 0.92 ** facLv(s, 'warm');
+  function buyEgg(s, id) {
+    const c = eggCost(s, id);
+    if (s.nests.length >= nestCount(s) || c > s.nuts) return false;
+    s.nuts -= c; s.bought[id] = (s.bought[id] || 0) + 1;
+    const t = eggTime(s, id); s.nests.push({ egg: id, left: t, total: t }); return true;
+  }
+  const legendReady = (s) => SPECIES.every((x) => x.r === 4 || s.dex[x.id]);
+  const oddsOf = (s, eggId) => {
+    const o = [...EGG_BY_ID[eggId].odds, eggId === 'niji' && legendReady(s) ? LEGEND_WEIGHT : 0];
+    const t = o.reduce((a, b) => a + b, 0); return o.map((x) => x / t);
+  };
+  function hatch(s, i, rnd) {
+    const n = s.nests[i]; if (!n || n.left > 0) return null;
+    rnd = rnd || Math.random;
+    let x = rnd(), r = 0; const o = oddsOf(s, n.egg);
+    while (r < o.length - 1 && (x -= o[r]) >= 0) r++;
+    while (!o[r]) r--;
+    // まだ出会っていない鳥は出やすくする
+    const pool = SPECIES.filter((p) => p.r === r).map((p) => ({ p, w: s.dex[p.id] ? 1 : 3 }));
+    let y = rnd() * pool.reduce((a, b) => a + b.w, 0), k = 0;
+    while (k < pool.length - 1 && (y -= pool[k].w) >= 0) k++;
+    const id = pool[k].p.id, isNew = !s.dex[id], joined = !s.birds[id];
+    s.nests.splice(i, 1); s.dex[id] = (s.dex[id] || 0) + 1;
+    if (joined) s.birds[id] = { lv: 1 };
+    return { id, isNew, joined, stars: stars(s, id) };
+  }
+
+  const facCost = (s, id) => FAC_BY_ID[id].cost * FAC_BY_ID[id].grow ** facLv(s, id);
+  function buyFac(s, id) {
+    const c = facCost(s, id);
+    if (facLv(s, id) >= FAC_BY_ID[id].max || c > s.nuts) return false;
+    s.nuts -= c; s.fac[id] = facLv(s, id) + 1; return true;
+  }
+
+  const MIGRATE_UNIT = 1e6;
+  const pendingFeathers = (s) => Math.floor(Math.cbrt(s.runEarned / MIGRATE_UNIT) + 1e-9);
+  const nextFeatherAt = (s) => (pendingFeathers(s) + 1) ** 3 * MIGRATE_UNIT;
+  function migrate(s, now) {
+    const gain = pendingFeathers(s); if (gain < 1) return 0;
+    const n = newState(now);
+    for (const k of ['totalEarned', 'dex', 'auto', 'sound']) n[k] = s[k];
+    n.feathers = s.feathers + gain; n.migrations = s.migrations + 1;
+    for (const k of Object.keys(s)) delete s[k];
+    Object.assign(s, n); return gain;
+  }
+
+  const offlineCap = (s) => (4 + 2 * facLv(s, 'lantern')) * 3600;
+  /* now まで時間を進める。{ elapsed, gained } を返す */
+  function advance(s, now) {
+    const elapsed = Math.max(0, (now - s.last) / 1000);
+    s.last = now;
+    const gained = rate(s) * Math.min(elapsed, offlineCap(s));
+    earn(s, gained);
+    for (const n of s.nests) n.left = Math.max(0, n.left - elapsed);
+    if (s.auto && s.migrations > 0) {
+      for (let i = 0; i < 30; i++) {
+        const ids = Object.keys(s.birds); if (!ids.length) break;
+        const id = ids.reduce((a, b) => (feedOne(s, b) < feedOne(s, a) ? b : a));
+        if (feedOne(s, id) > s.nuts * 0.1) break; // 貯金の1割までしか使わない
+        feed(s, id, 1);
+      }
+    }
+    return { elapsed, gained };
+  }
+
+  const UNITS = ['', '万', '億', '兆', '京', '垓', '秭', '穣', '溝', '澗', '正', '載', '極'];
+  function fmt(n) {
+    if (n < 10000) return n < 10 && n % 1 > 0.05 ? n.toFixed(1) : String(Math.floor(n));
+    let i = Math.min(UNITS.length - 1, Math.floor(Math.log10(n) / 4 + 1e-12));
+    const x = n / 10000 ** i;
+    if (x >= 10000) return n.toExponential(2).replace('+', '');
+    const d = x >= 1000 ? 0 : x >= 100 ? 1 : 2, m = 10 ** d;
+    return (Math.floor(x * m) / m).toFixed(d) + UNITS[i];
+  }
+  function fmtTime(sec) {
+    sec = Math.ceil(sec);
+    const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+    return h ? `${h}時間${m}分` : m ? `${m}分${s}秒` : `${s}秒`;
+  }
+
+  const Core = { RARITY, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount,
+    stars, stage, birdRate, rate, tapValue, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
+    pendingFeathers, nextFeatherAt, migrate, offlineCap, advance, fmt, fmtTime, legendReady };
+  if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
+})(typeof window !== 'undefined' ? window : globalThis);

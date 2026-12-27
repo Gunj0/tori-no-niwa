@@ -1,0 +1,290 @@
+/* 画面と操作 */
+(function () {
+  'use strict';
+  const C = window.Core, A = window.Art, KEY = 'tori-no-niwa';
+  const $ = (id) => document.getElementById(id);
+  const { fmt, fmtTime } = C;
+  const STAGE = ['ひな', '若鳥', '成鳥'];
+  const TABS = [['birds', 'そだてる'], ['eggs', 'たまご'], ['garden', 'にわ'], ['dex', 'ずかん'], ['fly', 'わたり']];
+  let tab = 'birds', want = 1, live = [], stopSave = false, S;
+
+  /* ---- 保存 ---- */
+  function read() {
+    try { const t = localStorage.getItem(KEY); return t && C.sanitize(JSON.parse(t), Date.now()); } catch (e) { return null; }
+  }
+  function save() {
+    if (stopSave) return;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 保存できない環境でもゲームは続ける */ }
+  }
+  S = read() || C.newState(Date.now());
+
+  /* ---- 音 ---- */
+  let ac;
+  function chirp(seed, n = 2, vol = 0.05) {
+    if (!S.sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      for (let i = 0; i < n; i++) {
+        const t = ac.currentTime + i * 0.11, o = ac.createOscillator(), g = ac.createGain(), f = 1500 + (seed * 397) % 1700;
+        o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * (1.25 + (seed % 3) * 0.12), t + 0.04); o.frequency.exponentialRampToValueAtTime(f * 0.9, t + 0.09);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.11);
+      }
+    } catch (e) { /* 音が出せなくても問題ない */ }
+  }
+  const seedOf = (id) => C.SPECIES.findIndex((s) => s.id === id);
+
+  /* ---- 小物 ---- */
+  let toastT;
+  function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+  function float(x, y, m) {
+    const e = document.createElement('span'); e.textContent = m; e.style.left = x + '%'; e.style.top = y + '%';
+    $('fx').append(e); setTimeout(() => e.remove(), 1000);
+  }
+  function dialog(html) { const d = $('dlg'); d.innerHTML = html; if (!d.open) d.showModal(); }
+  const close = '<button class="buy wide" data-act="close">とじる</button>';
+  const starText = (n) => (n ? `<span class="stars-t">★${n}</span>` : '');
+  const clock = (t) => { t = Math.ceil(t); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+  const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+
+  /* ---- 庭 ---- */
+  $('scenery').innerHTML = A.SCENE;
+  let sceneKey = '';
+  function drawScene() {
+    const h = new Date().getHours();
+    $('scene').dataset.time = h < 5 || h >= 19 ? 'yoru' : h < 9 ? 'asa' : h < 16 ? 'hiru' : 'yu';
+    const ids = Object.keys(S.birds).sort((a, b) => A.SPOTS[a][1] - A.SPOTS[b][1]);
+    const key = ids.map((i) => i + C.stage(S.birds[i].lv)).join() + '|' + S.nests.map((n) => n.egg + (n.left > 0)).join() + C.nestCount(S);
+    if (key === sceneKey) return;
+    sceneKey = key;
+    const focus = document.activeElement && document.activeElement.dataset.key;
+    $('flock').innerHTML = ids.map((id, i) => {
+      const [x, y, w] = A.SPOTS[id];
+      return `<button class="perch" data-act="pet" data-id="${id}" data-key="p${id}" aria-label="${C.BY_ID[id].name}をなでる" style="left:${x / 8}%;top:${y / 6}%;width:${w}%;--d:-${(i * 1.3) % 3.4}s">${A.bird(id, C.stage(S.birds[id].lv))}</button>`;
+    }).join('');
+    $('nests').innerHTML = A.NESTS.slice(0, C.nestCount(S)).map(([x, y], i) => {
+      const n = S.nests[i], pos = `style="left:${x / 8}%;top:${y / 6}%"`;
+      if (!n) return `<div class="nest empty" ${pos}>${A.nest}</div>`;
+      return `<button class="nest ${n.left > 0 ? 'warm' : 'ready'}" data-act="nest" data-i="${i}" data-key="n${i}" aria-label="${C.EGG_BY_ID[n.egg].name}${n.left > 0 ? 'をあたためる' : 'をかえす'}" ${pos}><span class="tag"></span>${A.egg(C.EGG_BY_ID[n.egg])}${A.nest}</button>`;
+    }).join('');
+    if (focus) { const f = document.querySelector(`[data-key="${focus}"]`); if (f) f.focus(); }
+  }
+
+  /* ---- めあて ---- */
+  function goal() {
+    const birds = Object.values(S.birds), top = Math.max(0, ...birds.map((b) => b.lv));
+    if (S.nests.some((n) => n.left <= 0)) return 'たまごがかえりそう！ 巣をタップしよう';
+    if (!birds.length) return '巣のたまごをタップして、あたためよう';
+    if (birds.length === 1 && top < 3) return '鳥をなでて木の実をあつめ、「そだてる」でごはんをあげよう';
+    if (birds.length < 3) return '「たまご」で新しいたまごをむかえよう';
+    if (!C.facLv(S, 'feeder')) return '「にわ」でえさ台をつくろう';
+    if (top < C.ADULT) return `Lv.${C.ADULT}まで育てて、成鳥にしよう`;
+    if (C.pendingFeathers(S) < 1 && !S.migrations) return `木の実を合計100万こ集めると「わたり」ができる（いま${fmt(S.runEarned)}）`;
+    if (C.pendingFeathers(S) > 0 && !S.migrations) return '「わたり」で虹の羽を手に入れられるようになった';
+    const left = C.SPECIES.filter((s) => s.r < 4 && !S.dex[s.id]).length;
+    if (left) return `まだ見ぬ鳥はあと${left}種。いろいろなたまごをかえそう`;
+    if (!S.dex.houou) return 'にじのたまごから、伝説の鳥が生まれるかもしれない';
+    return 'すべての鳥と出会った！ ★をふやして、もっとにぎやかな庭に';
+  }
+
+  /* ---- 右のパネル ---- */
+  const cost = (n) => A.NUT + fmt(Math.ceil(n));
+  const buyBtn = (act, id, label) => `<button class="buy" data-act="${act}" data-id="${id}" data-key="${act}${id}"><span>${label}</span><span class="c"></span></button>`;
+  function liveBuy(btn, fn) {
+    let last = '';
+    live.push(() => {
+      const r = fn(); btn.disabled = !r.ok;
+      const k = r.label + '|' + r.cost; if (k === last) return; last = k;
+      if (r.label) btn.firstElementChild.textContent = r.label;
+      btn.lastElementChild.innerHTML = r.cost;
+    });
+  }
+  const PANELS = {
+    birds: {
+      key: () => Object.keys(S.birds).join() + want + S.auto + S.migrations + Object.keys(S.birds).map((i) => C.stage(S.birds[i].lv) + '' + S.dex[i]).join(),
+      draw(p) {
+        const ids = C.SPECIES.map((s) => s.id).filter((i) => S.birds[i]);
+        if (!ids.length) { p.innerHTML = '<p class="lead">まだ鳥がいません。庭の巣にあるたまごをタップすると、はやくかえります。</p>'; return; }
+        p.innerHTML = `<div class="seg"><span>まとめて</span>${[[1, '1回'], [10, '10回'], ['max', 'あるだけ']].map(([v, t]) => `<button data-act="want" data-id="${v}" data-key="w${v}" aria-pressed="${want === v}">${t}</button>`).join('')}
+          ${S.migrations ? `<button class="push" data-act="auto" data-key="auto" aria-pressed="${S.auto}">自動ごはん</button>` : ''}</div>` +
+          ids.map((id) => {
+            const s = C.BY_ID[id];
+            return `<div class="row" data-row="${id}"><div class="pic">${A.bird(id, C.stage(S.birds[id].lv))}</div><div><h3>${s.name}<small class="lv"></small></h3><p>${starText(C.stars(S, id))} <span class="q"></span></p><p class="nx"></p></div>${buyBtn('feed', id, 'ごはん')}</div>`;
+          }).join('');
+        ids.forEach((id) => {
+          const r = p.querySelector(`[data-row="${id}"]`), f = (c) => r.querySelector(c);
+          live.push(() => {
+            const lv = S.birds[id].lv, st = C.stage(lv);
+            set(f('.lv'), `Lv.${lv} ${STAGE[st]}`); set(f('.q'), `毎秒 ${fmt(C.birdRate(S, id))}`);
+            const next = st === 0 ? [C.YOUNG, '若鳥に'] : [(Math.floor(lv / 10) + 1) * 10, '木の実1.5倍'];
+            if (st === 1 && next[0] > C.ADULT) next.splice(0, 2, C.ADULT, '成鳥に');
+            set(f('.nx'), `Lv.${next[0]}で${next[1]}`);
+          });
+          liveBuy(f('.buy'), () => { const q = C.feedPlan(S, id, want); return { ok: q.cost <= S.nuts, label: `ごはん×${q.n}`, cost: cost(q.cost) }; });
+        });
+      },
+    },
+    eggs: {
+      key: () => C.legendReady(S) + '' + C.facLv(S, 'warm'),
+      draw(p) {
+        p.innerHTML = '<p class="lead"></p>' + C.EGGS.map((e) => {
+          const o = C.oddsOf(S, e.id).map((v, r) => (v ? `<span class="odds r${r}">${C.RARITY[r].name}${Math.round(v * 100)}%</span>` : '')).filter(Boolean).join(' ');
+          return `<div class="row"><div class="pic">${A.egg(e)}</div><div><h3>${e.name}</h3><p>${fmtTime(C.eggTime(S, e.id))}でかえる</p><p>${o}</p></div>${buyBtn('egg', e.id, 'むかえる')}</div>`;
+        }).join('') + '<p class="lead" style="margin-top:14px">同じ鳥がかえると★がつき、集める木の実が25%ずつふえます（★20まで）。★はわたりのあとも残ります。</p>';
+        live.push(() => set(p.firstElementChild, `巣のあき ${C.nestCount(S) - S.nests.length} / ${C.nestCount(S)}。庭のたまごはタップで1秒はやまります。`));
+        C.EGGS.forEach((e) => liveBuy(p.querySelector(`[data-id="${e.id}"]`), () => {
+          const c = C.eggCost(S, e.id), full = S.nests.length >= C.nestCount(S);
+          return { ok: !full && c <= S.nuts, label: full ? '巣がいっぱい' : 'むかえる', cost: cost(c) };
+        }));
+      },
+    },
+    garden: {
+      key: () => C.FACILITIES.map((f) => C.facLv(S, f.id)).join(),
+      draw(p) {
+        p.innerHTML = C.FACILITIES.map((f) => {
+          const l = C.facLv(S, f.id), max = l >= f.max;
+          return `<div class="row noimg"><div><h3>${f.name}<small>Lv.${l}</small></h3><p>いま：${f.text(l)}</p>${max ? '' : `<p>つぎ：${f.text(l + 1)}</p>`}</div>${max ? '<p>完成</p>' : buyBtn('fac', f.id, l ? '手入れする' : 'つくる')}</div>`;
+        }).join('');
+        C.FACILITIES.forEach((f) => { const b = p.querySelector(`[data-id="${f.id}"]`); if (b) liveBuy(b, () => { const c = C.facCost(S, f.id); return { ok: c <= S.nuts, label: '', cost: cost(c) }; }); });
+      },
+    },
+    dex: {
+      key: () => JSON.stringify(S.dex),
+      draw(p) {
+        p.innerHTML = `<p class="lead">出会った鳥 ${Object.keys(S.dex).length} / ${C.SPECIES.length} 種</p><div class="dex">` + C.SPECIES.map((s) =>
+          `<button class="${S.dex[s.id] ? '' : 'unk'}" data-act="dex" data-id="${s.id}" data-key="d${s.id}">${A.bird(s.id)}${S.dex[s.id] ? s.name : '？？？'} ${starText(C.stars(S, s.id))}<small class="r${s.r}">${C.RARITY[s.r].name}</small></button>`).join('') + '</div>';
+      },
+    },
+    fly: {
+      key: () => S.migrations + '',
+      draw(p) {
+        p.innerHTML = `<p class="lead">群れを旅立たせて、新しい季節をはじめます。残された虹の羽1枚ごとに、木の実の集まりがずっと5%ふえます。</p>
+          <div class="figure">いま旅立つと<strong>${A.FEATHER}<span class="g"></span></strong><div class="meter"><i></i></div><p class="n"></p></div>
+          <button class="buy wide" data-act="fly" data-key="fly">群れを旅立たせる</button>
+          <ul class="list"><li>残るもの：虹の羽、ずかん、★</li><li>はじめに戻るもの：木の実、庭の鳥、たまご、にわの設備</li>${S.migrations ? '' : '<li>はじめてのわたりのあと、「自動ごはん」が使えます</li>'}</ul>
+          <p class="lead">もっている虹の羽 ${fmt(S.feathers)}枚（木の実 +${fmt(S.feathers * 5)}%） / わたり ${S.migrations}回</p>`;
+        const f = (c) => p.querySelector(c);
+        live.push(() => {
+          const g = C.pendingFeathers(S), a = g ** 3 * 1e6, b = C.nextFeatherAt(S);
+          set(f('.g'), `${fmt(g)}枚`); f('.meter i').style.width = Math.min(100, (S.runEarned - a) / (b - a) * 100) + '%';
+          set(f('.n'), `つぎの1枚まで、あと木の実${fmt(Math.ceil(b - S.runEarned))}こ`); f('.buy').disabled = g < 1;
+        });
+      },
+    },
+  };
+  document.querySelector('.tabs').innerHTML = TABS.map(([id, t]) => `<button role="tab" id="t-${id}" aria-controls="panel" data-act="tab" data-id="${id}"><span>${t}</span></button>`).join('');
+  document.querySelector('.tabs').addEventListener('keydown', (e) => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+    tab = TABS[(TABS.findIndex((t) => t[0] === tab) + d + TABS.length) % TABS.length][0]; render(); $('t-' + tab).focus();
+  });
+
+  let panelKey = '';
+  function render() {
+    const P = PANELS[tab], key = tab + '|' + P.key(), p = $('panel');
+    if (key !== panelKey) {
+      const focus = p.contains(document.activeElement) && document.activeElement.dataset.key;
+      panelKey = key; live = []; P.draw(p); p.setAttribute('aria-labelledby', 't-' + tab);
+      if (focus) { const f = p.querySelector(`[data-key="${focus}"]`); if (f) f.focus({ preventScroll: true }); }
+    }
+    live.forEach((f) => f());
+    const hint = {
+      birds: Object.keys(S.birds).some((i) => C.feedPlan(S, i, 1).cost <= S.nuts), eggs: S.nests.length < C.nestCount(S) && C.EGGS.some((e) => C.eggCost(S, e.id) <= S.nuts),
+      garden: C.FACILITIES.some((f) => C.facLv(S, f.id) < f.max && C.facCost(S, f.id) <= S.nuts), fly: C.pendingFeathers(S) > 0 && C.pendingFeathers(S) >= S.feathers,
+    };
+    TABS.forEach(([id]) => { const b = $('t-' + id); b.setAttribute('aria-selected', id === tab); b.tabIndex = id === tab ? 0 : -1; b.firstChild.classList.toggle('dot', id !== tab && !!hint[id]); });
+    $('nuts').lastChild.data = fmt(S.nuts); set($('rate'), `毎秒 ${fmt(C.rate(S))}`);
+    drawScene();
+    document.querySelectorAll('#nests button').forEach((b) => { const n = S.nests[b.dataset.i]; if (n) set(b.firstChild, n.left > 0 ? clock(n.left) : 'かえる'); });
+    const g = goal(); if ($('goal').dataset.t !== g) { $('goal').dataset.t = g; $('goal').innerHTML = `<b>めあて</b>${g}`; }
+  }
+  $('nuts').innerHTML = A.NUT + ' ';
+
+  /* ---- 旅の鳥（ときどき飛んでくるごほうび） ---- */
+  const wait = () => 60 + Math.random() * 120;
+  let visitIn = 45;
+  function visitor(dt) {
+    if (document.hidden || !Object.keys(S.birds).length) return;
+    if ((visitIn -= dt) > 0) return;
+    visitIn = wait();
+    $('sky').innerHTML = `<button class="visitor" data-act="visitor" aria-label="旅の鳥を見つける"><svg viewBox="0 0 100 60"><path d="M4 34C26 26 40 24 62 26C74 20 86 22 96 30C84 40 60 46 36 42Z" fill="#f4b92f"/><path class="wing" d="M34 32C36 14 46 4 60 0C62 14 60 26 56 34Z" fill="#c98d0c"/><circle cx="84" cy="28" r="2" fill="#26312f"/></svg></button>`;
+    $('sky').firstChild.addEventListener('animationend', (e) => { if (e.animationName === 'fly') e.currentTarget.remove(); });
+  }
+
+  /* ---- 設定・ずかん ---- */
+  function settings() {
+    dialog(`<h2>設定</h2><p>進みぐあいは、このブラウザに自動で保存されます。</p>
+      <div class="acts"><button class="plain" data-act="sound">鳴き声：${S.sound ? 'オン' : 'オフ'}</button></div>
+      <label>ほかの端末へうつすときは、このコードを貼りつけて読みこみます<textarea id="code" spellcheck="false"></textarea></label>
+      <div class="acts"><button class="plain" data-act="copy">いまのデータをコピー</button><button class="plain" data-act="import">貼りつけたデータを読みこむ</button>
+      <button class="plain danger" data-act="reset">最初からやりなおす</button>${close}</div>`);
+  }
+  const ask = (title, text, yes, act) => dialog(`<h2>${title}</h2><p>${text}</p><div class="acts"><button class="buy wide" data-act="${act}">${yes}</button><button class="plain" data-act="close">やめる</button></div>`);
+
+  const ACT = {
+    tab(d) { tab = d.id; },
+    want(d) { want = d.id === 'max' ? 'max' : +d.id; },
+    auto() { S.auto = !S.auto; toast(S.auto ? '木の実の1割までを使って、自動でごはんをあげます' : '自動ごはんを止めました'); },
+    pet(d, b) {
+      const v = C.tapValue(S), [x, y, w] = A.SPOTS[d.id]; C.earn(S, v); chirp(seedOf(d.id));
+      b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('hop'), 400);
+      float(x / 8 + (Math.random() * 6 - 3), y / 6 - w, '+' + fmt(v));
+    },
+    nest(d) {
+      const n = S.nests[d.i]; if (!n) return;
+      if (n.left > 0) { n.left = Math.max(0, n.left - 1); chirp(2, 1, 0.02); return; }
+      const r = C.hatch(S, +d.i), s = C.BY_ID[r.id]; chirp(seedOf(r.id), 4); save();
+      dialog(`<h2>${s.name}がうまれた！</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b>${r.isNew ? '・はじめての出会い' : ''}</p><div class="pop">${A.bird(r.id, 0)}</div>
+        <p>${r.stars ? `なかよしの印 <span class="stars-t">★${r.stars}</span>${r.stars >= C.STAR_MAX ? '（最大）' : ''} 木の実 +${r.stars * 25}%` : s.note}</p><div class="acts">${close}</div>`);
+    },
+    feed(d) {
+      const b = S.birds[d.id], a = b && C.stage(b.lv); if (!C.feed(S, d.id, want)) return;
+      const z = C.stage(b.lv); chirp(seedOf(d.id), 1, 0.03);
+      if (z > a) { toast(`${C.BY_ID[d.id].name}が${STAGE[z]}に育った！`); chirp(seedOf(d.id), 4); }
+    },
+    egg(d) { if (C.buyEgg(S, d.id)) toast(`${C.EGG_BY_ID[d.id].name}を巣においた`); },
+    fac(d) { C.buyFac(S, d.id); },
+    dex(d) {
+      const s = C.BY_ID[d.id], n = S.dex[d.id];
+      dialog(n ? `<h2>${s.name}</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b></p>${A.bird(d.id)}<p>${s.note}</p><p>かえした回数 ${n}回 ${starText(C.stars(S, d.id))}</p><div class="acts">${close}</div>`
+        : `<h2>？？？</h2><p>${s.r === 4 ? s.note : `「${C.RARITY[s.r].name}」の鳥。まだ出会っていません。`}</p><div class="acts">${close}</div>`);
+    },
+    visitor(d, b) {
+      const v = Math.max(20, C.rate(S) * 90); C.earn(S, v); b.remove(); chirp(5, 5);
+      toast(`旅の鳥が木の実を${fmt(v)}こ落としていった！`);
+    },
+    fly() { ask('群れを旅立たせますか？', `虹の羽を${fmt(C.pendingFeathers(S))}枚もらい、庭ははじめの状態に戻ります。ずかんと★は残ります。`, '旅立たせる', 'flyYes'); },
+    flyYes() { const g = C.migrate(S, Date.now()); $('dlg').close(); if (g) { tab = 'birds'; toast(`虹の羽を${fmt(g)}枚手に入れた。新しい季節のはじまり`); chirp(3, 6); save(); } },
+    settings,
+    sound(d, b) { S.sound = !S.sound; b.textContent = `鳴き声：${S.sound ? 'オン' : 'オフ'}`; chirp(1); },
+    copy() {
+      const t = $('code'); t.value = btoa(JSON.stringify(S)); t.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast('コピーしました'), () => toast('コードを選択しました。手動でコピーしてください'));
+    },
+    import() {
+      let n = null; try { n = C.sanitize(JSON.parse(atob($('code').value.trim())), Date.now()); } catch (e) { /* 下で知らせる */ }
+      if (!n) { toast('データを読みこめませんでした。コードをもう一度確認してください'); return; }
+      S = n; C.advance(S, Date.now()); save(); $('dlg').close(); toast('データを読みこみました');
+    },
+    reset() { ask('最初からやりなおしますか？', '鳥もずかんも虹の羽も、すべて消えます。元には戻せません。', 'すべて消す', 'resetYes'); },
+    resetYes() { stopSave = true; try { localStorage.removeItem(KEY); } catch (e) { /* 何もしない */ } location.reload(); },
+    close() { $('dlg').close(); },
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+    ACT[b.dataset.act](b.dataset, b); render();
+  });
+
+  /* ---- 時間 ---- */
+  function step() {
+    const r = C.advance(S, Date.now());
+    if (r.elapsed > 120 && r.gained > 0 && !$('dlg').open) {
+      const over = r.elapsed > C.offlineCap(S);
+      dialog(`<h2>おかえりなさい</h2><p>${fmtTime(r.elapsed)}のあいだに、鳥たちが</p><p class="big">${A.NUT}${fmt(r.gained)}</p><p>の木の実を集めました。</p>${over ? `<p>集められるのは${C.offlineCap(S) / 3600}時間ぶんまで。「夜のあかり」でのばせます。</p>` : ''}<div class="acts">${close}</div>`);
+    }
+    visitor(Math.min(r.elapsed, 1)); render();
+  }
+  step(); setInterval(step, 200); setInterval(save, 5000);
+  document.addEventListener('visibilitychange', () => (document.hidden ? save() : step()));
+  addEventListener('pagehide', save);
+})();
