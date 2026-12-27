@@ -25,8 +25,9 @@
     { id: 'fukuro', name: 'フクロウ', r: 2, note: '音もなく飛ぶ。暗やみでも耳で獲物の場所がわかる。' },
     { id: 'raicho', name: 'ライチョウ', r: 3, note: '高い山にすむ。冬は雪にまぎれる真っ白な羽になる。' },
     { id: 'tancho', name: 'タンチョウ', r: 3, note: '頭の赤いところは羽ではなく皮ふ。つがいで舞をおどる。' },
+    { id: 'toki', name: 'トキ', r: 3, note: '翼の内側はうすい朱色。この色を「とき色」とよぶ。' },
     { id: 'inuwashi', name: 'イヌワシ', r: 3, note: '翼を広げると約2メートル。山の空の王さま。' },
-    { id: 'houou', name: 'ほうおう', r: 4, note: '庭の鳥15種すべてと出会った庭にだけ、舞いおりるという。' },
+    { id: 'houou', name: 'ほうおう', r: 4, note: '庭の鳥16種すべてと出会った庭にだけ、舞いおりるという。' },
     // ここからは、ほうおうに出会うと行ける場所の鳥。うみべ
     { id: 'umineko', name: 'ウミネコ', r: 0, area: 1, note: '「ミャーオ」とネコのような声で鳴く。尾の黒い帯が目じるし。' },
     { id: 'chidori', name: 'コチドリ', r: 0, area: 1, note: '目のまわりに金色の輪。けがをしたふりをして、敵を巣から遠ざける。' },
@@ -44,7 +45,6 @@
     { id: 'ooban', name: 'オオバン', r: 1, area: 2, note: '真っ黒な体に白いくちばし。足の指には、泳ぐためのひれがある。' },
     { id: 'ohakucho', name: 'オオハクチョウ', r: 2, area: 2, note: '冬になると、家族で北の国から渡ってくる。くちばしの黄色が目じるし。' },
     { id: 'kounotori', name: 'コウノトリ', r: 3, area: 2, note: '声のかわりに、くちばしをカタカタ鳴らす。一度は日本の空から姿を消した。' },
-    { id: 'toki', name: 'トキ', r: 3, area: 2, note: '翼の内側はうすい朱色。この色を「とき色」とよぶ。田んぼや湿地でえさをさがす。' },
     { id: 'aosagibi', name: 'あおさぎび', r: 4, area: 2, note: '日本の昔話に出てくるサギ。夜になると、体が青白く光るという。' },
     // ゆきやま
     { id: 'uso', name: 'ウソ', r: 0, area: 3, note: '「フィー」と口笛のように鳴く。名前も、口笛をさす昔の言葉から。' },
@@ -64,9 +64,7 @@
     { id: 'rokku', name: 'ロックちょう', r: 4, area: 4, note: '「千夜一夜物語」に出てくる、とても大きな鳥。ゾウをつかんで飛ぶという。' },
   ];
   const AREAS = ['にわ', 'うみべ', 'しつげん', 'ゆきやま', 'みなみのしま'], AREA_BASE = [1, 40, 80, 150, 280], areaOf = (x) => x.area || 0;
-  /* いまいる場所。その場所がまだ開いていないあいだは、庭ですごす（庭から引っ越したトキのため） */
-  const homeOf = (s, id) => (areaOpen(s, areaOf(BY_ID[id])) ? areaOf(BY_ID[id]) : 0);
-  const baseOf = (s, id) => RARITY[BY_ID[id].r].base * AREA_BASE[homeOf(s, id)];
+  const baseOf = (id) => RARITY[BY_ID[id].r].base * AREA_BASE[areaOf(BY_ID[id])];
   const BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
 
   const EGGS = [
@@ -88,7 +86,7 @@
 
   const FACILITIES = [
     { id: 'feeder', name: 'えさ台', cost: 150, grow: 3, max: 40, text: (l) => `木の実の集まり ×${(1.2 ** l).toFixed(2)}` },
-    ...[5e8, 2.5e9, 1e10, 4e10].map((cost, i) => ({ id: 'feeder' + (i + 2), name: AREAS[i + 1] + 'のえさ台', area: i + 1, cost, grow: 3, max: 30, text: (l) => `${AREAS[i + 1]}の鳥の木の実 ×${(1.2 ** l).toFixed(2)}` })),
+    ...AREAS.slice(1).map((n, i) => ({ id: 'feeder' + (i + 2), name: n + 'のえさ台', area: i + 1, cost: 2e8, grow: 2.2, max: 30, text: (l) => `${n}の鳥の木の実 ×${(1.2 ** l).toFixed(2)}` })),
     { id: 'bath', name: '水あび場', cost: 60, grow: 2, max: 25, text: (l) => `なでるたびに、毎秒ぶんの${10 + l * 5}%` },
     { id: 'warm', name: 'ひだまりの巣', cost: 400, grow: 2.4, max: 15, text: (l) => `たまごをあたためる時間 −${Math.round((1 - 0.92 ** l) * 100)}%` },
     { id: 'nest', name: '巣をふやす', cost: 2500, grow: 40, max: 2, text: (l) => `場所ごとに${1 + l}こまであたためられる` },
@@ -161,8 +159,8 @@
   const levelPower = (lv) => lv * 1.5 ** Math.floor(lv / 10);
   function birdRate(s, id) {
     const b = s.birds[id]; if (!b) return 0;
-    const h = homeOf(s, id);
-    return baseOf(s, id) * levelPower(b.lv) * (1 + 0.25 * stars(s, id)) * globalMult(s) * (h ? 1.2 ** facLv(s, 'feeder' + (h + 1)) : 1);
+    const h = areaOf(BY_ID[id]);
+    return baseOf(id) * levelPower(b.lv) * (1 + 0.25 * stars(s, id)) * globalMult(s) * (h ? 1.2 ** facLv(s, 'feeder' + (h + 1)) : 1);
   }
   const rate = (s) => Object.keys(s.birds).reduce((a, id) => a + birdRate(s, id), 0);
   const tapValue = (s) => 1 + rate(s) * (0.1 + 0.05 * facLv(s, 'bath'));
@@ -194,7 +192,7 @@
   }
 
   const FEED_GROW = 1.23;
-  const feedOne = (s, id) => 10 * baseOf(s, id) ** 1.2 * FEED_GROW ** (s.birds[id].lv - 1);
+  const feedOne = (s, id) => 10 * baseOf(id) ** 1.2 * FEED_GROW ** (s.birds[id].lv - 1);
   /* want: 回数 または 'max'。{ n, cost } を返す */
   function feedPlan(s, id, want) {
     const c = feedOne(s, id);
@@ -288,7 +286,7 @@
     return h ? `${h}時間${m}分` : m ? `${m}分${s}秒` : `${s}秒`;
   }
 
-  const Core = { RARITY, AREAS, areaOf, homeOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
+  const Core = { RARITY, AREAS, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
     stars, stage, birdRate, rate, tapValue, petValue, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
     PLAYS, PLAY_BY_ID, PLAY_A_DAY, playOpen, playLeft, playEnd, offlineCap, advance, DAY_SEC, dayPhase, fmt, fmtTime, legendReady };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;

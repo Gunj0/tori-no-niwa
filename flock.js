@@ -45,10 +45,10 @@
   const HABITAT = {
     suzume: [...TREE, ...GROUND], mejiro: TREE, shijukara: [...TREE, 'back'], tsubame: [...TREE, 'twig'], uguisu: TREE,
     yamagara: [...TREE, 'back'], sekirei: GROUND, ruribitaki: [...TREE, 'back'], kawasemi: ['low'], shimaenaga: TREE,
-    oshidori: ['pond', 'pond', 'back'], fukuro: ['up'], raicho: GROUND, tancho: ['back', 'pond'],  inuwashi: ['up', 'twig'], houou: ['twig', 'up'],
+    oshidori: ['pond', 'pond', 'back'], fukuro: ['up'], raicho: GROUND, tancho: ['back', 'pond'], toki: ['back', 'pond'],  inuwashi: ['up', 'twig'], houou: ['twig', 'up'],
     umineko: ['cliff', 'rock', 'wave', 'shore', 'sand'], chidori: ['shore', 'sand'], isohiyo: ['cliff', 'ledge', 'rock'], aosagi: ['shore', 'rock'],
     umiu: ['rock', 'ledge', 'cliff'], miyakodori: ['shore', 'sand'], misago: ['cliff', 'ledge'], etopirika: ['ledge', 'cliff', 'wave'], seiei: ['cliff', 'ledge', 'shore'],
-    magamo: ['lake', 'lake', 'bank'], kaitsuburi: ['lake'], yoshikiri: ['reed', 'snag'], ooban: ['lake', 'bank'], ohakucho: ['lake', 'lake', 'bank'], kounotori: ['plank', 'bank'], toki: ['lake', 'bank'], aosagibi: ['lake', 'bank', 'plank'],
+    magamo: ['lake', 'lake', 'bank'], kaitsuburi: ['lake'], yoshikiri: ['reed', 'snag'], ooban: ['lake', 'bank'], ohakucho: ['lake', 'lake', 'bank'], kounotori: ['plank', 'bank'], aosagibi: ['lake', 'bank', 'plank'],
     uso: ['firUp', 'firLow', 'snowB'], hoshigarasu: ['firUp', 'ridge', 'snowB'], kikuitadaki: ['firUp', 'firLow'], ginzanmashiko: ['firLow', 'ridge', 'snowF'], kumagera: ['firUp', 'firLow'], shirofukuro: ['ridge', 'snowF'], kankucho: ['firUp', 'firLow', 'snowB'],
     shirogashira: ['gajuUp', 'gajuLow', 'leafB'], kinbato: ['leafB', 'leafF', 'gajuLow'], akahige: ['gajuLow', 'leafB'], akashobin: ['gajuUp', 'gajuLow'], rurikakesu: ['gajuUp', 'gajuLow', 'leafF'], yanbarukuina: ['leafB', 'leafF'], rokku: ['gajuUp', 'leafB', 'leafF'],
   };

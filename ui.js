@@ -62,7 +62,7 @@
     host: part(a, 'flock'), make: (id, st) => A.bird(id, st, true), size: (id) => A.SPOTS[id][2], name: (id) => C.BY_ID[id].name,
     home: (id) => ({ zone: window.Flock.HABITAT[id][0], x: A.SPOTS[id][0], y: A.SPOTS[id][1] }),
   }));
-  const areaOf = (id) => C.homeOf(S, id), flockOf = (id) => flocks[areaOf(id)];
+  const areaOf = (id) => C.areaOf(C.BY_ID[id]), flockOf = (id) => flocks[areaOf(id)];
   /* 場所は横にならんでいて、すべらせて行き来する。見えていない場所は止めておく */
   let area = 0, restT = 0;
   const restLands = () => lands.forEach((l, a) => { l.classList.toggle('away', a !== area); flocks[a].sleep(a !== area); });
@@ -195,7 +195,7 @@
     dex: {
       key: () => JSON.stringify(S.dex),
       draw(p) {
-        p.innerHTML = C.AREAS.map((name, a) => ({ name, list: C.SPECIES.filter((s) => (S.dex[s.id] ? areaOf(s.id) : C.areaOf(s)) === a), open: C.areaOpen(S, a) })).filter((g) => g.open).map((g) => `<p class="lead">${C.areaOpen(S, 1) ? `<b>${g.name}</b> ` : ''}出会った鳥 ${g.list.filter((s) => S.dex[s.id]).length} / ${g.list.length} 種</p><div class="dex">` + g.list.map((s) =>
+        p.innerHTML = C.AREAS.map((name, a) => ({ name, list: C.SPECIES.filter((s) => C.areaOf(s) === a), open: C.areaOpen(S, a) })).filter((g) => g.open).map((g) => `<p class="lead">${C.areaOpen(S, 1) ? `<b>${g.name}</b> ` : ''}出会った鳥 ${g.list.filter((s) => S.dex[s.id]).length} / ${g.list.length} 種</p><div class="dex">` + g.list.map((s) =>
           `<button class="${S.dex[s.id] ? '' : 'unk'}" data-act="dex" data-id="${s.id}" data-key="d${s.id}">${A.bird(s.id)}${S.dex[s.id] ? s.name : '？？？'} ${starText(C.stars(S, s.id))}<small class="r${s.r}">${C.RARITY[s.r].name}</small></button>`).join('') + '</div>').join('');
       },
     },

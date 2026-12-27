@@ -327,7 +327,7 @@
   // 足もとの位置 (800×600) と大きさ (幅%)
   const SPOTS = { inuwashi: [100, 196, 18], fukuro: [222, 212, 16], shimaenaga: [342, 220, 12], ruribitaki: [450, 228, 13], tsubame: [560, 238, 13],
     kawasemi: [92, 345, 13], uguisu: [206, 353, 13], mejiro: [322, 359, 12], shijukara: [436, 363, 13], yamagara: [552, 370, 13],
-    tancho: [330, 492, 19], toki: [450, 580, 17], raicho: [572, 488, 13.5], oshidori: [150, 556, 16], suzume: [350, 584, 12.5], sekirei: [456, 580, 13], houou: [742, 206, 15],
+    tancho: [330, 492, 19], toki: [452, 486, 17], raicho: [572, 488, 13.5], oshidori: [150, 556, 16], suzume: [350, 584, 12.5], sekirei: [456, 580, 13], houou: [742, 206, 15],
     umineko: [330, 384, 14.5], chidori: [180, 500, 10.5], isohiyo: [540, 336, 12], aosagi: [420, 500, 20], umiu: [250, 384, 17], miyakodori: [600, 570, 14], misago: [700, 212, 17], etopirika: [620, 336, 13.5],
     magamo: [180, 510, 15], kaitsuburi: [300, 510, 11.5], yoshikiri: [128, 344, 11.5], ooban: [420, 510, 13.5], ohakucho: [250, 580, 21], kounotori: [560, 446, 20],
     uso: [120, 226, 12], hoshigarasu: [230, 226, 14.5], kikuitadaki: [100, 346, 9.5], ginzanmashiko: [220, 346, 13], kumagera: [300, 346, 16], shirofukuro: [650, 336, 17],

@@ -102,8 +102,6 @@ test('庭以外はたまごが2つずつ。どの場所にも伝説の鳥が1種
     delete s.dex[birds[0].id]; assert.equal(C.oddsOf(s, egg[0].id)[4], 0, x);
   });
 });
-test('トキはしつげんへ引っ越した。しつげんが開くまでは、庭でこれまでどおりすごす', () => {
-  const s = C.sanitize({ v: 1, birds: { toki: { lv: 9 } }, dex: { toki: 3 } }, 0); assert.deepEqual([s.birds.toki.lv, s.dex.toki, C.homeOf(s, 'toki')], [9, 3, 0]);
-  s.birds.tancho = { lv: 9 }; s.dex.tancho = 3; assert.equal(C.birdRate(s, 'toki'), C.birdRate(s, 'tancho'));
-  s.dex.houou = 1; assert.equal(C.homeOf(s, 'toki'), 2); assert.ok(C.birdRate(s, 'toki') > C.birdRate(s, 'tancho'));
+test('トキは庭の鳥。庭以外のえさ台は、どこも同じ値段', () => {
+  assert.equal(C.areaOf(C.BY_ID.toki), 0); const s = C.newState(0); assert.equal(new Set(['feeder2', 'feeder3', 'feeder4', 'feeder5'].map((f) => C.facCost(s, f))).size, 1);
 });
