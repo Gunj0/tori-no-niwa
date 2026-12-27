@@ -133,15 +133,16 @@
     });
   }
   const eggs = () => C.EGGS.filter((e) => C.areaOf(e) === area); // いま見ている場所におけるたまごだけ
+  const mine = () => C.SPECIES.map((s) => s.id).filter((i) => S.birds[i] && areaOf(i) === area); // いま見ている場所の鳥だけ
   const facs = () => C.FACILITIES.filter((f) => C.areaOpen(S, C.areaOf(f)));
   const PANELS = {
     birds: {
-      key: () => Object.keys(S.birds).join() + want + S.auto + Object.keys(S.birds).map((i) => C.stage(S.birds[i].lv) + '' + S.dex[i]).join(),
+      key: () => area + mine().join() + want + S.auto + mine().map((i) => C.stage(S.birds[i].lv) + '' + S.dex[i]).join(),
       draw(p) {
-        const ids = C.SPECIES.map((s) => s.id).filter((i) => S.birds[i]);
-        if (!ids.length) { p.innerHTML = '<p class="lead">まだ鳥がいません。庭の巣にあるたまごをタップすると、はやくかえります。</p>'; return; }
+        const ids = mine();
+        if (!ids.length && !area) { p.innerHTML = '<p class="lead">まだ鳥がいません。庭の巣にあるたまごをタップすると、はやくかえります。</p>'; return; }
         p.innerHTML = `<div class="seg"><span>まとめて</span>${[[1, '1回'], [10, '10回'], ['max', 'あるだけ']].map(([v, t]) => `<button data-act="want" data-id="${v}" data-key="w${v}" aria-pressed="${want === v}">${t}</button>`).join('')}
-          <button class="push" data-act="auto" data-key="auto" aria-pressed="${S.auto}">自動ごはん</button></div>` +
+          <button class="push" data-act="auto" data-key="auto" aria-pressed="${S.auto}">自動ごはん</button></div>` + (ids.length ? '' : `<p class="lead">${C.AREAS[area]}には、まだ鳥がいません。「たまご」でむかえましょう。</p>`) +
           ids.map((id) => {
             const s = C.BY_ID[id];
             return `<div class="row" data-row="${id}"><div class="pic">${A.bird(id, C.stage(S.birds[id].lv))}</div><div><h3>${s.name}<small class="lv"></small></h3><p>${starText(C.stars(S, id))} <span class="q"></span></p><p class="nx"></p></div>${buyBtn('feed', id, 'ごはん')}</div>`;
@@ -216,7 +217,7 @@
     }
     live.forEach((f) => f());
     const hint = {
-      birds: Object.keys(S.birds).some((i) => C.feedPlan(S, i, 1).cost <= S.nuts), eggs: eggs().some((e) => C.nestFree(S, C.areaOf(e)) > 0 && C.eggCost(S, e.id) <= S.nuts),
+      birds: mine().some((i) => C.feedPlan(S, i, 1).cost <= S.nuts), eggs: eggs().some((e) => C.nestFree(S, C.areaOf(e)) > 0 && C.eggCost(S, e.id) <= S.nuts),
       garden: facs().some((f) => C.facLv(S, f.id) < f.max && C.facCost(S, f.id) <= S.nuts),
     };
     TABS.forEach(([id]) => { const b = $('t-' + id); b.setAttribute('aria-selected', id === tab); b.tabIndex = id === tab ? 0 : -1; b.firstChild.classList.toggle('dot', id !== tab && !!hint[id]); });
