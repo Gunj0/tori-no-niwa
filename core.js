@@ -32,10 +32,10 @@
   const BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
 
   const EGGS = [
-    { id: 'futsu', name: 'ふつうのたまご', cost: 30, grow: 1.35, time: 20, odds: [75, 23, 2, 0], color: '#f4ead6', spot: '#b98d5e' },
-    { id: 'mori', name: 'もりのたまご', cost: 5000, grow: 1.5, time: 180, odds: [12, 60, 27, 1], color: '#b9dba6', spot: '#4f8a4a' },
-    { id: 'sora', name: 'そらのたまご', cost: 1e6, grow: 1.6, time: 900, odds: [0, 20, 62, 18], color: '#a9d8f2', spot: '#3c7fb5' },
-    { id: 'niji', name: 'にじのたまご', cost: 1e9, grow: 1.7, time: 3600, odds: [0, 0, 35, 65], color: '#f7c3d6', spot: '#8b6fd0' },
+    { id: 'futsu', name: 'ふつうのたまご', cost: 30, grow: 1.25, time: 20, odds: [75, 23, 2, 0], color: '#f4ead6', spot: '#b98d5e' },
+    { id: 'mori', name: 'もりのたまご', cost: 5000, grow: 1.35, time: 180, odds: [12, 60, 27, 1], color: '#b9dba6', spot: '#4f8a4a' },
+    { id: 'sora', name: 'そらのたまご', cost: 1e6, grow: 1.42, time: 900, odds: [0, 20, 62, 18], color: '#a9d8f2', spot: '#3c7fb5' },
+    { id: 'niji', name: 'にじのたまご', cost: 1e9, grow: 1.5, time: 3600, odds: [0, 0, 35, 65], color: '#f7c3d6', spot: '#8b6fd0' },
   ];
   const EGG_BY_ID = Object.fromEntries(EGGS.map((e) => [e.id, e]));
   const LEGEND_WEIGHT = 20;
