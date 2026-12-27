@@ -28,7 +28,18 @@
     { id: 'toki', name: 'トキ', r: 3, note: '翼の内側はうすい朱色。この色を「とき色」とよぶ。' },
     { id: 'inuwashi', name: 'イヌワシ', r: 3, note: '翼を広げると約2メートル。山の空の王さま。' },
     { id: 'houou', name: 'ほうおう', r: 4, note: '16種の鳥と出会った庭にだけ、舞いおりるという。' },
+    // ここから「うみべ」の鳥。ほうおうに出会うと行けるようになる
+    { id: 'umineko', name: 'ウミネコ', r: 0, area: 1, note: '「ミャーオ」とネコのような声で鳴く。尾の黒い帯が目じるし。' },
+    { id: 'chidori', name: 'コチドリ', r: 0, area: 1, note: '目のまわりに金色の輪。けがをしたふりをして、敵を巣から遠ざける。' },
+    { id: 'isohiyo', name: 'イソヒヨドリ', r: 1, area: 1, note: '海辺の岩場で、すんだ声でさえずる。青と赤茶色なのはオス。' },
+    { id: 'aosagi', name: 'アオサギ', r: 1, area: 1, note: '水辺でじっと動かず、魚が近づくのを待つ。大きなサギのなかま。' },
+    { id: 'umiu', name: 'ウミウ', r: 2, area: 1, note: 'もぐって魚をとる名人。長良川などの鵜飼でも活やくする。' },
+    { id: 'miyakodori', name: 'ミヤコドリ', r: 2, area: 1, note: '長くて赤いくちばしで、二枚貝をじょうずにこじ開ける。' },
+    { id: 'misago', name: 'ミサゴ', r: 3, area: 1, note: '魚をとるタカ。空中でねらいをつけ、足から水に飛びこむ。' },
+    { id: 'etopirika', name: 'エトピリカ', r: 3, area: 1, note: '名前はアイヌ語で「くちばしが美しい」。海にもぐって魚をとる。' },
   ];
+  const AREAS = ['にわ', 'うみべ'], areaOf = (x) => x.area || 0;
+  const baseOf = (id) => RARITY[BY_ID[id].r].base * (areaOf(BY_ID[id]) ? 40 : 1);
   const BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
 
   const EGGS = [
@@ -36,6 +47,8 @@
     { id: 'mori', name: 'もりのたまご', cost: 5000, grow: 1.35, time: 180, odds: [12, 60, 27, 1], color: '#b9dba6', spot: '#4f8a4a' },
     { id: 'sora', name: 'そらのたまご', cost: 1e6, grow: 1.42, time: 900, odds: [0, 20, 62, 18], color: '#a9d8f2', spot: '#3c7fb5' },
     { id: 'niji', name: 'にじのたまご', cost: 2e8, grow: 1.3, time: 3600, odds: [0, 0, 35, 65], color: '#f7c3d6', spot: '#8b6fd0' },
+    { id: 'shio', name: 'しおかぜのたまご', area: 1, cost: 1e9, grow: 1.25, time: 1800, odds: [44, 40, 15, 1], color: '#d5ecee', spot: '#5b93a5' },
+    { id: 'oki', name: 'おきのたまご', area: 1, cost: 3e10, grow: 1.3, time: 3600, odds: [0, 24, 46, 30], color: '#5d8fc4', spot: '#e9f3fa' },
   ];
   const EGG_BY_ID = Object.fromEntries(EGGS.map((e) => [e.id, e]));
   const LEGEND_WEIGHT = 20;
@@ -70,6 +83,7 @@
       nests: [{ egg: 'futsu', left: 5, total: 5 }],
       play: { day: '', n: {}, best: {} }, // ミニゲーム。n は day にごほうびをもらった回数
       keep: 0,              // 自動ごはんが使わずに残しておく、ミニゲームのごほうび
+      seaSeen: false,       // 「うみべ」が開いた知らせを見たか
       auto: false, sound: true, last: now,
     };
   }
@@ -95,7 +109,7 @@
       .map((n) => { const total = num(n.total, 3600) || EGG_BY_ID[n.egg].time; return { egg: n.egg, total, left: num(n.left, total) }; });
     const pl = obj(raw.play); s.play.day = typeof pl.day === 'string' ? pl.day.slice(0, 10) : '';
     for (const p of PLAYS) { s.play.n[p.id] = int(obj(pl.n)[p.id], PLAY_A_DAY); s.play.best[p.id] = int(obj(pl.best)[p.id], 1e9); }
-    s.keep = num(raw.keep, s.nuts); s.auto = raw.auto === true; s.sound = raw.sound !== false;
+    s.keep = num(raw.keep, s.nuts); s.seaSeen = raw.seaSeen === true; s.auto = raw.auto === true; s.sound = raw.sound !== false;
     s.last = num(raw.last) || now;
     return s;
   }
@@ -108,7 +122,7 @@
   const levelPower = (lv) => lv * 1.5 ** Math.floor(lv / 10);
   function birdRate(s, id) {
     const b = s.birds[id]; if (!b) return 0;
-    return RARITY[BY_ID[id].r].base * levelPower(b.lv) * (1 + 0.25 * stars(s, id)) * globalMult(s);
+    return baseOf(id) * levelPower(b.lv) * (1 + 0.25 * stars(s, id)) * globalMult(s);
   }
   const rate = (s) => Object.keys(s.birds).reduce((a, id) => a + birdRate(s, id), 0);
   const tapValue = (s) => 1 + rate(s) * (0.1 + 0.05 * facLv(s, 'bath'));
@@ -131,7 +145,7 @@
   }
 
   const FEED_GROW = 1.23;
-  const feedOne = (s, id) => 10 * RARITY[BY_ID[id].r].base ** 1.2 * FEED_GROW ** (s.birds[id].lv - 1);
+  const feedOne = (s, id) => 10 * baseOf(id) ** 1.2 * FEED_GROW ** (s.birds[id].lv - 1);
   /* want: 回数 または 'max'。{ n, cost } を返す */
   function feedPlan(s, id, want) {
     const c = feedOne(s, id);
@@ -148,15 +162,16 @@
     s.nuts -= p.cost; s.birds[id].lv += p.n; return true;
   }
 
+  const areaOpen = (s, area) => !area || !!s.dex.houou;
   const eggCost = (s, id) => EGG_BY_ID[id].cost * EGG_BY_ID[id].grow ** (s.bought[id] || 0);
   const eggTime = (s, id) => EGG_BY_ID[id].time * 0.92 ** facLv(s, 'warm');
   function buyEgg(s, id) {
     const c = eggCost(s, id);
-    if (s.nests.length >= nestCount(s) || c > s.nuts) return false;
+    if (!areaOpen(s, areaOf(EGG_BY_ID[id])) || s.nests.length >= nestCount(s) || c > s.nuts) return false;
     s.nuts -= c; s.bought[id] = (s.bought[id] || 0) + 1;
     const t = eggTime(s, id); s.nests.push({ egg: id, left: t, total: t }); return true;
   }
-  const legendReady = (s) => SPECIES.every((x) => x.r === 4 || s.dex[x.id]);
+  const legendReady = (s) => SPECIES.every((x) => x.r === 4 || areaOf(x) || s.dex[x.id]);
   const oddsOf = (s, eggId) => {
     const o = [...EGG_BY_ID[eggId].odds, eggId === 'niji' && legendReady(s) ? LEGEND_WEIGHT : 0];
     const t = o.reduce((a, b) => a + b, 0); return o.map((x) => x / t);
@@ -168,7 +183,7 @@
     while (r < o.length - 1 && (x -= o[r]) >= 0) r++;
     while (!o[r]) r--;
     // まだ出会っていない鳥は出やすくする
-    const pool = SPECIES.filter((p) => p.r === r).map((p) => ({ p, w: s.dex[p.id] ? 1 : 3 }));
+    const pool = SPECIES.filter((p) => p.r === r && areaOf(p) === areaOf(EGG_BY_ID[n.egg])).map((p) => ({ p, w: s.dex[p.id] ? 1 : 3 }));
     let y = rnd() * pool.reduce((a, b) => a + b.w, 0), k = 0;
     while (k < pool.length - 1 && (y -= pool[k].w) >= 0) k++;
     const id = pool[k].p.id, isNew = !s.dex[id], joined = !s.birds[id];
@@ -219,7 +234,7 @@
     return h ? `${h}時間${m}分` : m ? `${m}分${s}秒` : `${s}秒`;
   }
 
-  const Core = { RARITY, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount,
+  const Core = { RARITY, AREAS, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount,
     stars, stage, birdRate, rate, tapValue, petValue, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
     PLAYS, PLAY_BY_ID, PLAY_A_DAY, playOpen, playLeft, playEnd, offlineCap, advance, fmt, fmtTime, legendReady };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;

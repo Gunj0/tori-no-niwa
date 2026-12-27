@@ -64,3 +64,11 @@ test('自動ごはんは、ミニゲームのごほうびを使わない', () =>
   assert.equal(C.sanitize(JSON.parse(JSON.stringify(s)), t).keep, prize);
   s.nuts = 10; C.advance(s, t); assert.equal(s.keep, 10);
 });
+test('うみべは、ほうおうに出会うと開く。海のたまごからは海の鳥だけがかえる', () => {
+  const s = C.newState(0); s.nuts = 1e15; assert.equal(C.buyEgg(s, 'shio'), false);
+  C.SPECIES.forEach((x) => { if (!C.areaOf(x) && x.r < 4) s.dex[x.id] = 1; }); assert.ok(C.legendReady(s), '海の鳥がいなくてもよい'); assert.equal(C.areaOpen(s, 1), false);
+  s.dex.houou = 1; s.nests = []; assert.ok(C.areaOpen(s, 1) && C.buyEgg(s, 'shio'));
+  for (const e of C.EGGS) for (let i = 0; i < 300; i++) { s.nests = [{ egg: e.id, left: 0, total: 1 }]; assert.equal(C.areaOf(C.BY_ID[C.hatch(s, 0).id]), C.areaOf(e)); }
+  assert.equal(C.SPECIES.every((x) => s.dex[x.id]), true);
+  const t = C.sanitize(JSON.parse(JSON.stringify(s)), 0); assert.deepEqual(Object.keys(t.birds).sort(), Object.keys(s.birds).sort()); assert.equal(t.seaSeen, false);
+});

@@ -34,8 +34,22 @@ main { max-width: 1240px; margin: 0 auto; }
 .cloud { fill: #fff; opacity: var(--cloud); } .tuft { stroke: var(--h2); stroke-width: 4; stroke-linecap: round; fill: none; }
 
 .perch, .nest, .visitor { position: absolute; background: none; border: 0; padding: 0; }
-.perch { transform: translate(-50%, -97%); touch-action: manipulation; -webkit-touch-callout: none; }
-#flock { position: absolute; inset: 0; isolation: isolate; }
+.perch { transform: translate(-50%, -97%); touch-action: pan-y pinch-zoom; -webkit-touch-callout: none; }
+.scene { touch-action: pan-y pinch-zoom; }
+.world { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.45, 0, .2, 1); } .land { position: absolute; inset: 0; overflow: hidden; } #sea { left: 100%; right: auto; width: 100%; }
+.scene[data-area="1"] .world { transform: translateX(-100%); }
+.go-area { position: absolute; right: 0; top: 56%; z-index: 4; min-height: 44px; padding: 4px 10px 4px 14px; border: 0; border-radius: 22px 0 0 22px; background: rgba(255, 255, 255, .9); font-size: .85rem; font-weight: 700; box-shadow: 0 1px 5px rgba(12, 32, 26, .3); }
+.go-area[hidden] { display: none; } .scene[data-area="1"] .go-area { right: auto; left: 0; border-radius: 0 22px 22px 0; padding: 4px 14px 4px 10px; }
+.go-area.dot::after { content: ""; position: absolute; top: 2px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: #d9402f; }
+.sea1 { fill: var(--sea1); } .sea2 { fill: var(--sea2); } .wet { fill: var(--wet); } .sandy { fill: var(--sand); } .rock1 { fill: var(--rock1); } .rock2 { fill: var(--rock2); }
+.foam { stroke: #fff; stroke-opacity: .8; stroke-width: 6; stroke-linecap: round; fill: none; } .crack { stroke: #1c332c; stroke-opacity: .16; stroke-width: 4; stroke-linecap: round; fill: none; }
+.scene { --sea1: #6db9dc; --sea2: #4f9fca; --sand: #f0dcae; --wet: #d3bb8b; --rock1: #b3aa9d; --rock2: #8b8378; }
+.scene[data-time=asa] { --sea1: #93c4dd; --sea2: #6ea9cb; --sand: #f4dfb9; }
+.scene[data-time=yu] { --sea1: #d39a86; --sea2: #8d6f97; --sand: #dcae80; --wet: #a98068; --rock1: #a58578; --rock2: #765f63; }
+.scene[data-time=yoru] { --sea1: #32527f; --sea2: #263f69; --sand: #6d7280; --wet: #4d5568; --rock1: #596578; --rock2: #3d475b; }
+.perch:is([data-zone=wave]) .face { clip-path: inset(-80% -60% 12% -60%); }
+.pair { display: flex; justify-content: center; } .pair .bird { width: 110px; margin: 10px; }
+.flock { position: absolute; inset: 0; isolation: isolate; }
 /* 鳥が隠れないよう、いつも鳥の後ろに置く */
 #feeder { position: absolute; left: 37.5%; top: 84.3%; width: 12.5%; transform: translate(-50%, -100%); z-index: 0; pointer-events: none; } #feeder svg { display: block; width: 100%; }
 .face { display: block; } .left .face { transform: scaleX(-1); }
@@ -94,6 +108,7 @@ main { max-width: 1240px; margin: 0 auto; }
 .dex { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .dex button { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 6px 7px; font-size: .8rem; line-height: 1.35; }
 .dex .bird { width: 62px; margin: 0 auto 4px; } .dex .unk .bird { filter: brightness(0); opacity: .16; }
+.dex + .lead { margin-top: 20px; }
 .dex small { display: block; font-weight: 700; font-size: .72rem; }
 .meter { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin: 8px 0; } .meter i { display: block; height: 100%; background: var(--leaf); }
 
@@ -131,5 +146,5 @@ dialog label { display: block; text-align: left; font-size: .85rem; margin-top: 
   .stage { position: sticky; top: 80px; border-radius: 16px; overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .perch .bird, .flap, .spread, .nest .egg, .visitor .wing, dialog .pop { animation: none !important; }
+  .perch .bird, .flap, .spread, .nest .egg, .visitor .wing, dialog .pop { animation: none !important; } .world { transition: none; }
 }

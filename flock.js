@@ -16,12 +16,21 @@
     back: (r) => [between(r, 60, 610), between(r, 480, 498)],
     front: (r) => [between(r, 345, 480), between(r, 550, 586)],
     pond: (r) => [between(r, 75, 225), between(r, 540, 560)],
+    // うみべ
+    cliff: (r) => [between(r, 610, 760), 212],
+    ledge: (r) => [between(r, 505, 640), 336],
+    rock: (r) => [between(r, 225, 345), 384],
+    wave: (r) => [between(r, 90, 440), between(r, 428, 446)],
+    shore: (r) => [between(r, 90, 700), between(r, 494, 510)],
+    sand: (r) => [between(r, 80, 720), between(r, 556, 588)],
   };
-  const TREE = ['up', 'low'], GROUND = ['back', 'front'];
+  const TREE = ['up', 'low'], GROUND = ['back', 'front', 'shore', 'sand'], WATER = ['pond', 'wave'];
   const HABITAT = {
     suzume: [...TREE, ...GROUND], mejiro: TREE, shijukara: [...TREE, 'back'], tsubame: [...TREE, 'twig'], uguisu: TREE,
     yamagara: [...TREE, 'back'], sekirei: GROUND, ruribitaki: [...TREE, 'back'], kawasemi: ['low'], shimaenaga: TREE,
     oshidori: ['pond', 'pond', 'back'], fukuro: ['up'], raicho: GROUND, tancho: ['back', 'pond'], toki: ['back', 'pond'], inuwashi: ['up', 'twig'], houou: ['twig', 'up'],
+    umineko: ['cliff', 'rock', 'wave', 'shore', 'sand'], chidori: ['shore', 'sand'], isohiyo: ['cliff', 'ledge', 'rock'], aosagi: ['shore', 'rock'],
+    umiu: ['rock', 'ledge', 'cliff'], miyakodori: ['shore', 'sand'], misago: ['cliff', 'ledge'], etopirika: ['ledge', 'cliff', 'wave'],
   };
 
   /* 幅は庭の幅に対する%。横に4割ほど重なるまでは許す */
@@ -38,7 +47,7 @@
   }
   function moveKind(from, to) {
     const d = Math.hypot(to.x - from.x, to.y - from.y), g = (z) => GROUND.includes(z);
-    if (from.zone === 'pond' && to.zone === 'pond') return 'swim';
+    if (from.zone === to.zone && WATER.includes(to.zone)) return 'swim';
     if (g(from.zone) && g(to.zone) && d < 230) return 'walk';
     if (from.zone === to.zone && d < 130) return 'hop';
     return 'fly';
@@ -54,6 +63,7 @@
     };
     // 移動中の鳥は、行き先の場所を取っているものとして扱う
     const others = (id) => [...birds.values()].filter((b) => b.id !== id).map((b) => ({ w: b.w, x: b.move ? b.move.to.x : b.x, y: b.move ? b.move.to.y : b.y }));
+    const wet = (b, on) => { b.el.dataset.zone = on ? b.zone : ''; }; // 水に浮いているあいだは足を隠す
     const face = (b, left) => b.el.classList.toggle('left', left);
 
     function sync(list) {
@@ -66,7 +76,7 @@
           el.className = 'perch'; el.dataset.act = 'pet'; el.dataset.id = id; el.setAttribute('aria-label', name(id) + 'をなでる');
           el.style.width = w + '%'; el.style.setProperty('--d', `-${(Math.random() * 3.4).toFixed(2)}s`);
           b = { id, w, el, lift: 0, stage: -1, move: null, held: false, zone: p.zone, x: p.x, y: p.y, next: now + 1500 + Math.random() * 9000 };
-          birds.set(id, b); face(b, Math.random() < 0.5); host.append(el); place(b);
+          birds.set(id, b); face(b, Math.random() < 0.5); host.append(el); place(b); wet(b, true);
         }
         if (b.stage !== stage) { b.stage = stage; b.el.innerHTML = `<span class="face">${make(id, stage)}</span>`; }
       }
@@ -75,10 +85,10 @@
       const to = pick(b.id, b.w, others(b.id));
       b.next = now + rest();
       if (!to) return;
-      if (still.matches) { Object.assign(b, to); place(b); return; }
+      if (still.matches) { Object.assign(b, to); place(b); wet(b, true); return; }
       const kind = moveKind(b, to), d = Math.hypot(to.x - b.x, to.y - b.y);
       b.move = { kind, to, x: b.x, y: b.y, t: 0, dur: Math.max(kind === 'fly' ? 900 : 400, d / SPEED[kind] * 1000), hops: Math.max(1, Math.round(d / 30)), arc: Math.min(90, 25 + d * 0.15) };
-      face(b, to.x < b.x); b.el.classList.add(kind);
+      face(b, to.x < b.x); b.el.classList.add(kind); wet(b, kind === 'swim');
     }
     let last = 0;
     function frame(now) {
@@ -91,7 +101,7 @@
         const e = m.kind === 'fly' ? m.t * m.t * (3 - 2 * m.t) : m.t;
         b.x = m.x + (m.to.x - m.x) * e; b.y = m.y + (m.to.y - m.y) * e;
         b.lift = m.kind === 'fly' ? Math.sin(Math.PI * m.t) * m.arc : m.kind === 'swim' ? 0 : Math.abs(Math.sin(Math.PI * m.t * m.hops)) * (m.kind === 'hop' ? 13 : 4);
-        if (m.t >= 1) { b.el.classList.remove(m.kind); b.zone = m.to.zone; b.lift = 0; b.move = null; b.next = now + rest(); }
+        if (m.t >= 1) { b.el.classList.remove(m.kind); b.zone = m.to.zone; wet(b, true); b.lift = 0; b.move = null; b.next = now + rest(); }
         place(b);
       }
       requestAnimationFrame(frame);
