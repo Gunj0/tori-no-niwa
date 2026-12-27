@@ -50,7 +50,7 @@
       wingMask = (p) => { const x = p[0] - W.root[0], y = p[1] - W.root[1], a = (x * d[0] + y * d[1]) / L, b = (x * u[0] + y * u[1]) / W.spread; return ss(-0.17, -0.06, a) * ss(1, 0.85, a) * ss(0.62, 0.45, Math.abs(b + a * 0.12) + a * 0.15) * ss(0.1, 0.2, Math.abs(p[2])); };
     }
     // 尾
-    const T = o.tail;
+    const T = o.tail && { n: 7, ...o.tail };
     if (T) {
       const d = V.norm([T.dir[0], T.dir[1], 0]), up = [d[1], -d[0], 0], h = (T.n - 1) / 2;
       for (let i = 0; i < T.n; i++) {
@@ -111,7 +111,7 @@
   const DUCK = [[-0.05, -0.12, 0, 0.7, 0.4, 0.42], [0.42, 0.5, 0, 0.27, 0.24, 0.23], [0.38, 0.16, 0, 0.23, 0.32, 0.21], [-0.62, -0.06, 0, 0.34, 0.2, 0.22]];
   const duck = (o) => bird({
     balls: DUCK, neck: [0.34, 0.12, 0], fur: [0.055, 0.035], zoom: 0.98, view: [0.05, 0.05], ...o, eye: { a: 60, e: 12, r: 0.042, ...o.eye }, beak: { len: 0.3, r: 0.075, wide: 1.2, sharp: 0.4, up: -0.16, e: -14, ...o.beak },
-    stand: { on: 'rock', y: -0.84, z: 0.17, hip: [-0.02, -0.45], x: 0.04, r: 0.03, toe: 1.25, ...o.stand }, wing: { root: [0.12, 0.02], tip: [-1.0, 0.0], spread: 0.32, ...o.wing }, tail: { root: [-0.8, -0.04], dir: [-1, 0.1], len: 0.36, width: 0.075, ...o.tail },
+    stand: { on: 'rock', y: -0.84, z: 0.17, hip: [-0.02, -0.45], x: 0.04, r: 0.03, toe: 1.25, ...o.stand }, wing: { root: [0.12, 0.02], tip: [-1.0, 0.0], spread: 0.32, ...o.wing }, tail: o.tail === null ? null : { root: [-0.8, -0.04], dir: [-1, 0.1], len: 0.36, width: 0.075, ...o.tail },
   });
 
   const build = {
@@ -444,7 +444,7 @@
       const slate = hex('#34393d'), head = hex('#17191b');
       return duck({
         beak: { len: 0.22, r: 0.062, wide: 0.75, sharp: 0.6, c: hex('#f5ece2') }, eye: { iris: hex('#b3261c') }, lid: hex('#3a3d40'), stand: { c: hex('#8a9a86'), toe: 1.7 },
-        wing: { tip: [-0.95, -0.06], flight: [hex('#24282b'), hex('#2b3033')], edge: hex('#444a4e'), covert: slate, covertEdge: hex('#474d52') }, tail: { len: 0.24, c: () => [hex('#22262a')] },
+        wing: { tip: [-0.95, -0.06], flight: [hex('#24282b'), hex('#2b3033')], edge: hex('#444a4e'), covert: slate, covertEdge: hex('#474d52') }, tail: { len: 0.32, c: () => [hex('#22262a')] },
         extra(m, { f, hc }) { m.tube(Array.from({ length: 9 }, (_, i) => onSurface(f, V.add(hc, polar(0, -6 + i * 6.5, 0.27)), 0.024)), (t) => 0.052 * Math.sin(Math.PI * (0.16 + t * 0.8)), hex('#f7f0e8'), KIND.beak, 1, 12); }, // ひたいの白い板
         color: (c) => paint(slate, [hex('#444a4e'), ss(0, -0.7, c.by) * 0.4], [head, ss(-0.1, 0.35, c.t)]),
       });
@@ -520,7 +520,7 @@
         balls: [[0, -0.1, 0, 0.49, 0.58, 0.48], [0.1, 0.52, 0, 0.4, 0.36, 0.41], [-0.24, -0.42, 0, 0.3, 0.32, 0.3]], neck: [0.0, 0.3, 0], fur: [0.12, 0.07], yaw: -1.12, zoom: 0.93, view: [0.02, 0.06],
         beak: { len: 0.09, r: 0.048, hook: 0.07, up: -0.55, sharp: 0.55, c: hex('#2d3034'), e: -12 }, eye: { a: 27, e: 5, r: 0.078, front: 0.6, iris: hex('#f0b91e') }, lid: hex('#dfe2e4'),
         stand: { on: 'rock', y: -0.92, hip: [0.02, -0.55], z: 0.17, r: 0.055, toe: 1.2, c: hex('#f1f2f0'), thigh: 0.05, rock: hex('#e4ecf2') },
-        wing: { root: [0.0, 0.12], tip: [-0.5, -0.98], spread: 0.56, zt: 0.24, flight: [snow, hex('#eff1f1')], edge: hex('#dde1e3'), covert: snow, covertEdge: hex('#e2e6e8'), bar: 1, barColor: hex('#b9bec4'), flightTip: T }, tail: { root: [-0.36, -0.6], dir: [-0.42, -0.9], len: 0.5, width: 0.09, c: () => [snow], tip: T },
+        wing: { root: [0.0, 0.12], tip: [-0.5, -0.98], spread: 0.56, zt: 0.24, flight: [snow, hex('#eff1f1')], edge: hex('#dde1e3'), covert: snow, covertEdge: hex('#e2e6e8'), bar: 1, barColor: hex('#b9bec4'), flightTip: T }, tail: { root: [-0.4, -0.52], dir: [-0.85, -0.42], len: 0.5, width: 0.09, c: () => [snow], tip: T },
         color: (c) => { const w = Math.atan2(c.p[2], c.x + 0.1), s = ss(0.75, 0.92, Math.sin(c.y * 30 + 0.8 * Math.cos(w * 16))) * ss(-0.1, 0.5, Math.sin(w * 16)); return paint(snow, [bar, s * 0.75 * ss(0.5, 0.1, c.t)], [bar, c.H * ss(30, 45, c.e) * ss(0.7, 0.95, Math.sin(c.a * 0.3) * Math.sin(c.e * 0.4)) * 0.7], [K, c.H * ss(0.1, 0.085, c.eye) * 0.8]); },
       });
     },

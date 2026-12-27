@@ -31,4 +31,10 @@ GitHub Pages では Settings → Pages で「Deploy from a branch」、`main` / 
 | `play.js` | ミニゲーム |
 | `voice.js` | 鳥の鳴き声（音の合成） |
 | `ui.js` | 画面、操作、保存、音 |
+| `tools/version.js` | 読みこむファイルに版番号をつける |
 | `test/` | 計算部分のテスト（`node --test`） |
+
+## 変更したら
+
+JS・CSS・アイコンを変えたら、公開する前に `node tools/version.js` を実行します。
+`index.html` の `?v=…` が更新され、古いファイルが混ざらなくなります。忘れると `node --test` が失敗します。
