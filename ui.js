@@ -312,7 +312,7 @@
       const n = S.nests[d.i]; if (!n) return;
       if (n.left > 0) { n.left = Math.max(0, n.left - 1); chirp(2, 1, 0.02); return; }
       const r = C.hatch(S, +d.i), s = C.BY_ID[r.id]; voice(r.id, 'song', 0.06, 0); save();
-      dialog(`<h2>${s.name}がうまれた！</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b>${r.isNew ? '・はじめての出会い' : ''}</p><div class="pop">${A.bird(r.id, 0)}</div>
+      dialog(`<h2>${s.name}がうまれた！</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b>${r.isNew ? '・はじめての出会い' : ''}</p><div class="pop">${r.isNew ? '<span class="new">NEW</span>' : ''}${A.bird(r.id, 0)}</div>
         <p>${r.stars ? `なかよしの印 <span class="stars-t">★${r.stars}</span>${r.stars >= C.STAR_MAX ? '（最大）' : ''} 木の実 +${r.stars * 25}%` : s.note}</p><div class="acts">${close}</div>`);
     },
     feed(d) {

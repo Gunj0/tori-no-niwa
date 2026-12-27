@@ -145,6 +145,8 @@ dialog { border: 0; border-radius: 16px; padding: 22px; width: min(400px, calc(1
 dialog::backdrop { background: rgba(12, 32, 26, .6); }
 dialog h2 { font-size: 1.35rem; margin-bottom: 6px; } dialog p { margin: 6px 0; font-size: .95rem; }
 dialog .bird { width: 150px; margin: 14px auto; } dialog .pop { animation: pop .5s cubic-bezier(.2, 1.6, .5, 1); }
+.pop { position: relative; } .new { position: absolute; left: 50%; top: 0; z-index: 1; margin-left: -92px; padding: 2px 12px; border-radius: 12px; background: #d9402f; color: #fff; font-size: 1rem; font-weight: 800; letter-spacing: .06em; rotate: -12deg; animation: new .5s cubic-bezier(.3, 1.6, .5, 1) .25s backwards; }
+@keyframes new { from { transform: scale(0); } }
 @keyframes pop { from { transform: scale(.2); } }
 dialog .acts { display: grid; gap: 8px; margin-top: 16px; }
 .plain { background: var(--card); border: 1px solid var(--line); border-radius: 10px; min-height: 46px; padding: 6px 14px; }
@@ -179,5 +181,5 @@ dialog label { display: block; text-align: left; font-size: .85rem; margin-top: 
   .stage { position: sticky; top: 80px; border-radius: 16px; overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .perch .bird, .flap, .spread, .nest .egg, .visitor .wing, dialog .pop { animation: none !important; } .world { transition: none; }
+  .perch .bird, .flap, .spread, .nest .egg, .visitor .wing, dialog .pop, .new { animation: none !important; } .world { transition: none; }
 }
