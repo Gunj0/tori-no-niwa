@@ -25,9 +25,8 @@
     { id: 'fukuro', name: 'フクロウ', r: 2, note: '音もなく飛ぶ。暗やみでも耳で獲物の場所がわかる。' },
     { id: 'raicho', name: 'ライチョウ', r: 3, note: '高い山にすむ。冬は雪にまぎれる真っ白な羽になる。' },
     { id: 'tancho', name: 'タンチョウ', r: 3, note: '頭の赤いところは羽ではなく皮ふ。つがいで舞をおどる。' },
-    { id: 'toki', name: 'トキ', r: 3, note: '翼の内側はうすい朱色。この色を「とき色」とよぶ。' },
     { id: 'inuwashi', name: 'イヌワシ', r: 3, note: '翼を広げると約2メートル。山の空の王さま。' },
-    { id: 'houou', name: 'ほうおう', r: 4, note: '16種の鳥と出会った庭にだけ、舞いおりるという。' },
+    { id: 'houou', name: 'ほうおう', r: 4, note: '庭の鳥15種すべてと出会った庭にだけ、舞いおりるという。' },
     // ここからは、ほうおうに出会うと行ける場所の鳥。うみべ
     { id: 'umineko', name: 'ウミネコ', r: 0, area: 1, note: '「ミャーオ」とネコのような声で鳴く。尾の黒い帯が目じるし。' },
     { id: 'chidori', name: 'コチドリ', r: 0, area: 1, note: '目のまわりに金色の輪。けがをしたふりをして、敵を巣から遠ざける。' },
@@ -37,6 +36,7 @@
     { id: 'miyakodori', name: 'ミヤコドリ', r: 2, area: 1, note: '長くて赤いくちばしで、二枚貝をじょうずにこじ開ける。' },
     { id: 'misago', name: 'ミサゴ', r: 3, area: 1, note: '魚をとるタカ。空中でねらいをつけ、足から水に飛びこむ。' },
     { id: 'etopirika', name: 'エトピリカ', r: 3, area: 1, note: '名前はアイヌ語で「くちばしが美しい」。海にもぐって魚をとる。' },
+    { id: 'seiei', name: 'せいえい', r: 4, area: 1, note: '中国の古い物語の鳥。海をうめようと、小枝や小石をくわえて運びつづける。' },
     // しつげん
     { id: 'magamo', name: 'マガモ', r: 0, area: 2, note: '冬に北の国から渡ってくる。つやつやの緑の頭は、オスのしるし。' },
     { id: 'kaitsuburi', name: 'カイツブリ', r: 0, area: 2, note: 'もぐるのがとても得意。水草を集めて、水に浮かぶ巣をつくる。' },
@@ -44,6 +44,8 @@
     { id: 'ooban', name: 'オオバン', r: 1, area: 2, note: '真っ黒な体に白いくちばし。足の指には、泳ぐためのひれがある。' },
     { id: 'ohakucho', name: 'オオハクチョウ', r: 2, area: 2, note: '冬になると、家族で北の国から渡ってくる。くちばしの黄色が目じるし。' },
     { id: 'kounotori', name: 'コウノトリ', r: 3, area: 2, note: '声のかわりに、くちばしをカタカタ鳴らす。一度は日本の空から姿を消した。' },
+    { id: 'toki', name: 'トキ', r: 3, area: 2, note: '翼の内側はうすい朱色。この色を「とき色」とよぶ。田んぼや湿地でえさをさがす。' },
+    { id: 'aosagibi', name: 'あおさぎび', r: 4, area: 2, note: '日本の昔話に出てくるサギ。夜になると、体が青白く光るという。' },
     // ゆきやま
     { id: 'uso', name: 'ウソ', r: 0, area: 3, note: '「フィー」と口笛のように鳴く。名前も、口笛をさす昔の言葉から。' },
     { id: 'hoshigarasu', name: 'ホシガラス', r: 0, area: 3, note: '体の白い点が星のよう。ハイマツの実をあちこちにたくわえる。' },
@@ -51,6 +53,7 @@
     { id: 'ginzanmashiko', name: 'ギンザンマシコ', r: 2, area: 3, note: '雪の似合う赤い鳥。北国の高い山で、ハイマツの実を食べる。' },
     { id: 'kumagera', name: 'クマゲラ', r: 2, area: 3, note: '日本でいちばん大きなキツツキ。真っ黒な体に、赤いぼうし。' },
     { id: 'shirofukuro', name: 'シロフクロウ', r: 3, area: 3, note: '北極のまわりでくらす、雪のように白いフクロウ。昼間も活動する。' },
+    { id: 'kankucho', name: 'かんくちょう', r: 4, area: 3, note: '雪山にすむという伝説の鳥。寒い夜は「明日こそ巣をつくろう」と鳴き、朝には忘れてしまう。' },
     // みなみのしま
     { id: 'shirogashira', name: 'シロガシラ', r: 0, area: 4, note: '沖縄の町や畑でおなじみ。頭の後ろの白い羽が目じるし。' },
     { id: 'kinbato', name: 'キンバト', r: 1, area: 4, note: '南の島の森を歩く小さなハト。翼が緑色にきらきら光る。' },
@@ -58,21 +61,27 @@
     { id: 'akashobin', name: 'アカショウビン', r: 2, area: 4, note: '火のように赤いカワセミのなかま。「キョロロロー」と森にひびく。' },
     { id: 'rurikakesu', name: 'ルリカケス', r: 2, area: 4, note: '奄美大島とそのまわりにだけすむ、るり色と栗色の鳥。' },
     { id: 'yanbarukuina', name: 'ヤンバルクイナ', r: 3, area: 4, note: '沖縄島の北の森にだけすむ。ほとんど飛べず、すばやく走る。' },
+    { id: 'rokku', name: 'ロックちょう', r: 4, area: 4, note: '「千夜一夜物語」に出てくる、とても大きな鳥。ゾウをつかんで飛ぶという。' },
   ];
   const AREAS = ['にわ', 'うみべ', 'しつげん', 'ゆきやま', 'みなみのしま'], AREA_BASE = [1, 40, 80, 150, 280], areaOf = (x) => x.area || 0;
-  const baseOf = (id) => RARITY[BY_ID[id].r].base * AREA_BASE[areaOf(BY_ID[id])];
+  /* いまいる場所。その場所がまだ開いていないあいだは、庭ですごす（庭から引っ越したトキのため） */
+  const homeOf = (s, id) => (areaOpen(s, areaOf(BY_ID[id])) ? areaOf(BY_ID[id]) : 0);
+  const baseOf = (s, id) => RARITY[BY_ID[id].r].base * AREA_BASE[homeOf(s, id)];
   const BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
 
   const EGGS = [
     { id: 'futsu', name: 'ふつうのたまご', cost: 30, grow: 1.2, time: 20, odds: [75, 23, 2, 0], color: '#f4ead6', spot: '#b98d5e' },
     { id: 'mori', name: 'もりのたまご', cost: 5000, grow: 1.28, time: 180, odds: [12, 60, 27, 1], color: '#b9dba6', spot: '#4f8a4a' },
     { id: 'sora', name: 'そらのたまご', cost: 1e6, grow: 1.34, time: 900, odds: [0, 20, 62, 18], color: '#a9d8f2', spot: '#3c7fb5' },
-    { id: 'niji', name: 'にじのたまご', cost: 2e8, grow: 1.24, time: 3600, odds: [0, 0, 35, 65], color: '#f7c3d6', spot: '#8b6fd0' },
+    { id: 'niji', name: 'にじのたまご', legend: true, cost: 2e8, grow: 1.24, time: 3600, odds: [0, 0, 35, 65], color: '#f7c3d6', spot: '#8b6fd0' },
     { id: 'shio', name: 'しおかぜのたまご', area: 1, cost: 1e9, grow: 1.18, time: 1800, odds: [44, 40, 15, 1], color: '#d5ecee', spot: '#5b93a5' },
-    { id: 'oki', name: 'おきのたまご', area: 1, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#5d8fc4', spot: '#e9f3fa' },
+    { id: 'oki', name: 'おきのたまご', legend: true, area: 1, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#5d8fc4', spot: '#e9f3fa' },
     { id: 'numa', name: 'あさつゆのたまご', area: 2, cost: 1e9, grow: 1.18, time: 2400, odds: [40, 34, 19, 7], color: '#dfe8b8', spot: '#7f9a4e' },
+    { id: 'tsuki', name: 'つきよのたまご', legend: true, area: 2, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#4f5f96', spot: '#f3e9a8' },
     { id: 'yuki', name: 'こなゆきのたまご', area: 3, cost: 1e9, grow: 1.18, time: 2700, odds: [40, 26, 26, 8], color: '#f2f7fb', spot: '#9db8d6' },
+    { id: 'aurora', name: 'オーロラのたまご', legend: true, area: 3, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#7fd6c2', spot: '#b08be0' },
     { id: 'minami', name: 'たいようのたまご', area: 4, cost: 1e9, grow: 1.18, time: 3000, odds: [34, 34, 24, 8], color: '#ffd9a0', spot: '#e2703a' },
+    { id: 'sango', name: 'サンゴのたまご', legend: true, area: 4, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#f58f86', spot: '#fff0e2' },
   ];
   const EGG_BY_ID = Object.fromEntries(EGGS.map((e) => [e.id, e]));
   const LEGEND_WEIGHT = 20;
@@ -152,7 +161,8 @@
   const levelPower = (lv) => lv * 1.5 ** Math.floor(lv / 10);
   function birdRate(s, id) {
     const b = s.birds[id]; if (!b) return 0;
-    return baseOf(id) * levelPower(b.lv) * (1 + 0.25 * stars(s, id)) * globalMult(s) * (areaOf(BY_ID[id]) ? 1.2 ** facLv(s, 'feeder' + (areaOf(BY_ID[id]) + 1)) : 1);
+    const h = homeOf(s, id);
+    return baseOf(s, id) * levelPower(b.lv) * (1 + 0.25 * stars(s, id)) * globalMult(s) * (h ? 1.2 ** facLv(s, 'feeder' + (h + 1)) : 1);
   }
   const rate = (s) => Object.keys(s.birds).reduce((a, id) => a + birdRate(s, id), 0);
   const tapValue = (s) => 1 + rate(s) * (0.1 + 0.05 * facLv(s, 'bath'));
@@ -184,7 +194,7 @@
   }
 
   const FEED_GROW = 1.23;
-  const feedOne = (s, id) => 10 * baseOf(id) ** 1.2 * FEED_GROW ** (s.birds[id].lv - 1);
+  const feedOne = (s, id) => 10 * baseOf(s, id) ** 1.2 * FEED_GROW ** (s.birds[id].lv - 1);
   /* want: 回数 または 'max'。{ n, cost } を返す */
   function feedPlan(s, id, want) {
     const c = feedOne(s, id);
@@ -210,9 +220,10 @@
     s.nuts -= c; s.bought[id] = (s.bought[id] || 0) + 1;
     const t = eggTime(s, id); s.nests.push({ egg: id, left: t, total: t }); return true;
   }
-  const legendReady = (s) => SPECIES.every((x) => x.r === 4 || areaOf(x) || s.dex[x.id]);
+  /* その場所の、ほかの鳥すべてに出会うと、伝説の鳥がうまれるようになる */
+  const legendReady = (s, area) => SPECIES.every((x) => x.r === 4 || areaOf(x) !== area || s.dex[x.id]);
   const oddsOf = (s, eggId) => {
-    const o = [...EGG_BY_ID[eggId].odds, eggId === 'niji' && legendReady(s) ? LEGEND_WEIGHT : 0];
+    const o = [...EGG_BY_ID[eggId].odds, EGG_BY_ID[eggId].legend && legendReady(s, areaOf(EGG_BY_ID[eggId])) ? LEGEND_WEIGHT : 0];
     const t = o.reduce((a, b) => a + b, 0); return o.map((x) => x / t);
   };
   function hatch(s, i, rnd) {
@@ -277,7 +288,7 @@
     return h ? `${h}時間${m}分` : m ? `${m}分${s}秒` : `${s}秒`;
   }
 
-  const Core = { RARITY, AREAS, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
+  const Core = { RARITY, AREAS, areaOf, homeOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
     stars, stage, birdRate, rate, tapValue, petValue, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
     PLAYS, PLAY_BY_ID, PLAY_A_DAY, playOpen, playLeft, playEnd, offlineCap, advance, DAY_SEC, dayPhase, fmt, fmtTime, legendReady };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;

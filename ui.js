@@ -62,7 +62,7 @@
     host: part(a, 'flock'), make: (id, st) => A.bird(id, st, true), size: (id) => A.SPOTS[id][2], name: (id) => C.BY_ID[id].name,
     home: (id) => ({ zone: window.Flock.HABITAT[id][0], x: A.SPOTS[id][0], y: A.SPOTS[id][1] }),
   }));
-  const areaOf = (id) => C.areaOf(C.BY_ID[id]), flockOf = (id) => flocks[areaOf(id)];
+  const areaOf = (id) => C.homeOf(S, id), flockOf = (id) => flocks[areaOf(id)];
   /* 場所は横にならんでいて、すべらせて行き来する。見えていない場所は止めておく */
   let area = 0, restT = 0;
   const restLands = () => lands.forEach((l, a) => { l.classList.toggle('away', a !== area); flocks[a].sleep(a !== area); });
@@ -115,6 +115,7 @@
     if (left) return `まだ見ぬ鳥はあと${left}種。いろいろなたまごをかえそう`;
     if (!S.dex.houou) return 'にじのたまごから、伝説の鳥が生まれるかもしれない';
     if (far && far.left === far.all.length) return `「${C.EGGS.find((e) => C.areaOf(e) === far.a).name}」をかえして、${far.n}に鳥をよぼう`;
+    if (far && far.left === 1 && C.legendReady(S, far.a)) return `「${C.EGGS.find((e) => e.legend && C.areaOf(e) === far.a).name}」から、${far.n}の伝説の鳥が生まれるかもしれない`;
     if (far) return `${far.n}の、まだ見ぬ鳥はあと${far.left}種`;
     return 'すべての鳥と出会った！ ★をふやして、もっとにぎやかな庭に';
   }
@@ -159,7 +160,7 @@
       },
     },
     eggs: {
-      key: () => area + '' + C.areaOpen(S, 1) + C.legendReady(S) + '' + C.facLv(S, 'warm'),
+      key: () => area + '' + C.areaOpen(S, 1) + C.legendReady(S, area) + '' + C.facLv(S, 'warm'),
       draw(p) {
         p.innerHTML = '<p class="lead"></p>' + eggs().map((e) => {
           const o = C.oddsOf(S, e.id).map((v, r) => (v ? `<span class="odds r${r}">${C.RARITY[r].name}${Math.round(v * 100)}%</span>` : '')).filter(Boolean).join(' ');
@@ -194,7 +195,7 @@
     dex: {
       key: () => JSON.stringify(S.dex),
       draw(p) {
-        p.innerHTML = C.AREAS.map((name, a) => ({ name, list: C.SPECIES.filter((s) => C.areaOf(s) === a), open: C.areaOpen(S, a) })).filter((g) => g.open).map((g) => `<p class="lead">${C.areaOpen(S, 1) ? `<b>${g.name}</b> ` : ''}出会った鳥 ${g.list.filter((s) => S.dex[s.id]).length} / ${g.list.length} 種</p><div class="dex">` + g.list.map((s) =>
+        p.innerHTML = C.AREAS.map((name, a) => ({ name, list: C.SPECIES.filter((s) => (S.dex[s.id] ? areaOf(s.id) : C.areaOf(s)) === a), open: C.areaOpen(S, a) })).filter((g) => g.open).map((g) => `<p class="lead">${C.areaOpen(S, 1) ? `<b>${g.name}</b> ` : ''}出会った鳥 ${g.list.filter((s) => S.dex[s.id]).length} / ${g.list.length} 種</p><div class="dex">` + g.list.map((s) =>
           `<button class="${S.dex[s.id] ? '' : 'unk'}" data-act="dex" data-id="${s.id}" data-key="d${s.id}">${A.bird(s.id)}${S.dex[s.id] ? s.name : '？？？'} ${starText(C.stars(S, s.id))}<small class="r${s.r}">${C.RARITY[s.r].name}</small></button>`).join('') + '</div>').join('');
       },
     },

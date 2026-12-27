@@ -18,7 +18,7 @@ test('あるだけごはんは持っている木の実を超えない', () => {
     assert.ok(!C.feed(s, 'suzume', 1), 'まだ買えた ' + nuts);
   }
 });
-test('確率の合計は1。でんせつは16種そろってから', () => {
+test('確率の合計は1。でんせつは庭の鳥がそろってから', () => {
   const s = C.newState(0); assert.equal(C.oddsOf(s, 'niji')[4], 0);
   C.SPECIES.forEach((x) => { if (x.r < 4) s.dex[x.id] = 1; });
   assert.ok(C.oddsOf(s, 'niji')[4] > 0);
@@ -66,9 +66,9 @@ test('自動ごはんは、ミニゲームのごほうびを使わない', () =>
 });
 test('ほうおうに出会うと、全部の場所が開く。たまごからは、その場所の鳥だけがかえる', () => {
   const s = C.newState(0); s.nuts = 1e15; assert.equal(C.buyEgg(s, 'shio'), false);
-  C.SPECIES.forEach((x) => { if (!C.areaOf(x) && x.r < 4) s.dex[x.id] = 1; }); assert.ok(C.legendReady(s), '海の鳥がいなくてもよい'); assert.equal(C.areaOpen(s, 1), false);
+  C.SPECIES.forEach((x) => { if (!C.areaOf(x) && x.r < 4) s.dex[x.id] = 1; }); assert.ok(C.legendReady(s, 0) && !C.legendReady(s, 1), '海の鳥がいなくてもよい'); assert.equal(C.areaOpen(s, 1), false);
   s.dex.houou = 1; s.nests = []; assert.ok(C.AREAS.every((x, a) => C.areaOpen(s, a)) && C.buyEgg(s, 'shio'));
-  for (const e of C.EGGS) for (let i = 0; i < 300; i++) { s.nests = [{ egg: e.id, left: 0, total: 1 }]; assert.equal(C.areaOf(C.BY_ID[C.hatch(s, 0).id]), C.areaOf(e)); }
+  for (const e of C.EGGS) for (let i = 0; i < 400; i++) { s.nests = [{ egg: e.id, left: 0, total: 1 }]; assert.equal(C.areaOf(C.BY_ID[C.hatch(s, 0).id]), C.areaOf(e)); }
   assert.equal(C.SPECIES.every((x) => s.dex[x.id]), true);
   const t = C.sanitize(JSON.parse(JSON.stringify(s)), 0); assert.deepEqual(Object.keys(t.birds).sort(), Object.keys(s.birds).sort()); assert.equal(t.areaSeen, 1); assert.equal(C.sanitize({ ...JSON.parse(JSON.stringify(s)), areaSeen: undefined, seaSeen: true }, 0).areaSeen, 2);
 });
@@ -83,8 +83,8 @@ test('うみべの巣とえさ台は、庭と別', () => {
   const s = C.newState(0); s.nuts = 1e15; s.nests = []; assert.equal(C.buyFac(s, 'feeder2'), false); s.dex.houou = 1; s.fac.nest = 1;
   for (const e of ['futsu', 'shio']) { assert.ok(C.buyEgg(s, e) && C.buyEgg(s, e)); assert.equal(C.buyEgg(s, e), false); }
   assert.deepEqual([C.nestFree(s, 0), C.nestFree(s, 1)], [0, 0]); const t = C.sanitize(JSON.parse(JSON.stringify(s)), 0); assert.equal(t.nests.length, 4);
-  s.birds = { toki: { lv: 5 }, umineko: { lv: 5 } }; const a = C.birdRate(s, 'toki'), b = C.birdRate(s, 'umineko');
-  assert.ok(C.buyFac(s, 'feeder2')); assert.equal(C.birdRate(s, 'toki'), a); assert.ok(Math.abs(C.birdRate(s, 'umineko') / b - 1.2) < 1e-9);
+  s.birds = { tancho: { lv: 5 }, umineko: { lv: 5 } }; const a = C.birdRate(s, 'tancho'), b = C.birdRate(s, 'umineko');
+  assert.ok(C.buyFac(s, 'feeder2')); assert.equal(C.birdRate(s, 'tancho'), a); assert.ok(Math.abs(C.birdRate(s, 'umineko') / b - 1.2) < 1e-9);
 });
 test('ゲーム内の1日は6分で、朝・昼・夕・夜がめぐる', () => {
   assert.deepEqual([0, 80, 210, 270, 359.9, 360].map((s) => C.dayPhase(s * 1000)), ['asa', 'hiru', 'yu', 'yoru', 'yoru', 'asa']);
@@ -92,4 +92,18 @@ test('ゲーム内の1日は6分で、朝・昼・夕・夜がめぐる', () => 
 test('庭以外の場所の、はじめのたまごは同じ値段', () => {
   const s = C.newState(0);
   for (const n of [0, 5]) { const c = ['shio', 'numa', 'yuki', 'minami'].map((id) => { s.bought[id] = n; return C.eggCost(s, id); }); assert.equal(new Set(c).size, 1); }
+});
+test('庭以外はたまごが2つずつ。どの場所にも伝説の鳥が1種いて、その場所の鳥がそろうと生まれる', () => {
+  C.AREAS.forEach((x, a) => {
+    const eggs = C.EGGS.filter((e) => C.areaOf(e) === a), birds = C.SPECIES.filter((b) => C.areaOf(b) === a), legends = birds.filter((b) => b.r === 4), egg = eggs.filter((e) => e.legend);
+    if (a) assert.equal(eggs.length, 2, x); assert.deepEqual([legends.length, egg.length], [1, 1], x);
+    const s = C.newState(0); birds.forEach((b) => { if (b.r < 4) s.dex[b.id] = 1; }); assert.ok(C.oddsOf(s, egg[0].id)[4] > 0);
+    s.nests = [{ egg: egg[0].id, left: 0, total: 1 }]; assert.equal(C.hatch(s, 0, () => 0.999999).id, legends[0].id);
+    delete s.dex[birds[0].id]; assert.equal(C.oddsOf(s, egg[0].id)[4], 0, x);
+  });
+});
+test('トキはしつげんへ引っ越した。しつげんが開くまでは、庭でこれまでどおりすごす', () => {
+  const s = C.sanitize({ v: 1, birds: { toki: { lv: 9 } }, dex: { toki: 3 } }, 0); assert.deepEqual([s.birds.toki.lv, s.dex.toki, C.homeOf(s, 'toki')], [9, 3, 0]);
+  s.birds.tancho = { lv: 9 }; s.dex.tancho = 3; assert.equal(C.birdRate(s, 'toki'), C.birdRate(s, 'tancho'));
+  s.dex.houou = 1; assert.equal(C.homeOf(s, 'toki'), 2); assert.ok(C.birdRate(s, 'toki') > C.birdRate(s, 'tancho'));
 });
