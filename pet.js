@@ -119,7 +119,7 @@
   }
 
   /* on.bond: 今のなつき度 { n, lv, name, next }。on.pat(): ゲージが満ちて1回なでたと数え、新しいなつき度を返す。
-     on.sing(強さ): 鳴く。on.happy(): ごきげんが満ちた。返した文字を画面に出す */
+     on.sing(強さ): 鳴いて、鳴き声のカナを返す。on.happy(): ごきげんが満ちた。返した文字を画面に出す */
   function open(id, name, on) {
     const dlg = document.getElementById('pet'); if (!build[id] || dlg.open) return;
     dlg.innerHTML = `<div class="photo"><canvas tabindex="0" role="img" aria-label="${name}。指やマウスでなでる。矢印キーでもなでられる"></canvas><p class="say" aria-live="polite"></p></div>
@@ -137,7 +137,7 @@
     let spin = HOME, mood = 0, lid = 0, calm = 0, touch = 0, blink = 0, nextBlink = 2, nextLook = 1, songAt = 0.3, sayT = 0, roll = 0, tail = 0, flick = 0, puff = 1, prev = null, mode = '', last = null, raf;
     let B = on.bond, rubbed = 0, shy = 0, hop = 0, hold = 0, met = false;
     const speak = (t, sec = 1.6) => { if (hold > 0) return; say.textContent = t; say.classList.add('on'); sayT = sec; };
-    const CALM = [0.6, 1, 1.3, 1.7, 2.2], LEAN = [0.6, 1, 1.25, 1.4, 1.5], WORD = ['…♪', '♪', '♪♪', '♪ ♥', '♥ ♥'];
+    const CALM = [0.6, 1, 1.3, 1.7, 2.2], LEAN = [0.6, 1, 1.25, 1.4, 1.5], WORD = ['…', '♪', '♪♪', '♪ ♥', '♥ ♥'];
     function showBond() {
       q('.bond b').textContent = `なでた回数 ${B.n.toLocaleString('ja-JP')}回`; q('.hearts').textContent = '♥'.repeat(B.lv) + '♡'.repeat(4 - B.lv);
       q('.next').textContent = B.name + (B.next ? `（あと${B.next.left.toLocaleString('ja-JP')}回で「${B.next.name}」）` : '');
@@ -180,7 +180,7 @@
       if (!met) { met = true; if (!B.lv) { shy = 1.2; speak('びくっ'); } } // はじめのうちは、さわると身をすくめる
       const k = shy > 0 ? -1 : LEAN[B.lv]; // なつくほど、手のほうへ頭をよせる
       goal[0] = clamp(-Math.atan2(p[2], Math.max(0.3, p[0] + 0.5)) * 0.7, -0.45, 0.45) * k; goal[1] = clamp((p[1] - 0.3) * 0.3, -0.2, 0.12); goal[2] = clamp(p[2] * 0.5, -0.28, 0.28) * k; nextLook = 1.5;
-      if (mood > songAt) { songAt += 0.3; on.sing(B.lv > 2 ? 2 : 1); speak(WORD[B.lv]); flick = 1; if (B.lv > 2) heart(); }
+      if (mood > songAt) { songAt += 0.3; speak(`${on.sing(B.lv > 2 || songAt > 1 ? 2 : 1)}${WORD[B.lv]}`); flick = 1; if (B.lv > 2) heart(); }
       if (mood >= 1) { mood = 0; songAt = 0.3; full(); }
     }
     const pos = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]; };
@@ -221,7 +221,7 @@
       q('.meter i').style.width = mood * 100 + '%'; q('.meter').setAttribute('aria-valuenow', Math.round(mood * 100));
       raf = requestAnimationFrame(frame);
     }
-    if (B.lv > 2) { speak(B.lv > 3 ? 'まってたよ！ ♥' : '♪ ♥', 2); on.sing(B.lv - 1); flick = 1.5; hop = 0.9; heart(); heart(); } // なついた鳥は、会うとよろこぶ
+    if (B.lv > 2) { const s = on.sing(B.lv - 1); speak(B.lv > 3 ? `まってたよ！ ♥\n${s}` : `${s}♪ ♥`, 2); flick = 1.5; hop = 0.9; heart(); heart(); } // なついた鳥は、会うとよろこぶ
     raf = requestAnimationFrame(frame);
     dlg.addEventListener('close', () => { cancelAnimationFrame(raf); R.free(); dlg.innerHTML = ''; }, { once: true });
   }

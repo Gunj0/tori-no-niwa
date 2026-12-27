@@ -20,11 +20,18 @@
 
   /* ---- 音 ---- */
   let ac;
+  function audio() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+  /* 鳥の声。mood: call（短い声） song（さえずり） chip（ひと声）。鳴き声のカナを返す */
+  function voice(id, mood = 'call', vol = 0.06, stage = S.birds[id] ? C.stage(S.birds[id].lv) : 2) {
+    const v = window.Voice.pick(id, mood, stage);
+    if (S.sound) try { window.Voice.play(audio(), v, vol); } catch (e) { /* 音が出せなくても問題ない */ }
+    return v.name;
+  }
+  /* 知らせの音 */
   function chirp(seed, n = 2, vol = 0.05) {
     if (!S.sound) return;
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
+      audio();
       for (let i = 0; i < n; i++) {
         const t = ac.currentTime + i * 0.11, o = ac.createOscillator(), g = ac.createGain(), f = 1500 + (seed * 397) % 1700;
         o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * (1.25 + (seed % 3) * 0.12), t + 0.04); o.frequency.exponentialRampToValueAtTime(f * 0.9, t + 0.09);
@@ -33,7 +40,6 @@
       }
     } catch (e) { /* 音が出せなくても問題ない */ }
   }
-  const seedOf = (id) => C.SPECIES.findIndex((s) => s.id === id);
 
   /* ---- 小物 ---- */
   let toastT;
@@ -70,9 +76,7 @@
   }
   let sceneKey = '';
   function drawScene() {
-    const now = C.gameTime(Date.now());
-    if ($('scene').dataset.time !== now.phase) $('scene').dataset.time = now.phase;
-    set($('clock'), `${{ asa: '朝', hiru: '昼', yu: '夕方', yoru: '夜' }[now.phase]} ${now.clock}`);
+    const time = C.dayPhase(Date.now()); if ($('scene').dataset.time !== time) $('scene').dataset.time = time;
     const ids = Object.keys(S.birds).sort();
     const fs = ['feeder', 'feeder2'].map((f) => A.feederStage(C.facLv(S, f))), key = fs + '|' + ids.map((i) => i + C.stage(S.birds[i].lv)).join() + '|' + S.nests.map((n) => n.egg + (n.left > 0)).join() + C.nestCount(S);
     if (key === sceneKey) return;
@@ -240,7 +244,7 @@
     window.Pet.open(id, C.BY_ID[id].name, {
       bond: C.bond(S, id),
       pat: () => (S.birds[id] ? C.pat(S, id) : C.bond(S, id)),
-      sing: (n) => chirp(seedOf(id), 1 + n),
+      sing: (n) => voice(id, n > 1 ? 'song' : 'call', 0.07, 2), // 3Dは成鳥の姿なので、声も成鳥
       happy() { if (!S.birds[id]) return ''; const v = C.petValue(S); C.earn(S, v); save(); return `ごきげん！ 木の実 +${fmt(v)}`; },
     });
   }
@@ -252,7 +256,7 @@
     const left = () => { const n = C.playLeft(S, id, today()); return n ? `きょうのごほうび あと${n}回` : 'きょうのごほうびは、もう受け取りました'; };
     window.Play.open({
       id, title: g.name, pick, birds: ids.map((i) => ({ id: i, name: C.BY_ID[i].name, stage: C.stage(S.birds[i].lv) })), info: left,
-      sound(t, b) { if (!g.bird) pick = b; if (t === 'get') chirp(seedOf(b), 1, 0.025); else if (t === 'gold') chirp(seedOf(b), 3); else if (t === 'hit') chirp(0, 1, 0.05); else chirp(seedOf(b), 4); },
+      sound(t, b) { if (!g.bird) pick = b; if (t === 'get') voice(b, 'chip', 0.035); else if (t === 'gold') voice(b, 'call'); else if (t === 'hit') chirp(0, 1, 0.05); else voice(b, 'song'); },
       finish(score) {
         const had = S.nuts, r = C.playEnd(S, id, score, today()); save();
         return `<p>${r.isBest ? '<b>さいこう記録！</b>' : `さいこう ${r.best}てん`}</p>${r.prize ? `<p class="big">${A.NUT}+${fmt(r.prize)}</p><p>${fmt(had)} → <b>${fmt(S.nuts)}</b></p>` : ''}<p class="info">${left()}</p>`;
@@ -288,7 +292,7 @@
     want(d) { want = d.id === 'max' ? 'max' : +d.id; },
     auto() { S.auto = !S.auto; toast(S.auto ? '木の実の1割までを使って、自動でごはんをあげます' : '自動ごはんを止めました'); },
     pet(d, b) {
-      const v = C.tapValue(S), { x, y, w } = flockOf(d.id).at(d.id); C.earn(S, v); chirp(seedOf(d.id));
+      const v = C.tapValue(S), { x, y, w } = flockOf(d.id).at(d.id); C.earn(S, v); voice(d.id, Math.random() < 0.25 ? 'song' : 'call');
       const k = C.bond(S, d.id);
       b.classList.remove('pat'); void b.offsetWidth; b.classList.add('pat'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('pat'), 400);
       float(x + (Math.random() * 6 - 3), y - w, '+' + fmt(v) + (k.lv > 1 ? ' ♥' : ''));
@@ -296,25 +300,30 @@
     nest(d) {
       const n = S.nests[d.i]; if (!n) return;
       if (n.left > 0) { n.left = Math.max(0, n.left - 1); chirp(2, 1, 0.02); return; }
-      const r = C.hatch(S, +d.i), s = C.BY_ID[r.id]; chirp(seedOf(r.id), 4); save();
+      const r = C.hatch(S, +d.i), s = C.BY_ID[r.id]; voice(r.id, 'song', 0.06, 0); save();
       dialog(`<h2>${s.name}がうまれた！</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b>${r.isNew ? '・はじめての出会い' : ''}</p><div class="pop">${A.bird(r.id, 0)}</div>
         <p>${r.stars ? `なかよしの印 <span class="stars-t">★${r.stars}</span>${r.stars >= C.STAR_MAX ? '（最大）' : ''} 木の実 +${r.stars * 25}%` : s.note}</p><div class="acts">${close}</div>`);
     },
     feed(d) {
       const b = S.birds[d.id], a = b && C.stage(b.lv); if (!C.feed(S, d.id, want)) return;
-      const z = C.stage(b.lv); chirp(seedOf(d.id), 1, 0.03);
-      if (z > a) { toast(`${C.BY_ID[d.id].name}が${STAGE[z]}に育った！`); chirp(seedOf(d.id), 4); }
+      const z = C.stage(b.lv); if (z === a) voice(d.id, 'chip', 0.04);
+      if (z > a) { toast(`${C.BY_ID[d.id].name}が${STAGE[z]}に育った！`); voice(d.id, 'song'); }
     },
     egg(d) { if (C.buyEgg(S, d.id)) toast(`${C.EGG_BY_ID[d.id].name}を${C.areaOf(C.EGG_BY_ID[d.id]) ? 'うみべの' : ''}巣においた`); },
     fac(d) { C.buyFac(S, d.id); },
     dex(d) {
       const s = C.BY_ID[d.id], n = S.dex[d.id];
-      dialog(n ? `<h2>${s.name}</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b></p>${A.bird(d.id)}<p>${s.note}</p><p>かえした回数 ${n}回 ${starText(C.stars(S, d.id))}</p><p>なでた回数 ${fmt(C.bond(S, d.id).n)}回（${C.bond(S, d.id).name}）</p><div class="acts">${S.birds[d.id] && window.Pet.has(d.id) ? `<button class="plain" data-act="nade" data-id="${d.id}">じっくりなでる</button>` : ''}${close}</div>`
+      dialog(n ? `<h2>${s.name}</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b></p>${A.bird(d.id)}<p>${s.note}</p><p>かえした回数 ${n}回 ${starText(C.stars(S, d.id))}</p><p>なでた回数 ${fmt(C.bond(S, d.id).n)}回（${C.bond(S, d.id).name}）</p><div class="acts"><button class="plain" data-act="listen" data-id="${d.id}">鳴き声を聞く</button>${S.birds[d.id] && window.Pet.has(d.id) ? `<button class="plain" data-act="nade" data-id="${d.id}">じっくりなでる</button>` : ''}${close}</div>`
         : `<h2>？？？</h2><p>${s.r === 4 ? s.note : `「${C.RARITY[s.r].name}」の鳥。まだ出会っていません。`}</p><div class="acts">${close}</div>`);
     },
     visitor(d, b) {
       const v = Math.max(20, C.rate(S) * 90); C.earn(S, v); b.remove(); chirp(5, 5);
       toast(`旅の鳥が木の実を${fmt(v)}こ落としていった！`);
+    },
+    listen(d, b) { // 短い声とさえずりを、順番に全部きける
+      const V = window.Voice.VOICES[d.id], all = [...V.call, ...V.song], i = (+b.dataset.i || 0) % all.length; b.dataset.i = i + 1;
+      b.textContent = `♪ ${all[i][0]}（${i + 1}/${all.length}）${S.sound ? '' : '　※鳴き声がオフです'}`;
+      if (S.sound) try { window.Voice.play(audio(), { notes: all[i][1], tone: 1 }, 0.08); } catch (e) { /* 音が出せなくても問題ない */ }
     },
     settings,
     sound(d, b) { S.sound = !S.sound; b.textContent = `鳴き声：${S.sound ? 'オン' : 'オフ'}`; chirp(1); },

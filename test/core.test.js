@@ -87,7 +87,5 @@ test('うみべの巣とえさ台は、庭と別', () => {
   assert.ok(C.buyFac(s, 'feeder2')); assert.equal(C.birdRate(s, 'toki'), a); assert.ok(Math.abs(C.birdRate(s, 'umineko') / b - 1.2) < 1e-9);
 });
 test('ゲーム内の1日は6分で、朝・昼・夕・夜がめぐる', () => {
-  const at = (s) => C.gameTime(s * 1000); assert.deepEqual(at(0), { phase: 'asa', clock: '5:00' });
-  assert.deepEqual([0, 80, 210, 270, 359.9, 360].map((s) => at(s).phase), ['asa', 'hiru', 'yu', 'yoru', 'yoru', 'asa']);
-  assert.deepEqual([80, 210, 270, 315].map((s) => at(s).clock), ['9:00', '16:00', '19:00', '0:00']); assert.equal(at(359.9).clock, '4:50');
+  assert.deepEqual([0, 80, 210, 270, 359.9, 360].map((s) => C.dayPhase(s * 1000)), ['asa', 'hiru', 'yu', 'yoru', 'yoru', 'asa']);
 });

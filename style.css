@@ -58,7 +58,6 @@ main { max-width: 1240px; margin: 0 auto; }
 .scene { touch-action: pan-y pinch-zoom; }
 .world { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.45, 0, .2, 1); } .land { position: absolute; inset: 0; overflow: hidden; } #sea { left: 100%; right: auto; width: 100%; }
 .scene[data-area="1"] .world { transform: translateX(-100%); }
-.clock { position: absolute; left: 8px; top: 8px; z-index: 3; padding: 2px 10px; border-radius: 12px; background: rgba(255, 255, 255, .82); font-size: .76rem; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
 .go-area { position: absolute; right: 0; top: 56%; z-index: 4; min-height: 44px; padding: 4px 10px 4px 14px; border: 0; border-radius: 22px 0 0 22px; background: rgba(255, 255, 255, .9); font-size: .85rem; font-weight: 700; box-shadow: 0 1px 5px rgba(12, 32, 26, .3); }
 .go-area[hidden] { display: none; } .scene[data-area="1"] .go-area { right: auto; left: 0; border-radius: 0 22px 22px 0; padding: 4px 14px 4px 10px; }
 .go-area.dot::after { content: ""; position: absolute; top: 2px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: #d9402f; }

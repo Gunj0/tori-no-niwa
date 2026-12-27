@@ -28,5 +28,6 @@ GitHub Pages では Settings → Pages で「Deploy from a branch」、`main` / 
 | `models.js` | 3Dの鳥を組み立てる部品と、シマエナガ |
 | `species.js` | ほかの24種の体形と色 |
 | `play.js` | ミニゲーム |
+| `voice.js` | 鳥の鳴き声（音の合成） |
 | `ui.js` | 画面、操作、保存、音 |
 | `test/` | 計算部分のテスト（`node --test`） |
