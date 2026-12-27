@@ -59,7 +59,7 @@
     fukuro: () => `${pa('M36 84L32 98L68 98L64 84Z', '#6e5a47')}
       ${pa('M50 8C74 8 84 28 82 54C81 78 70 92 50 92C30 92 19 78 18 54C16 28 26 8 50 8Z', '#957b61')}
       ${el(50, 68, 21, 22, '#eadfc9')}${[[42, 60], [50, 66], [58, 60], [42, 74], [58, 74], [50, 80]].map(([x, y]) => `<path d="M${x} ${y}v6" stroke="#85694f" stroke-width="3" stroke-linecap="round"/>`).join('')}
-      ${pa('M24 46C18 60 20 76 32 86C36 72 34 56 24 46ZM76 46C82 60 80 76 68 86C64 72 66 56 76 46Z', '#725a45')}
+      <g class="folded">${pa('M24 46C18 60 20 76 32 86C36 72 34 56 24 46ZM76 46C82 60 80 76 68 86C64 72 66 56 76 46Z', '#725a45')}</g>
       ${el(39, 34, 16, 17, '#f3ead9')}${el(61, 34, 16, 17, '#f3ead9')}${eye(40, 34, 6)}${eye(60, 34, 6)}
       ${pa('M46 39L54 39L50 50Z', '#dba53a')}<path d="M40 92v5M46 92v5M54 92v5M60 92v5" stroke="#dba53a" stroke-width="3" stroke-linecap="round"/>`,
     raicho: () => song({ back: '#fff', belly: '#f1f5f8', wing: '#dce5ec', tail: 'short', tailC: INK, leg: '#e6edf2',
@@ -107,9 +107,15 @@
     raicho: ['#dce5ec'], tancho: ['#f4f7f8', -8, -2], toki: ['#f6b8a2', -8, 0], inuwashi: ['#432e22'], houou: ['#f7a21f'] };
   const flap = (id) => { const [c, x = 0, y = 0] = FLAP[id]; return `<g transform="translate(${x} ${y})"><path class="flap" d="M60 56C58 32 42 8 12 -2C6 18 14 46 38 62Z" fill="${c}"/></g>`; };
 
+  // フクロウは正面向きなので、体の後ろに左右の翼を広げる
+  const half = `<g class="spread">${pa('M32 42C16 28 -10 24 -34 32C-41 35 -40 41 -34 42C-39 46 -36 51 -30 50C-33 55 -28 59 -22 57C-23 62 -17 65 -12 62C-10 67 -4 68 0 65C6 70 22 70 32 66Z', '#725a45')}
+    ${pa('M32 42C16 28 -10 24 -34 32C-20 34 2 40 14 52C20 56 28 56 32 54Z', '#957b61')}<path d="M-24 40C-22 45 -20 49 -17 53M-12 41C-9 47 -7 52 -5 58M2 45C5 50 7 55 9 62" stroke="#c9b79c" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`;
+  const spread = `${half}<g transform="matrix(-1 0 0 1 100 0)">${half}</g>`;
+  const adult = (id, wings) => (!wings ? ART[id]() : id === 'fukuro' ? spread + ART[id]() : ART[id]() + flap(id));
+
   function bird(id, stage = 2, wings = false) {
     const inner = stage === 0 ? `<g transform="translate(16 32) scale(.68)">${chick(id)}${wings ? flap(id) : ''}</g>`
-      : stage === 1 ? `<g transform="translate(9 17.5) scale(.82)">${ART[id]()}${wings ? flap(id) : ''}</g>` : ART[id]() + (wings ? flap(id) : '');
+      : stage === 1 ? `<g transform="translate(9 17.5) scale(.82)">${adult(id, wings)}</g>` : adult(id, wings);
     return `<svg class="bird" viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
   }
   const eggShape = 'M50 12C68 12 82 40 82 62C82 82 68 94 50 94C32 94 18 82 18 62C18 40 32 12 50 12Z';

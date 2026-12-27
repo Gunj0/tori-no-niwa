@@ -38,6 +38,8 @@ main { max-width: 1240px; margin: 0 auto; }
 #flock { position: absolute; inset: 0; isolation: isolate; }
 .face { display: block; } .left .face { transform: scaleX(-1); }
 .flap { display: none; transform-origin: 48px 57px; } .fly .flap { display: block; animation: beat .13s ease-in-out infinite alternate; }
+.spread { display: none; transform-origin: 30px 52px; } .fly .spread { display: block; animation: glide .34s ease-in-out infinite alternate; } .fly .folded { display: none; }
+@keyframes glide { from { transform: rotate(30deg); } to { transform: rotate(-24deg); } }
 @keyframes beat { to { transform: scaleY(-.55); } }
 .bird, .egg { display: block; width: 100%; height: auto; overflow: visible; }
 .perch .bird { transform-origin: 50% 97%; animation: idle 3.4s ease-in-out infinite; animation-delay: var(--d); }
@@ -121,5 +123,5 @@ dialog label { display: block; text-align: left; font-size: .85rem; margin-top: 
   .stage { position: sticky; top: 80px; border-radius: 16px; overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .perch .bird, .flap, .nest .egg, .visitor .wing, dialog .pop { animation: none !important; }
+  .perch .bird, .flap, .spread, .nest .egg, .visitor .wing, dialog .pop { animation: none !important; }
 }
