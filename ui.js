@@ -131,7 +131,7 @@
       btn.lastElementChild.innerHTML = r.cost;
     });
   }
-  const eggs = () => C.EGGS.filter((e) => C.areaOpen(S, C.areaOf(e))).sort((a, b) => C.areaOf(b) - C.areaOf(a)); // 新しい場所のたまごを上に
+  const eggs = () => C.EGGS.filter((e) => C.areaOf(e) === area); // いま見ている場所におけるたまごだけ
   const facs = () => C.FACILITIES.filter((f) => C.areaOpen(S, C.areaOf(f)));
   const PANELS = {
     birds: {
@@ -159,13 +159,13 @@
       },
     },
     eggs: {
-      key: () => C.areaOpen(S, 1) + '' + C.legendReady(S) + '' + C.facLv(S, 'warm'),
+      key: () => area + '' + C.areaOpen(S, 1) + C.legendReady(S) + '' + C.facLv(S, 'warm'),
       draw(p) {
         p.innerHTML = '<p class="lead"></p>' + eggs().map((e) => {
           const o = C.oddsOf(S, e.id).map((v, r) => (v ? `<span class="odds r${r}">${C.RARITY[r].name}${Math.round(v * 100)}%</span>` : '')).filter(Boolean).join(' ');
           return `<div class="row"><div class="pic">${A.egg(e)}</div><div><h3>${e.name}</h3><p>${fmtTime(C.eggTime(S, e.id))}でかえる</p><p>${o}</p></div>${buyBtn('egg', e.id, 'むかえる')}</div>`;
         }).join('') + '<p class="lead" style="margin-top:14px">同じ鳥がかえると★がつき、集める木の実が25%ずつふえます（★20まで）。</p>';
-        live.push(() => set(p.firstElementChild, `巣のあき ${C.AREAS.filter((x, a) => C.areaOpen(S, a)).map((x, a) => `${C.areaOpen(S, 1) ? x + ' ' : ''}${C.nestFree(S, a)} / ${C.nestCount(S)}`).join('、')}。巣のたまごはタップで1秒はやまります。`));
+        live.push(() => set(p.firstElementChild, `${C.areaOpen(S, 1) ? C.AREAS[area] + 'の' : ''}巣のあき ${C.nestFree(S, area)} / ${C.nestCount(S)}。巣のたまごはタップで1秒はやまります。${C.areaOpen(S, 1) ? 'ほかの場所のたまごは、その場所へ行くとえらべます。' : ''}`));
         eggs().forEach((e) => liveBuy(p.querySelector(`[data-id="${e.id}"]`), () => {
           const c = C.eggCost(S, e.id), full = C.nestFree(S, C.areaOf(e)) < 1;
           return { ok: !full && c <= S.nuts, label: full ? '巣がいっぱい' : 'むかえる', cost: cost(c) };
