@@ -55,9 +55,10 @@
 
   const FACILITIES = [
     { id: 'feeder', name: 'えさ台', cost: 150, grow: 3, max: 40, text: (l) => `木の実の集まり ×${(1.2 ** l).toFixed(2)}` },
+    { id: 'feeder2', name: 'うみべのえさ台', area: 1, cost: 5e8, grow: 3, max: 30, text: (l) => `うみべの鳥の木の実 ×${(1.2 ** l).toFixed(2)}` },
     { id: 'bath', name: '水あび場', cost: 60, grow: 2, max: 25, text: (l) => `なでるたびに、毎秒ぶんの${10 + l * 5}%` },
     { id: 'warm', name: 'ひだまりの巣', cost: 400, grow: 2.4, max: 15, text: (l) => `たまごをあたためる時間 −${Math.round((1 - 0.92 ** l) * 100)}%` },
-    { id: 'nest', name: '巣をふやす', cost: 2500, grow: 40, max: 2, text: (l) => `同時に${1 + l}こまであたためられる` },
+    { id: 'nest', name: '巣をふやす', cost: 2500, grow: 40, max: 2, text: (l) => `場所ごとに${1 + l}こまであたためられる` },
     { id: 'lantern', name: '夜のあかり', cost: 800, grow: 2.6, max: 10, text: (l) => `留守のあいだ ${4 + l * 2}時間ぶんまで集める` },
   ];
   /* ミニゲーム。full 点で、木の実5分ぶんのごほうびが満額になる */
@@ -107,7 +108,8 @@
     }
     for (const e of EGGS) s.bought[e.id] = int(obj(raw.bought)[e.id], 1000);
     for (const f of FACILITIES) s.fac[f.id] = int(obj(raw.fac)[f.id], f.max);
-    s.nests = (Array.isArray(raw.nests) ? raw.nests : []).filter((n) => n && has(EGG_BY_ID, n.egg)).slice(0, nestCount(s))
+    s.nests = (Array.isArray(raw.nests) ? raw.nests : []).filter((n) => n && has(EGG_BY_ID, n.egg))
+      .filter((n, i, all) => all.slice(0, i).filter((m) => sameArea(m, n)).length < nestCount(s))
       .map((n) => { const total = num(n.total, 3600) || EGG_BY_ID[n.egg].time; return { egg: n.egg, total, left: num(n.left, total) }; });
     const pl = obj(raw.play); s.play.day = typeof pl.day === 'string' ? pl.day.slice(0, 10) : '';
     for (const p of PLAYS) { s.play.n[p.id] = int(obj(pl.n)[p.id], PLAY_A_DAY); s.play.best[p.id] = int(obj(pl.best)[p.id], 1e9); }
@@ -117,14 +119,16 @@
   }
 
   const facLv = (s, id) => s.fac[id] || 0;
-  const nestCount = (s) => 1 + facLv(s, 'nest');
+  const nestCount = (s) => 1 + facLv(s, 'nest'); // にわ・うみべ、それぞれの巣の数
+  const nestArea = (n) => areaOf(EGG_BY_ID[n.egg]), sameArea = (a, b) => nestArea(a) === nestArea(b);
+  const nestFree = (s, area) => nestCount(s) - s.nests.filter((n) => nestArea(n) === area).length;
   const stars = (s, id) => Math.min(STAR_MAX, Math.max(0, (s.dex[id] || 0) - 1));
   const stage = (lv) => (lv >= ADULT ? 2 : lv >= YOUNG ? 1 : 0);
   const globalMult = (s) => 1.2 ** facLv(s, 'feeder') * (1 + 0.05 * s.feathers);
   const levelPower = (lv) => lv * 1.5 ** Math.floor(lv / 10);
   function birdRate(s, id) {
     const b = s.birds[id]; if (!b) return 0;
-    return baseOf(id) * levelPower(b.lv) * (1 + 0.25 * stars(s, id)) * globalMult(s);
+    return baseOf(id) * levelPower(b.lv) * (1 + 0.25 * stars(s, id)) * globalMult(s) * (areaOf(BY_ID[id]) ? 1.2 ** facLv(s, 'feeder2') : 1);
   }
   const rate = (s) => Object.keys(s.birds).reduce((a, id) => a + birdRate(s, id), 0);
   const tapValue = (s) => 1 + rate(s) * (0.1 + 0.05 * facLv(s, 'bath'));
@@ -178,7 +182,7 @@
   const eggTime = (s, id) => EGG_BY_ID[id].time * 0.92 ** facLv(s, 'warm');
   function buyEgg(s, id) {
     const c = eggCost(s, id);
-    if (!areaOpen(s, areaOf(EGG_BY_ID[id])) || s.nests.length >= nestCount(s) || c > s.nuts) return false;
+    if (!areaOpen(s, areaOf(EGG_BY_ID[id])) || nestFree(s, areaOf(EGG_BY_ID[id])) < 1 || c > s.nuts) return false;
     s.nuts -= c; s.bought[id] = (s.bought[id] || 0) + 1;
     const t = eggTime(s, id); s.nests.push({ egg: id, left: t, total: t }); return true;
   }
@@ -206,7 +210,7 @@
   const facCost = (s, id) => FAC_BY_ID[id].cost * FAC_BY_ID[id].grow ** facLv(s, id);
   function buyFac(s, id) {
     const c = facCost(s, id);
-    if (facLv(s, id) >= FAC_BY_ID[id].max || c > s.nuts) return false;
+    if (!areaOpen(s, areaOf(FAC_BY_ID[id])) || facLv(s, id) >= FAC_BY_ID[id].max || c > s.nuts) return false;
     s.nuts -= c; s.fac[id] = facLv(s, id) + 1; return true;
   }
 
@@ -245,7 +249,7 @@
     return h ? `${h}時間${m}分` : m ? `${m}分${s}秒` : `${s}秒`;
   }
 
-  const Core = { RARITY, AREAS, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount,
+  const Core = { RARITY, AREAS, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
     stars, stage, birdRate, rate, tapValue, petValue, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
     PLAYS, PLAY_BY_ID, PLAY_A_DAY, playOpen, playLeft, playEnd, offlineCap, advance, fmt, fmtTime, legendReady };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;

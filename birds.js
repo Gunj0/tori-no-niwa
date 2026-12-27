@@ -160,13 +160,16 @@
   /* えさ台。1: 台だけ 2: 屋根つき 3: 木の実の飾りつき */
   const feederStage = (lv) => (lv >= 10 ? 3 : lv >= 5 ? 2 : lv >= 1 ? 1 : 0);
   const acorn = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${pa('M-4 0C-4 5 -1 8 0 8.5C1 8 4 5 4 0Z', '#c67a35')}${pa('M-5 0C-5 -4 -3 -5 0 -5S5 -4 5 0Z', '#6f4a2a')}</g>`;
-  function feeder(st) {
-    const roof = `${pa('M20 45H25V84H20ZM75 45H80V84H75Z', '#8d6238')}${pa('M50 14L98 44L92 50H8L2 44Z', '#a8483a')}${pa('M50 14L98 44H2Z', '#c25b48')}
-      <path d="M14 44L50 21L86 44M32 44L50 32L68 44" stroke="#a8483a" stroke-width="2" fill="none" stroke-linejoin="round"/>`;
-    const deco = `<path d="M12 50Q31 66 50 53Q69 66 88 50" stroke="#5b7d3f" stroke-width="2.5" fill="none"/>${acorn(24, 60)}${acorn(38, 60)}${acorn(62, 60)}${acorn(76, 60)}
+  const fish = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${pa('M-9 0C-5 -6 4 -6 8 0C4 6 -5 6 -9 0Z', '#7fa9c4')}${pa('M6 0L13 -5V5Z', '#5f8ba8')}<circle cx="-5" cy="-1" r="1.1" fill="${INK}"/></g>`;
+  /* sea: うみべ用。青い屋根で、木の実のかわりに魚がのる */
+  function feeder(st, sea) {
+    const [r1, r2] = sea ? ['#2c668f', '#4a90bf'] : ['#a8483a', '#c25b48'], food = sea ? fish : acorn;
+    const roof = `${pa('M20 45H25V84H20ZM75 45H80V84H75Z', '#8d6238')}${pa('M50 14L98 44L92 50H8L2 44Z', r1)}${pa('M50 14L98 44H2Z', r2)}
+      <path d="M14 44L50 21L86 44M32 44L50 32L68 44" stroke="${r1}" stroke-width="2" fill="none" stroke-linejoin="round"/>`;
+    const deco = `<path d="M12 50Q31 66 50 53Q69 66 88 50" stroke="#5b7d3f" stroke-width="2.5" fill="none"/>${food(24, 61)}${food(38, 61)}${food(62, 61)}${food(76, 61)}
       ${el(50, 11, 5, 5, '#f4b92f')}`;
     const pile = st === 1 ? pa('M32 85Q50 74 68 85Z', '#c99a55') : pa('M24 85Q38 71 50 73Q64 69 76 85Z', '#c99a55');
-    const nuts = [[42, 79], [56, 80], ...(st > 1 ? [[34, 80], [49, 75], [66, 79]] : [])].map(([x, y]) => acorn(x, y, 0.8)).join('');
+    const nuts = [[42, 79], [56, 80], ...(st > 1 ? [[34, 80], [49, 75], [66, 79]] : [])].map(([x, y]) => food(x, y, sea ? 1 : 0.8)).join('');
     return `<svg viewBox="0 0 100 135" aria-hidden="true">${pa('M45 90H55V134H45Z', '#76502f')}${pa('M45 90H49V134H45Z', '#8d6238')}<path d="M47 108L30 92M53 108L70 92" stroke="#76502f" stroke-width="4" stroke-linecap="round"/>
       ${st > 1 ? roof : ''}${pile}${nuts}${pa('M8 83H92V93H8Z', '#a37542')}${pa('M8 83H92V86H8Z', '#c39456')}${st > 2 ? deco : ''}</svg>`;
   }
@@ -211,8 +214,8 @@
     <path class="wet" d="M0 470C180 462 420 492 800 476V600H0Z"/><path class="foam" d="M0 470C180 462 420 492 800 476"/>
     <path class="sandy" d="M0 500C220 494 480 524 800 508V600H0Z"/><path class="ground" d="M0 450C40 452 70 470 84 500C92 540 60 580 40 600H0Z"/>
     ${tuft(30, 500)}${tuft(56, 540)}${tuft(20, 580)}
-    <g transform="translate(500 592)"><path d="M0 -20l5 12l13 1l-10 8l4 12l-12 -7l-12 7l4 -12l-10 -8l13 -1Z" fill="#e58a5c"/></g>
-    <g fill="#fff6ea" stroke="#d9b79a" stroke-width="1.6">${[[250, 540], [640, 548], [380, 596]].map(([x, y]) => `<path d="M${x - 11} ${y}a11 11 0 0 1 22 0q-11 7 -22 0ZM${x} ${y + 3}v-12M${x - 3} ${y + 3}l-4 -10M${x + 3} ${y + 3}l4 -10"/>`).join('')}</g>
+    <g transform="translate(150 592)"><path d="M0 -20l5 12l13 1l-10 8l4 12l-12 -7l-12 7l4 -12l-10 -8l13 -1Z" fill="#e58a5c"/></g>
+    <g fill="#fff6ea" stroke="#d9b79a" stroke-width="1.6">${[[250, 540], [430, 546], [330, 596]].map(([x, y]) => `<path d="M${x - 11} ${y}a11 11 0 0 1 22 0q-11 7 -22 0ZM${x} ${y + 3}v-12M${x - 3} ${y + 3}l-4 -10M${x + 3} ${y + 3}l4 -10"/>`).join('')}</g>
   </svg>`;
   // 足もとの位置 (800×600) と大きさ (幅%)
   const SPOTS = { inuwashi: [100, 196, 18], fukuro: [222, 212, 16], shimaenaga: [342, 220, 12], ruribitaki: [450, 228, 13], tsubame: [560, 238, 13],

@@ -21,8 +21,8 @@
     ledge: (r) => [between(r, 505, 640), 336],
     rock: (r) => [between(r, 225, 345), 384],
     wave: (r) => [between(r, 90, 440), between(r, 428, 446)],
-    shore: (r) => [between(r, 90, 700), between(r, 494, 510)],
-    sand: (r) => [between(r, 80, 720), between(r, 556, 588)],
+    shore: (r) => [between(r, 90, 560), between(r, 494, 510)],
+    sand: (r) => [between(r, 80, 480), between(r, 556, 588)],
   };
   const TREE = ['up', 'low'], GROUND = ['back', 'front', 'shore', 'sand'], WATER = ['pond', 'wave'];
   const HABITAT = {

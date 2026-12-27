@@ -51,7 +51,7 @@ main { max-width: 1240px; margin: 0 auto; }
 .pair { display: flex; justify-content: center; } .pair .bird { width: 110px; margin: 10px; }
 .flock { position: absolute; inset: 0; isolation: isolate; }
 /* 鳥が隠れないよう、いつも鳥の後ろに置く */
-#feeder { position: absolute; left: 37.5%; top: 84.3%; width: 12.5%; transform: translate(-50%, -100%); z-index: 0; pointer-events: none; } #feeder svg { display: block; width: 100%; }
+.feeder { position: absolute; left: 37.5%; top: 84.3%; width: 12.5%; transform: translate(-50%, -100%); z-index: 0; pointer-events: none; } #feeder2 { left: 51%; top: 87%; } .feeder svg { display: block; width: 100%; }
 .face { display: block; } .left .face { transform: scaleX(-1); }
 .flap { display: none; transform-origin: 48px 57px; } .fly .flap { display: block; animation: beat .13s ease-in-out infinite alternate; }
 .spread { display: none; transform-origin: 30px 52px; } .fly .spread { display: block; animation: glide .34s ease-in-out infinite alternate; } .fly .folded { display: none; }

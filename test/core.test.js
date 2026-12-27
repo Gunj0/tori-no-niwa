@@ -77,3 +77,10 @@ test('なでた回数で、なつき度が上がる', () => {
   let ups = 0; for (let i = 0; i < 1500; i++) ups += C.pat(s, 'suzume').up; assert.equal(ups, 4);
   const t = C.sanitize(JSON.parse(JSON.stringify(s)), 0); assert.deepEqual(C.bond(t, 'suzume'), { n: 1500, lv: 4, name: 'しんゆう', next: null }); assert.equal(C.bond(t, 'toki').n, 0);
 });
+test('うみべの巣とえさ台は、庭と別', () => {
+  const s = C.newState(0); s.nuts = 1e15; s.nests = []; assert.equal(C.buyFac(s, 'feeder2'), false); s.dex.houou = 1; s.fac.nest = 1;
+  for (const e of ['futsu', 'shio']) { assert.ok(C.buyEgg(s, e) && C.buyEgg(s, e)); assert.equal(C.buyEgg(s, e), false); }
+  assert.deepEqual([C.nestFree(s, 0), C.nestFree(s, 1)], [0, 0]); const t = C.sanitize(JSON.parse(JSON.stringify(s)), 0); assert.equal(t.nests.length, 4);
+  s.birds = { toki: { lv: 5 }, umineko: { lv: 5 } }; const a = C.birdRate(s, 'toki'), b = C.birdRate(s, 'umineko');
+  assert.ok(C.buyFac(s, 'feeder2')); assert.equal(C.birdRate(s, 'toki'), a); assert.ok(Math.abs(C.birdRate(s, 'umineko') / b - 1.2) < 1e-9);
+});
