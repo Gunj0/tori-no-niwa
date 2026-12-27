@@ -70,9 +70,9 @@
     { id: 'niji', name: 'にじのたまご', cost: 2e8, grow: 1.3, time: 3600, odds: [0, 0, 35, 65], color: '#f7c3d6', spot: '#8b6fd0' },
     { id: 'shio', name: 'しおかぜのたまご', area: 1, cost: 1e9, grow: 1.25, time: 1800, odds: [44, 40, 15, 1], color: '#d5ecee', spot: '#5b93a5' },
     { id: 'oki', name: 'おきのたまご', area: 1, cost: 3e10, grow: 1.3, time: 3600, odds: [0, 24, 46, 30], color: '#5d8fc4', spot: '#e9f3fa' },
-    { id: 'numa', name: 'あさつゆのたまご', area: 2, cost: 5e9, grow: 1.28, time: 2400, odds: [40, 34, 19, 7], color: '#dfe8b8', spot: '#7f9a4e' },
-    { id: 'yuki', name: 'こなゆきのたまご', area: 3, cost: 2e10, grow: 1.28, time: 2700, odds: [40, 26, 26, 8], color: '#f2f7fb', spot: '#9db8d6' },
-    { id: 'minami', name: 'たいようのたまご', area: 4, cost: 8e10, grow: 1.28, time: 3000, odds: [34, 34, 24, 8], color: '#ffd9a0', spot: '#e2703a' },
+    { id: 'numa', name: 'あさつゆのたまご', area: 2, cost: 1e9, grow: 1.25, time: 2400, odds: [40, 34, 19, 7], color: '#dfe8b8', spot: '#7f9a4e' },
+    { id: 'yuki', name: 'こなゆきのたまご', area: 3, cost: 1e9, grow: 1.25, time: 2700, odds: [40, 26, 26, 8], color: '#f2f7fb', spot: '#9db8d6' },
+    { id: 'minami', name: 'たいようのたまご', area: 4, cost: 1e9, grow: 1.25, time: 3000, odds: [34, 34, 24, 8], color: '#ffd9a0', spot: '#e2703a' },
   ];
   const EGG_BY_ID = Object.fromEntries(EGGS.map((e) => [e.id, e]));
   const LEGEND_WEIGHT = 20;

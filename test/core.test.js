@@ -89,3 +89,7 @@ test('うみべの巣とえさ台は、庭と別', () => {
 test('ゲーム内の1日は6分で、朝・昼・夕・夜がめぐる', () => {
   assert.deepEqual([0, 80, 210, 270, 359.9, 360].map((s) => C.dayPhase(s * 1000)), ['asa', 'hiru', 'yu', 'yoru', 'yoru', 'asa']);
 });
+test('庭以外の場所の、はじめのたまごは同じ値段', () => {
+  const s = C.newState(0);
+  for (const n of [0, 5]) { const c = ['shio', 'numa', 'yuki', 'minami'].map((id) => { s.bought[id] = n; return C.eggCost(s, id); }); assert.equal(new Set(c).size, 1); }
+});
