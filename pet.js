@@ -132,7 +132,7 @@
 
     const dyn = new Float32Array(M.n * 6), vel = new Float32Array(M.n * 3), HOME = M.yaw || -0.86, ZOOM = M.zoom || 1, [vx, vy] = M.view || [0.16, 0.05];
     const view = [HOME, 0.1, vx, vy], look = [0, 0, 0], goal = [0, 0, 0];
-    let spin = HOME, mood = 0, lid = 0, calm = 0, touch = 0, blink = 0, nextBlink = 2, nextLook = 1, songAt = 0.3, sayT = 0, roll = 0, tail = 0, flick = 0, puff = 1, prev = null, mode = '', last = performance.now(), raf;
+    let spin = HOME, mood = 0, lid = 0, calm = 0, touch = 0, blink = 0, nextBlink = 2, nextLook = 1, songAt = 0.3, sayT = 0, roll = 0, tail = 0, flick = 0, puff = 1, prev = null, mode = '', last = null, raf;
     const speak = (t) => { say.textContent = t; say.classList.add('on'); sayT = 1.6; };
 
     /* 画面の位置から、鳥の体に当たる点をさがす */
@@ -173,7 +173,8 @@
     };
 
     function frame(now) {
-      const dt = Math.min(0.033, (now - last) / 1000), t = now / 1000, ease = (k) => 1 - Math.exp(-dt * k); last = now;
+      // 最初のコマは経過0とする。組み立てに時間がかかると now が過去の時刻になり、差がマイナスになるため
+      const dt = last === null ? 0 : clamp((now - last) / 1000, 0, 0.033), t = now / 1000, ease = (k) => 1 - Math.exp(-dt * k); last = now;
       touch = Math.max(0, touch - dt); if (!touch) { calm = Math.max(0, calm - dt * 0.3); mood = Math.max(0, mood - dt * 0.02); songAt = Math.max(0.3, Math.min(songAt, Math.floor(mood / 0.3 + 1) * 0.3)); }
       if ((nextLook -= dt) < 0) { nextLook = 1 + Math.random() * 2.5; goal[0] = (Math.random() - 0.5) * 0.9; goal[1] = (Math.random() - 0.5) * 0.2; goal[2] = (Math.random() - 0.5) * 0.4; }
       for (let i = 0; i < 3; i++) look[i] += (goal[i] - look[i]) * ease(touch ? 4 : 9);
