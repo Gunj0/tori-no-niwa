@@ -26,7 +26,7 @@
     return px;
   }
 
-  const POSE = `uniform vec4 view; uniform vec4 head; uniform vec3 neck; uniform vec2 body; uniform float aspect;
+  const POSE = `uniform vec4 view; uniform vec4 head; uniform vec3 neck; uniform vec2 body; uniform float zoom;
     mat3 ry(float a){ float c=cos(a),s=sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
     mat3 rx(float a){ float c=cos(a),s=sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
     mat3 rz(float a){ float c=cos(a),s=sin(a); return mat3(c,s,0., -s,c,0., 0.,0.,1.); }
@@ -35,7 +35,7 @@
       if(bone<0.){ mat3 t=rz(head.w); vec3 o=vec3(-.5,-.1,0.); p=o+t*(p-o); n=t*n; }
       if(moves>.5){ mat3 b=rx(body.x); vec3 o=vec3(0.,-.75,0.); p=o+b*(p-o); p.y+=body.y*(p.y+.75); n=b*n; }
     }
-    vec4 cam(inout vec3 p, inout vec3 n){ mat3 v=rx(view.y)*ry(view.x); p=v*p+vec3(view.z,view.w,-${DIST.toFixed(2)}); n=v*n; return vec4(p.xy*${FOCAL.toFixed(2)}, (-p.z-3.)/5.*(-p.z)*2.+p.z, -p.z); }`;
+    vec4 cam(inout vec3 p, inout vec3 n){ mat3 v=rx(view.y)*ry(view.x); p=v*p+vec3(view.z,view.w,-${DIST.toFixed(2)}); n=v*n; return vec4(p.xy*${FOCAL.toFixed(2)}*zoom, (-p.z-.8)/13.2*(-p.z)*2.+p.z, -p.z); }`;
   const LIGHT = `vec3 shade(vec3 c, vec3 n, float soft){
       vec3 L=normalize(vec3(-.45,.75,.6)); float k=clamp((dot(n,L)+soft)/(1.+soft),0.,1.);
       vec3 sky=mix(vec3(.30,.29,.25),vec3(.50,.58,.70),n.y*.5+.5);
@@ -57,14 +57,15 @@
       vec3 n=normalize(vm+(vec3(s.b,s.g,b.g)-.5)*(.28+.25*min(vr,1.)));
       vec3 c=vc*(.92+.14*s.b); c=shade(c,n,.55)*mix(.62,1.05,pow(h,.7)); gl_FragColor=vec4(tone(c),a); }`;
   const SOLID_V = `attribute vec3 p,n,c; attribute vec4 u; varying vec3 vn,vc,vp; varying vec3 vu; ${POSE}
-    void main(){ vec3 q=p,e=n; pose(q,e,u.w,u.z<1.5||u.z>2.5&&u.z<3.5?1.:0.); gl_Position=cam(q,e); vp=q; vn=e; vc=c; vu=u.xyz; }`;
+    void main(){ vec3 q=p,e=n; pose(q,e,u.w,u.z<1.5||u.z>2.5&&u.z<3.5||u.z>4.5&&u.z<5.5?1.:0.); gl_Position=cam(q,e); vp=q; vn=e; vc=c; vu=u.xyz; }`;
   const SOLID_F = `precision highp float; varying vec3 vn,vc,vp; varying vec3 vu; uniform sampler2D tex; uniform float lid; uniform vec3 lidc; ${LIGHT}
     void main(){
       vec3 n=normalize(vn), e=normalize(-vp), H=normalize(normalize(vec3(-.45,.75,.6))+e), c=vc; if(dot(n,e)<0.&&vu.z>.5&&vu.z<1.5) n=-n;
       float sp=pow(max(dot(n,H),0.),40.)*.35;
       if(vu.z>2.5&&vu.z<3.5){
         float line=mix(-1.3,.2,lid)-.55*lid*vu.x*vu.x, y=vu.y-line;
-        vec3 ball=mix(vec3(.012,.009,.008),vec3(.05,.03,.02),smoothstep(.75,.3,length(vu.xy)))+vec3(.12,.16,.2)*pow(max(n.y,0.),2.)*.5
+        float er=length(vu.xy); vec3 ball=mix(vec3(.012,.009,.008),vec3(.05,.03,.02),smoothstep(.75,.3,er)); ball=mix(ball,vc,step(.001,dot(vc,vec3(1.)))*smoothstep(.5,.56,er)*(1.-.6*smoothstep(.8,1.,er)));
+        ball+=vec3(0.)+vec3(.12,.16,.2)*pow(max(n.y,0.),2.)*.5
           +vec3(1.)*smoothstep(.93,.96,dot(n,normalize(vec3(-.3,.5,.8))))+vec3(.35)*smoothstep(.975,.99,dot(n,normalize(vec3(.35,-.3,.85))));
         vec3 skin=shade(lidc,n,.6); c=mix(ball,skin,max(smoothstep(.03,-.03,y),smoothstep(.6,1.,lid)));
         c=mix(c,vec3(.03,.022,.02),(1.-smoothstep(.12,.24,abs(y)))*smoothstep(.04,.3,lid)*(1.-smoothstep(.78,.95,abs(vu.x))));
@@ -72,9 +73,10 @@
       }
       if(vu.z>.5&&vu.z<1.5){ float s=texture2D(tex,vec2(vu.x*.12+vu.y*.9,vu.y*.25)).g; c*=.82+.3*s; c*=1.-.35*(1.-smoothstep(.02,.09,abs(vu.x))); sp*=.35; }
       if(vu.z>1.5&&vu.z<2.5){ float s=texture2D(tex,vec2(vu.x*.5,vu.y*1.6)).r,k=texture2D(tex,vec2(vu.x*1.,vu.y*6.)).r; c*=.55+.45*s+.4*k; n=normalize(n+vec3(k-.5,s-.5,0.)*.5); sp=0.; }
-      if(vu.z<.5){ float g=abs(vu.x-.5); g=min(abs(g-.28),1.); c*=1.-.6*smoothstep(.02,.0,g); }
-      if(vu.z>3.5){ c*=.85+.25*smoothstep(.2,.5,abs(fract(vu.y*9.)-.5)*2.); }
-      gl_FragColor=vec4(tone(shade(c,n,.25)+sp),1.); }`;
+      if(vu.z<.5){ float g=min(abs(vu.x-.55),abs(vu.x-.95)); c*=1.-.65*smoothstep(.022,.0,g); }
+      if(vu.z>5.5){ float s=texture2D(tex,vu.xy*.9).g,k=texture2D(tex,vu.xy*.23).b; c*=.6+.45*s+.35*k; n=normalize(n+vec3(s-.5,0.,k-.5)*.5); sp=0.; }
+      if(vu.z>3.5&&vu.z<4.5){ c*=.85+.25*smoothstep(.2,.5,abs(fract(vu.y*9.)-.5)*2.); }
+      gl_FragColor=vec4(tone(shade(c,n,vu.z>.5&&vu.z<1.5?.7:.25)+sp),1.); }`;
   const BG_V = 'attribute vec2 p; varying vec2 v; void main(){ v=p; gl_Position=vec4(p,0.,1.); }';
   const BG_F = `precision highp float; varying vec2 v;
     float ring(vec2 c,float r){ return smoothstep(r*1.15,r*.45,length(v-c)); }
@@ -98,7 +100,7 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     const bind = (P, b, list, stride) => { gl.bindBuffer(AB, b); for (const [k, n, o] of list) { const l = P.a(k); if (l < 0) continue; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, stride * 4, o * 4); } };
     const off = () => { for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i); };
-    const pose = (P, o) => { gl.uniform4fv(P.u('view'), o.view); gl.uniform4fv(P.u('head'), o.head); gl.uniform3fv(P.u('neck'), M.neck); gl.uniform2fv(P.u('body'), o.body); };
+    const pose = (P, o) => { gl.uniform4fv(P.u('view'), o.view); gl.uniform4fv(P.u('head'), o.head); gl.uniform3fv(P.u('neck'), M.neck); gl.uniform2fv(P.u('body'), o.body); gl.uniform1f(P.u('zoom'), M.zoom || 1); };
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     return {
       draw(o, d) {
@@ -128,8 +130,8 @@
     let M, R; try { M = prepare(id); R = renderer(cv, M); } catch (e) { console.error(e); }
     if (!R) { say.textContent = 'この端末では3Dを表示できませんでした'; say.classList.add('on'); return; }
 
-    const dyn = new Float32Array(M.n * 6), vel = new Float32Array(M.n * 3), HOME = -0.86;
-    const view = [HOME, 0.1, 0.16, 0.05], look = [0, 0, 0], goal = [0, 0, 0];
+    const dyn = new Float32Array(M.n * 6), vel = new Float32Array(M.n * 3), HOME = M.yaw || -0.86, ZOOM = M.zoom || 1, [vx, vy] = M.view || [0.16, 0.05];
+    const view = [HOME, 0.1, vx, vy], look = [0, 0, 0], goal = [0, 0, 0];
     let spin = HOME, mood = 0, lid = 0, calm = 0, touch = 0, blink = 0, nextBlink = 2, nextLook = 1, songAt = 0.3, sayT = 0, roll = 0, tail = 0, flick = 0, puff = 1, prev = null, mode = '', last = performance.now(), raf;
     const speak = (t) => { say.textContent = t; say.classList.add('on'); sayT = 1.6; };
 
@@ -139,8 +141,8 @@
         const c = Math.cos(view[1]), s = Math.sin(view[1]), Y = c * v[1] + s * v[2], Z = -s * v[1] + c * v[2], C = Math.cos(view[0]), S = Math.sin(view[0]);
         return [C * v[0] - S * Z, Y, S * v[0] + C * Z];
       };
-      const o = back([-view[2], -view[3], DIST]), dir = back(V.norm([x * 2 - 1, 1 - y * 2, -FOCAL]));
-      for (let t = 3, i = 0; i < 50 && t < 7.5; i++) { const p = V.add(o, dir, t), d = M.sdf(p) - 0.07; if (d < 0.004) return p; t += d * 0.9; }
+      const o = back([-view[2], -view[3], DIST]), dir = back(V.norm([x * 2 - 1, 1 - y * 2, -FOCAL * ZOOM]));
+      for (let t = 3, i = 0; i < 70 && t < 7.5; i++) { const p = V.add(o, dir, t), d = M.sdf(p) - (M.touch || 0.07); if (d < 0.004) return p; t += d * 0.9; }
       return null;
     }
     function stroke(p, m) {

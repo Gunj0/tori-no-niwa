@@ -224,7 +224,6 @@
 
   /* ---- 長押しでじっくりなでる ---- */
   function petOpen(id) {
-    if (!window.Pet.has(id)) { toast(`${C.BY_ID[id].name}はまだじっくりなでられません。いまはシマエナガだけです`); return; }
     window.Pet.open(id, C.BY_ID[id].name, {
       sing: (n) => chirp(seedOf(id), 1 + n),
       happy() { if (!S.birds[id]) return ''; const v = C.petValue(S); C.earn(S, v); save(); return `ごきげん！ 木の実 +${fmt(v)}`; },

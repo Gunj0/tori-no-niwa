@@ -49,7 +49,7 @@
   }
 
   /* 羽毛のない部品（くちばし・目・風切羽・足・枝）をまとめる。1頂点 = 位置3 法線3 色3 uv2 種類1 骨1 */
-  const KIND = { beak: 0, feather: 1, bark: 2, eye: 3, leg: 4 };
+  const KIND = { beak: 0, feather: 1, bark: 2, eye: 3, leg: 4, ring: 5, ground: 6 };
   function solids() {
     const v = [], idx = [];
     function grid(nu, nv, fn) {
@@ -58,25 +58,26 @@
       for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = o + j * (nu + 1) + i; idx.push(a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1); }
     }
     return {
-      v, idx,
+      v, idx, grid,
       tube(path, radius, c, kind, bone, seg = 8) {
         const nv = path.length - 1;
         grid(seg, nv, (u, t) => {
           const i = Math.round(t * nv), d = V.norm(V.sub(path[Math.min(nv, i + 1)], path[Math.max(0, i - 1)]));
           const a = V.norm(V.cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), b = V.cross(a, d), w = u * Math.PI * 2, n = V.add(V.add([0, 0, 0], a, Math.cos(w)), b, Math.sin(w));
-          return { p: V.add(path[i], n, radius(t, u)), n, c, uv: [u, t], kind, bone };
+          return { p: V.add(path[i], n, radius(t, u)), n, c: typeof c === 'function' ? c(t, u) : c, uv: [u, t], kind, bone };
         });
       },
-      eye(p, n, r) {
+      eye(p, n, r, iris = [0, 0, 0]) {
         const x = V.norm(V.cross([0, 1, 0], n)), y = V.cross(n, x);
-        grid(20, 16, (u, t) => { const a = u * Math.PI * 2, b = t * Math.PI, m = V.add(V.add(V.add([0, 0, 0], x, Math.cos(a) * Math.sin(b)), y, Math.sin(a) * Math.sin(b)), n, Math.cos(b)); return { p: V.add(p, m, r), n: m, c: [0, 0, 0], uv: [V.dot(m, x), V.dot(m, y)], kind: KIND.eye, bone: 1 }; });
+        grid(20, 16, (u, t) => { const a = u * Math.PI * 2, b = t * Math.PI, m = V.add(V.add(V.add([0, 0, 0], x, Math.cos(a) * Math.sin(b)), y, Math.sin(a) * Math.sin(b)), n, Math.cos(b)); return { p: V.add(p, m, r), n: m, c: iris, uv: [V.dot(m, x), V.dot(m, y)], kind: KIND.eye, bone: 1 }; });
       },
       /* 1枚の羽。path(t) が芯の位置と法線を返す */
-      feather(path, width, c, edge, bone) {
+      feather(path, width, c, edge, bone, tip) {
         grid(6, 14, (u, t) => {
           const a = path(t), b = path(Math.min(1, t + 0.03)), e = path(Math.max(0, t - 0.03)), side = V.norm(V.cross(V.sub(b.p, e.p), a.n)), s = u * 2 - 1;
           const w = width * Math.min(1, 0.45 + t * 2.2) * Math.sqrt(Math.max(0, 1 - Math.max(0, (t - 0.72) / 0.28) ** 2.4));
-          return { p: V.add(V.add(a.p, side, s * w), a.n, -s * s * w * 0.18), n: V.norm(V.add(a.n, side, s * 0.35)), c: V.mix(c, edge.c, ss(edge.from, edge.from + 0.12, edge.both ? Math.abs(s) : s * edge.side)), uv: [s, t], kind: KIND.feather, bone };
+          let col = V.mix(c, edge.c, ss(edge.from, edge.from + 0.12, edge.both ? Math.abs(s) : s * edge.side)); if (tip) col = V.mix(col, tip.c, ss(tip.from, tip.from + 0.06, t) * (tip.to ? 1 - ss(tip.to, tip.to + 0.06, t) : 1));
+          return { p: V.add(V.add(a.p, side, s * w), a.n, -s * s * w * 0.18), n: V.norm(V.add(a.n, side, s * 0.35)), c: col, uv: [s, t], kind: KIND.feather, bone };
         });
       },
     };
@@ -124,10 +125,10 @@
       for (const [dz, dir] of [[-0.06, 1], [0, 1], [0.06, 1], [0, -1]]) m.tube([0, 1, 2, 3, 4, 5, 6].map((i) => { const w = i / 6 * 1.75 * dir; return [0.06 + Math.sin(w) * (br + 0.014), by + Math.cos(w) * (br + 0.014), s * 0.17 + dz * Math.min(1, i / 3)]; }), (t) => 0.023 * (1 - t * 0.5), leg, KIND.leg, 0);
     }
     const bend = (z) => [0.06 + Math.sin(z * 1.3) * 0.05, by + (Math.abs(z) > 0.35 ? Math.sin((Math.abs(z) - 0.35) * 1.4) * 0.06 * Math.sign(z) : 0), z];
-    m.tube(Array.from({ length: 81 }, (_, i) => bend(-6 + i * 0.15)), (t, u) => br * (1 + 0.035 * Math.sin(Math.round(u * 16) % 16 * 7 + t * 80)) * (1.15 - t * 0.3), hex('#7a5a44'), KIND.bark, 0, 16);
+    m.tube(Array.from({ length: 121 }, (_, i) => bend(-9 + i * 0.15)), (t, u) => br * (1 + 0.035 * Math.sin(Math.round(u * 16) % 16 * 7 + t * 80)) * (1.15 - t * 0.3), hex('#7a5a44'), KIND.bark, 0, 16);
     return { sdf: f, box: [[-0.95, -0.75, -0.75], [0.8, 0.95, 0.75]], cell: 0.04, color, length, flowFrom: V.add(beakAt, [0.15, 0.05, 0]), neck: [0.12, 0.2, 0], head: headOf, solid: m, lid: hex('#f6f1ec') };
   }
 
-  const Models = { V, ss, grad, skin, build: { shimaenaga } };
+  const Models = { V, ss, hex, grad, onSurface, blobs, skin, solids, KIND, build: { shimaenaga } };
   if (typeof module !== 'undefined' && module.exports) module.exports = Models; else root.Models = Models;
 })(typeof window !== 'undefined' ? window : globalThis);
