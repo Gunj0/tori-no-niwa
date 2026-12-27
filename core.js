@@ -49,8 +49,8 @@
   ];
   /* ミニゲーム。full 点で、木の実5分ぶんのごほうびが満額になる */
   const PLAYS = [
-    { id: 'nuts', name: '木の実キャッチ', note: '落ちてくる木の実を、かごで受けとめる', full: 60, bird: null },
-    { id: 'sky', name: 'ツバメの空の旅', note: '虫を食べながら、木をよけて飛ぶ', full: 1000, bird: 'tsubame' },
+    { id: 'nuts', name: '木の実キャッチ', note: '落ちてくる木の実を、かごで受けとめる', full: 50, bird: null },
+    { id: 'sky', name: 'ツバメの空の旅', note: '虫を食べながら、木をよけて飛ぶ', full: 800, bird: 'tsubame' },
   ];
   const PLAY_BY_ID = Object.fromEntries(PLAYS.map((p) => [p.id, p]));
   const PLAY_A_DAY = 3, PLAY_SEC = 300;
@@ -69,6 +69,7 @@
       fac: {},
       nests: [{ egg: 'futsu', left: 5, total: 5 }],
       play: { day: '', n: {}, best: {} }, // ミニゲーム。n は day にごほうびをもらった回数
+      keep: 0,              // 自動ごはんが使わずに残しておく、ミニゲームのごほうび
       auto: false, sound: true, last: now,
     };
   }
@@ -94,7 +95,7 @@
       .map((n) => { const total = num(n.total, 3600) || EGG_BY_ID[n.egg].time; return { egg: n.egg, total, left: num(n.left, total) }; });
     const pl = obj(raw.play); s.play.day = typeof pl.day === 'string' ? pl.day.slice(0, 10) : '';
     for (const p of PLAYS) { s.play.n[p.id] = int(obj(pl.n)[p.id], PLAY_A_DAY); s.play.best[p.id] = int(obj(pl.best)[p.id], 1e9); }
-    s.auto = raw.auto === true; s.sound = raw.sound !== false;
+    s.keep = num(raw.keep, s.nuts); s.auto = raw.auto === true; s.sound = raw.sound !== false;
     s.last = num(raw.last) || now;
     return s;
   }
@@ -124,7 +125,7 @@
     let prize = 0;
     if (score > 0 && playLeft(s, id, day) > 0) {
       if (s.play.day !== day) { s.play.day = day; s.play.n = {}; }
-      s.play.n[id] = (s.play.n[id] || 0) + 1; prize = Math.ceil(rate(s) * PLAY_SEC * Math.min(1, score / PLAY_BY_ID[id].full)); earn(s, prize);
+      s.play.n[id] = (s.play.n[id] || 0) + 1; prize = Math.ceil(rate(s) * PLAY_SEC * Math.min(1, score / PLAY_BY_ID[id].full)); earn(s, prize); s.keep = Math.min(s.keep, s.nuts - prize) + prize;
     }
     return { prize, isBest, best: s.play.best[id] || 0, left: playLeft(s, id, day) };
   }
@@ -191,11 +192,12 @@
     const gained = rate(s) * Math.min(elapsed, offlineCap(s));
     earn(s, gained);
     for (const n of s.nests) n.left = Math.max(0, n.left - elapsed);
+    s.keep = Math.min(s.keep, s.nuts); // 自分で使ったぶんは減らす
     if (s.auto) {
       for (let i = 0; i < 30; i++) {
         const ids = Object.keys(s.birds); if (!ids.length) break;
         const id = ids.reduce((a, b) => (feedOne(s, b) < feedOne(s, a) ? b : a));
-        if (feedOne(s, id) > s.nuts * 0.1) break; // 貯金の1割までしか使わない
+        if (feedOne(s, id) > (s.nuts - s.keep) * 0.1) break; // ごほうびを除いた貯金の、1割までしか使わない
         feed(s, id, 1);
       }
     }

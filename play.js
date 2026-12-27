@@ -15,17 +15,17 @@
         const want = input.dir ? g.x + input.dir * 420 * dt : input.x == null ? g.x : input.x, d = clamp(want - g.x, -760 * dt, 760 * dt);
         g.x = clamp(g.x + d, 30, W - 30); if (Math.abs(d) > 0.8) g.dir = Math.sign(d);
       }
-      const hard = g.t / 30, v = 150 + 130 * hard;
+      const hard = g.t / 30, v = 180 + 170 * hard;
       if ((wait -= dt) <= 0 && g.left > 330 / v) {
-        wait = 0.78 - 0.36 * hard;
-        const r = rnd(), kind = g.t > 4 && r < 0.17 ? 'burr' : r > 0.93 ? 'gold' : 'nut';
+        wait = 0.7 - 0.34 * hard;
+        const r = rnd(), kind = g.t > 2.5 && r < 0.24 ? 'burr' : r > 0.93 ? 'gold' : 'nut';
         let x = clamp(lastX + (rnd() * 2 - 1) * 170, 28, W - 28);
         if (kind === 'burr') { if (Math.abs(x - lastX) < 80) x = lastX > 200 ? lastX - 80 : lastX + 80; } else lastX = x;
         g.items.push({ kind, x, y: -20, v: kind === 'gold' ? v * 1.2 : v, a: rnd() * 6 });
       }
       g.items = g.items.filter((i) => {
         const y0 = i.y; i.y += i.v * dt; i.a += dt * 2;
-        if (y0 < 306 && i.y >= 290 && Math.abs(i.x - g.x) < (i.kind === 'burr' ? 24 : 34)) {
+        if (y0 < 306 && i.y >= 290 && Math.abs(i.x - g.x) < (i.kind === 'burr' ? 26 : 31)) {
           if (i.kind === 'burr') { g.stun = 0.8; g.combo = 0; ev.push({ type: 'hit', x: i.x, y: 280, text: 'いたた！' }); return false; }
           const p = (i.kind === 'gold' ? 5 : 1) + Math.min(3, Math.floor(g.combo / 5)); g.combo++; g.score += p;
           ev.push({ type: i.kind === 'gold' ? 'gold' : 'get', x: i.x, y: 275, text: '+' + p }); return false;
@@ -46,17 +46,17 @@
     return dx * dx + a * a < 1 || (o.high > 0 && dx * dx + b * b < 1);
   };
   function sky(rnd = Math.random) {
-    const g = { t: 0, x: 95, y: 190, vy: 0, dist: 0, bugs: 0, life: 3, safe: 0, trees: [], food: [], v: 130, score: 0, done: false };
+    const g = { t: 0, x: 95, y: 190, vy: 0, dist: 0, bugs: 0, life: 3, safe: 0, trees: [], food: [], v: 150, score: 0, done: false };
     let next = 420, mid = 190;
     g.step = (dt, input) => {
       const ev = []; if (g.done) return ev;
-      g.t += dt; g.safe = Math.max(0, g.safe - dt); g.v = Math.min(300, 130 + g.t * 2.2);
+      g.t += dt; g.safe = Math.max(0, g.safe - dt); g.v = Math.min(330, 150 + g.t * 2.8);
       g.vy = clamp(g.vy + (input.hold ? -640 : 520) * dt, -190, 205); g.y += g.vy * dt;
       if (g.y < 18 || g.y > GROUND - 14) { g.y = clamp(g.y, 18, GROUND - 14); g.vy = 0; }
       const dx = g.v * dt; g.dist += dx / 10; next -= dx;
       for (const o of g.trees) o.x -= dx; for (const f of g.food) f.x -= dx;
       if (next <= W + 60) {
-        const gap = Math.max(125, 190 - g.t * 0.7), m0 = mid, space = Math.max(215, g.v * 1.05);
+        const gap = Math.max(115, 176 - g.t * 0.9), m0 = mid, space = Math.max(215, g.v * 1.05);
         mid = clamp(mid + (rnd() * 2 - 1) * 115, 30 + gap / 2, 350 - gap / 2);
         const both = rnd() < 0.3 + g.t / 90, x = next + space;
         g.trees.push({ x, w: 27, low: GROUND + 14 - (mid + gap / 2), high: both || mid > 230 ? mid - gap / 2 : 0, k: rnd() });

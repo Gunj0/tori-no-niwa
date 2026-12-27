@@ -153,7 +153,7 @@
     play: {
       key: () => today() + JSON.stringify(S.play) + C.PLAYS.map((g) => C.playOpen(S, g.id)),
       draw(p) {
-        p.innerHTML = `<p class="lead">点に合わせて木の実がもらえます。ごほうびは、それぞれ1日${C.PLAY_A_DAY}回まで。そのあとも何度でも遊べます。</p>` + C.PLAYS.map((g) => {
+        p.innerHTML = `<p class="lead">点に合わせて木の実がもらえます。ごほうびは、それぞれ1日${C.PLAY_A_DAY}回まで。そのあとも何度でも遊べます。もらった木の実は、自動ごはんでは使いません。</p>` + C.PLAYS.map((g) => {
           const ok = C.playOpen(S, g.id), best = S.play.best[g.id];
           return `<div class="row"><div class="pic">${g.bird ? A.bird(g.bird) : A.NUT}</div><div><h3>${g.name}</h3><p>${g.note}</p><p>${ok ? `<span class="odds">ごほうび あと${C.playLeft(S, g.id, today())}回</span>${best ? ` <span class="odds">さいこう ${best}てん</span>` : ''}` : `${g.bird ? C.BY_ID[g.bird].name : '鳥'}をむかえると遊べます`}</p></div><button class="buy" data-act="play" data-id="${g.id}" data-key="play${g.id}" aria-label="${g.name}で遊ぶ" ${ok ? '' : 'disabled'}>あそぶ</button></div>`;
         }).join('');
@@ -232,8 +232,8 @@
       id, title: g.name, pick, birds: ids.map((i) => ({ id: i, name: C.BY_ID[i].name, stage: C.stage(S.birds[i].lv) })), info: left,
       sound(t, b) { if (!g.bird) pick = b; if (t === 'get') chirp(seedOf(b), 1, 0.025); else if (t === 'gold') chirp(seedOf(b), 3); else if (t === 'hit') chirp(0, 1, 0.05); else chirp(seedOf(b), 4); },
       finish(score) {
-        const r = C.playEnd(S, id, score, today()); save();
-        return `<p>${r.isBest ? '<b>さいこう記録！</b>' : `さいこう ${r.best}てん`}</p>${r.prize ? `<p class="big">${A.NUT}+${fmt(r.prize)}</p>` : ''}<p class="info">${left()}</p>`;
+        const had = S.nuts, r = C.playEnd(S, id, score, today()); save();
+        return `<p>${r.isBest ? '<b>さいこう記録！</b>' : `さいこう ${r.best}てん`}</p>${r.prize ? `<p class="big">${A.NUT}+${fmt(r.prize)}</p><p>${fmt(had)} → <b>${fmt(S.nuts)}</b></p>` : ''}<p class="info">${left()}</p>`;
       },
     });
   }
