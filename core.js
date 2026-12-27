@@ -234,6 +234,14 @@
     return { elapsed, gained };
   }
 
+  /* ゲーム内の時刻。1日が6分で、朝から始まる。[呼び名, 始まる時, 長さ(時), 実際の秒数] */
+  const DAY = [['asa', 5, 4, 80], ['hiru', 9, 7, 130], ['yu', 16, 3, 60], ['yoru', 19, 10, 90]], DAY_SEC = 360;
+  function gameTime(ms) {
+    let t = (ms / 1000) % DAY_SEC, i = 0; while (t >= DAY[i][3]) t -= DAY[i++][3];
+    const [phase, from, hours, sec] = DAY[i], m = Math.floor((from + hours * t / sec) * 60) % 1440;
+    return { phase, clock: `${Math.floor(m / 60)}:${String(m % 60 - m % 10).padStart(2, '0')}` };
+  }
+
   const UNITS = ['', '万', '億', '兆', '京', '垓', '秭', '穣', '溝', '澗', '正', '載', '極'];
   function fmt(n) {
     if (n < 10000) return n < 10 && n % 1 > 0.05 ? n.toFixed(1) : String(Math.floor(n));
@@ -251,6 +259,6 @@
 
   const Core = { RARITY, AREAS, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
     stars, stage, birdRate, rate, tapValue, petValue, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
-    PLAYS, PLAY_BY_ID, PLAY_A_DAY, playOpen, playLeft, playEnd, offlineCap, advance, fmt, fmtTime, legendReady };
+    PLAYS, PLAY_BY_ID, PLAY_A_DAY, playOpen, playLeft, playEnd, offlineCap, advance, DAY_SEC, gameTime, fmt, fmtTime, legendReady };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);

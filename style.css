@@ -22,6 +22,26 @@ h1, h2, h3, p { margin: 0; }
 .gear { background: none; border: 1px solid #5d8576; border-radius: 8px; padding: 6px 12px; min-height: 40px; font-size: .85rem; white-space: nowrap; }
 
 main { max-width: 1240px; margin: 0 auto; }
+/* 景色の色。登録しておくと、朝から夜へなめらかに変わる */
+@property --sky1 { syntax: '<color>'; inherits: true; initial-value: #7cc4ea; }
+@property --sky2 { syntax: '<color>'; inherits: true; initial-value: #def3f7; }
+@property --h1 { syntax: '<color>'; inherits: true; initial-value: #a5d3b4; }
+@property --h2 { syntax: '<color>'; inherits: true; initial-value: #7fbf8c; }
+@property --g { syntax: '<color>'; inherits: true; initial-value: #5da565; }
+@property --sun { syntax: '<color>'; inherits: true; initial-value: #fff3b8; }
+@property --l1 { syntax: '<color>'; inherits: true; initial-value: #3f8d54; }
+@property --l2 { syntax: '<color>'; inherits: true; initial-value: #5cab61; }
+@property --bark { syntax: '<color>'; inherits: true; initial-value: #76543c; }
+@property --pond { syntax: '<color>'; inherits: true; initial-value: #8ed0ea; }
+@property --star { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --cloud { syntax: '<number>'; inherits: true; initial-value: .9; }
+@property --sea1 { syntax: '<color>'; inherits: true; initial-value: #6db9dc; }
+@property --sea2 { syntax: '<color>'; inherits: true; initial-value: #4f9fca; }
+@property --sand { syntax: '<color>'; inherits: true; initial-value: #f0dcae; }
+@property --wet { syntax: '<color>'; inherits: true; initial-value: #d3bb8b; }
+@property --rock1 { syntax: '<color>'; inherits: true; initial-value: #b3aa9d; }
+@property --rock2 { syntax: '<color>'; inherits: true; initial-value: #8b8378; }
+.scene.flow { transition: --sky1 5s linear, --sky2 5s linear, --h1 5s linear, --h2 5s linear, --g 5s linear, --sun 5s linear, --l1 5s linear, --l2 5s linear, --bark 5s linear, --pond 5s linear, --star 5s linear, --cloud 5s linear, --sea1 5s linear, --sea2 5s linear, --sand 5s linear, --wet 5s linear, --rock1 5s linear, --rock2 5s linear; }
 .scene { position: relative; aspect-ratio: 4 / 3; overflow: hidden; user-select: none; -webkit-user-select: none; background: linear-gradient(var(--sky1), var(--sky2) 75%); }
 .scenery { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene { --sky1: #7cc4ea; --sky2: #def3f7; --h1: #a5d3b4; --h2: #7fbf8c; --g: #5da565; --sun: #fff3b8; --l1: #3f8d54; --l2: #5cab61; --bark: #76543c; --pond: #8ed0ea; --star: 0; --cloud: .9; }
@@ -38,6 +58,7 @@ main { max-width: 1240px; margin: 0 auto; }
 .scene { touch-action: pan-y pinch-zoom; }
 .world { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.45, 0, .2, 1); } .land { position: absolute; inset: 0; overflow: hidden; } #sea { left: 100%; right: auto; width: 100%; }
 .scene[data-area="1"] .world { transform: translateX(-100%); }
+.clock { position: absolute; left: 8px; top: 8px; z-index: 3; padding: 2px 10px; border-radius: 12px; background: rgba(255, 255, 255, .82); font-size: .76rem; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
 .go-area { position: absolute; right: 0; top: 56%; z-index: 4; min-height: 44px; padding: 4px 10px 4px 14px; border: 0; border-radius: 22px 0 0 22px; background: rgba(255, 255, 255, .9); font-size: .85rem; font-weight: 700; box-shadow: 0 1px 5px rgba(12, 32, 26, .3); }
 .go-area[hidden] { display: none; } .scene[data-area="1"] .go-area { right: auto; left: 0; border-radius: 0 22px 22px 0; padding: 4px 14px 4px 10px; }
 .go-area.dot::after { content: ""; position: absolute; top: 2px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: #d9402f; }

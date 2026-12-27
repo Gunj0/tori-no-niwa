@@ -70,8 +70,9 @@
   }
   let sceneKey = '';
   function drawScene() {
-    const h = new Date().getHours();
-    $('scene').dataset.time = h < 5 || h >= 19 ? 'yoru' : h < 9 ? 'asa' : h < 16 ? 'hiru' : 'yu';
+    const now = C.gameTime(Date.now());
+    if ($('scene').dataset.time !== now.phase) $('scene').dataset.time = now.phase;
+    set($('clock'), `${{ asa: '朝', hiru: '昼', yu: '夕方', yoru: '夜' }[now.phase]} ${now.clock}`);
     const ids = Object.keys(S.birds).sort();
     const fs = ['feeder', 'feeder2'].map((f) => A.feederStage(C.facLv(S, f))), key = fs + '|' + ids.map((i) => i + C.stage(S.birds[i].lv)).join() + '|' + S.nests.map((n) => n.egg + (n.left > 0)).join() + C.nestCount(S);
     if (key === sceneKey) return;
@@ -350,7 +351,8 @@
     }
     visitor(Math.min(r.elapsed, 1)); render();
   }
-  step(); setInterval(step, 200); setInterval(save, 5000);
+  step(); setTimeout(() => $('scene').classList.add('flow'), 300); // 開いた直後は、その時刻の色から始める
+  setInterval(step, 200); setInterval(save, 5000);
   document.addEventListener('visibilitychange', () => (document.hidden ? save() : step()));
   addEventListener('pagehide', save);
   // 試作の確認用：#pet=shimaenaga をつけて開くと、鳥がいなくてもなでられる（木の実はもらえない）
