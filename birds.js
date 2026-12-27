@@ -127,6 +127,20 @@
   const nest = `<svg class="nest-svg" viewBox="0 0 100 50" aria-hidden="true"><path d="M6 14H94C94 38 74 48 50 48C26 48 6 38 6 14Z" fill="#8d6238"/>
     <g fill="none" stroke-linecap="round" stroke-width="3"><path d="M2 14C30 22 70 22 98 13" stroke="#b98a52"/><path d="M10 25C36 34 66 32 92 23" stroke="#6d4826"/><path d="M20 37C42 42 62 42 82 35" stroke="#b98a52"/><path d="M8 18L28 34M90 18L68 38M46 20L60 44" stroke="#a37542"/></g></svg>`;
 
+  /* えさ台。1: 台だけ 2: 屋根つき 3: 木の実の飾りつき */
+  const feederStage = (lv) => (lv >= 10 ? 3 : lv >= 5 ? 2 : lv >= 1 ? 1 : 0);
+  const acorn = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${pa('M-4 0C-4 5 -1 8 0 8.5C1 8 4 5 4 0Z', '#c67a35')}${pa('M-5 0C-5 -4 -3 -5 0 -5S5 -4 5 0Z', '#6f4a2a')}</g>`;
+  function feeder(st) {
+    const roof = `${pa('M20 45H25V84H20ZM75 45H80V84H75Z', '#8d6238')}${pa('M50 14L98 44L92 50H8L2 44Z', '#a8483a')}${pa('M50 14L98 44H2Z', '#c25b48')}
+      <path d="M14 44L50 21L86 44M32 44L50 32L68 44" stroke="#a8483a" stroke-width="2" fill="none" stroke-linejoin="round"/>`;
+    const deco = `<path d="M12 50Q31 66 50 53Q69 66 88 50" stroke="#5b7d3f" stroke-width="2.5" fill="none"/>${acorn(24, 60)}${acorn(38, 60)}${acorn(62, 60)}${acorn(76, 60)}
+      ${el(50, 11, 5, 5, '#f4b92f')}`;
+    const pile = st === 1 ? pa('M32 85Q50 74 68 85Z', '#c99a55') : pa('M24 85Q38 71 50 73Q64 69 76 85Z', '#c99a55');
+    const nuts = [[42, 79], [56, 80], ...(st > 1 ? [[34, 80], [49, 75], [66, 79]] : [])].map(([x, y]) => acorn(x, y, 0.8)).join('');
+    return `<svg viewBox="0 0 100 135" aria-hidden="true">${pa('M45 90H55V134H45Z', '#76502f')}${pa('M45 90H49V134H45Z', '#8d6238')}<path d="M47 108L30 92M53 108L70 92" stroke="#76502f" stroke-width="4" stroke-linecap="round"/>
+      ${st > 1 ? roof : ''}${pile}${nuts}${pa('M8 83H92V93H8Z', '#a37542')}${pa('M8 83H92V86H8Z', '#c39456')}${st > 2 ? deco : ''}</svg>`;
+  }
+
   const NUT = '<svg class="nut" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10C5 17 9 21 12 22C15 21 19 17 19 10Z" fill="#c67a35"/><path d="M3 10C3 5 7 3 12 3S21 5 21 10Q12 13 3 10Z" fill="#6f4a2a"/><path d="M12 4V1" stroke="#6f4a2a" stroke-width="2" stroke-linecap="round"/></svg>';
   const FEATHER = '<svg class="nut" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 9 11 3 21 3C21 13 15 19 6 18Z" fill="#3aa58c"/><path d="M9 17.6C15 17 19 12 21 3C15 5 11 9 9 17.6Z" fill="#8b6fd0"/><path d="M3 22L16 8" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>';
 
@@ -157,5 +171,5 @@
     tancho: [330, 492, 19], toki: [452, 486, 17], raicho: [572, 488, 13.5], oshidori: [150, 556, 16], suzume: [350, 584, 12.5], sekirei: [456, 580, 13], houou: [742, 206, 15] };
   const NESTS = [[556, 590], [656, 590], [752, 590]];
 
-  window.Art = { bird, egg, nest, NUT, FEATHER, SCENE, SPOTS, NESTS };
+  window.Art = { bird, feeder, feederStage, egg, nest, NUT, FEATHER, SCENE, SPOTS, NESTS };
 })();

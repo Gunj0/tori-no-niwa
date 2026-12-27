@@ -59,10 +59,11 @@
     const h = new Date().getHours();
     $('scene').dataset.time = h < 5 || h >= 19 ? 'yoru' : h < 9 ? 'asa' : h < 16 ? 'hiru' : 'yu';
     const ids = Object.keys(S.birds).sort();
-    const key = ids.map((i) => i + C.stage(S.birds[i].lv)).join() + '|' + S.nests.map((n) => n.egg + (n.left > 0)).join() + C.nestCount(S);
+    const fs = A.feederStage(C.facLv(S, 'feeder')), key = fs + '|' + ids.map((i) => i + C.stage(S.birds[i].lv)).join() + '|' + S.nests.map((n) => n.egg + (n.left > 0)).join() + C.nestCount(S);
     if (key === sceneKey) return;
     sceneKey = key;
     const focus = document.activeElement && document.activeElement.dataset.key;
+    if ($('feeder').dataset.stage !== String(fs)) { $('feeder').dataset.stage = fs; $('feeder').innerHTML = fs ? A.feeder(fs) : ''; }
     flock.sync(ids.map((id) => ({ id, stage: C.stage(S.birds[id].lv) })));
     $('nests').innerHTML = A.NESTS.slice(0, C.nestCount(S)).map(([x, y], i) => {
       const n = S.nests[i], pos = `style="left:${x / 8}%;top:${y / 6}%"`;
