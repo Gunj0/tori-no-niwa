@@ -47,6 +47,14 @@
     { id: 'nest', name: '巣をふやす', cost: 2500, grow: 40, max: 2, text: (l) => `同時に${1 + l}こまであたためられる` },
     { id: 'lantern', name: '夜のあかり', cost: 800, grow: 2.6, max: 10, text: (l) => `留守のあいだ ${4 + l * 2}時間ぶんまで集める` },
   ];
+  /* ミニゲーム。full 点で、木の実5分ぶんのごほうびが満額になる */
+  const PLAYS = [
+    { id: 'nuts', name: '木の実キャッチ', note: '落ちてくる木の実を、かごで受けとめる', full: 60, bird: null },
+    { id: 'sky', name: 'ツバメの空の旅', note: '虫を食べながら、木をよけて飛ぶ', full: 1000, bird: 'tsubame' },
+  ];
+  const PLAY_BY_ID = Object.fromEntries(PLAYS.map((p) => [p.id, p]));
+  const PLAY_A_DAY = 3, PLAY_SEC = 300;
+
   const FAC_BY_ID = Object.fromEntries(FACILITIES.map((f) => [f.id, f]));
 
   const YOUNG = 5, ADULT = 15, STAR_MAX = 20;
@@ -60,6 +68,7 @@
       bought: {},           // たまごごとの購入数
       fac: {},
       nests: [{ egg: 'futsu', left: 5, total: 5 }],
+      play: { day: '', n: {}, best: {} }, // ミニゲーム。n は day にごほうびをもらった回数
       auto: false, sound: true, last: now,
     };
   }
@@ -83,6 +92,8 @@
     for (const f of FACILITIES) s.fac[f.id] = int(obj(raw.fac)[f.id], f.max);
     s.nests = (Array.isArray(raw.nests) ? raw.nests : []).filter((n) => n && has(EGG_BY_ID, n.egg)).slice(0, nestCount(s))
       .map((n) => { const total = num(n.total, 3600) || EGG_BY_ID[n.egg].time; return { egg: n.egg, total, left: num(n.left, total) }; });
+    const pl = obj(raw.play); s.play.day = typeof pl.day === 'string' ? pl.day.slice(0, 10) : '';
+    for (const p of PLAYS) { s.play.n[p.id] = int(obj(pl.n)[p.id], PLAY_A_DAY); s.play.best[p.id] = int(obj(pl.best)[p.id], 1e9); }
     s.auto = raw.auto === true; s.sound = raw.sound !== false;
     s.last = num(raw.last) || now;
     return s;
@@ -104,6 +115,19 @@
   const petValue = (s) => tapValue(s) * 20; // じっくりなでて、ごきげんが満ちたとき
 
   function earn(s, n) { s.nuts += n; s.totalEarned += n; }
+
+  const playOpen = (s, id) => (PLAY_BY_ID[id].bird ? !!s.birds[PLAY_BY_ID[id].bird] : Object.keys(s.birds).length > 0);
+  const playLeft = (s, id, day) => PLAY_A_DAY - (s.play.day === day ? s.play.n[id] || 0 : 0);
+  /* ミニゲームが終わったとき。0点なら回数は減らない */
+  function playEnd(s, id, score, day) {
+    const before = s.play.best[id] || 0, isBest = score > before; if (isBest) s.play.best[id] = score;
+    let prize = 0;
+    if (score > 0 && playLeft(s, id, day) > 0) {
+      if (s.play.day !== day) { s.play.day = day; s.play.n = {}; }
+      s.play.n[id] = (s.play.n[id] || 0) + 1; prize = Math.ceil(rate(s) * PLAY_SEC * Math.min(1, score / PLAY_BY_ID[id].full)); earn(s, prize);
+    }
+    return { prize, isBest, best: s.play.best[id] || 0, left: playLeft(s, id, day) };
+  }
 
   const FEED_GROW = 1.23;
   const feedOne = (s, id) => 10 * RARITY[BY_ID[id].r].base ** 1.2 * FEED_GROW ** (s.birds[id].lv - 1);
@@ -195,6 +219,6 @@
 
   const Core = { RARITY, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount,
     stars, stage, birdRate, rate, tapValue, petValue, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
-    offlineCap, advance, fmt, fmtTime, legendReady };
+    PLAYS, PLAY_BY_ID, PLAY_A_DAY, playOpen, playLeft, playEnd, offlineCap, advance, fmt, fmtTime, legendReady };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);

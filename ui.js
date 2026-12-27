@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const { fmt, fmtTime } = C;
   const STAGE = ['ひな', '若鳥', '成鳥'];
-  const TABS = [['birds', 'そだてる'], ['eggs', 'たまご'], ['garden', 'にわ'], ['dex', 'ずかん']];
+  const TABS = [['birds', 'そだてる'], ['eggs', 'たまご'], ['garden', 'にわ'], ['dex', 'ずかん'], ['play', 'あそぶ']];
   let tab = 'birds', want = 1, live = [], stopSave = false, S;
 
   /* ---- 保存 ---- */
@@ -46,6 +46,7 @@
   const close = '<button class="buy wide" data-act="close">とじる</button>';
   const starText = (n) => (n ? `<span class="stars-t">★${n}</span>` : '');
   const clock = (t) => { t = Math.ceil(t); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+  const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'); };
   const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 
   /* ---- 庭 ---- */
@@ -149,6 +150,15 @@
         C.FACILITIES.forEach((f) => { const b = p.querySelector(`[data-id="${f.id}"]`); if (b) liveBuy(b, () => { const c = C.facCost(S, f.id); return { ok: c <= S.nuts, label: '', cost: cost(c) }; }); });
       },
     },
+    play: {
+      key: () => today() + JSON.stringify(S.play) + C.PLAYS.map((g) => C.playOpen(S, g.id)),
+      draw(p) {
+        p.innerHTML = `<p class="lead">点に合わせて木の実がもらえます。ごほうびは、それぞれ1日${C.PLAY_A_DAY}回まで。そのあとも何度でも遊べます。</p>` + C.PLAYS.map((g) => {
+          const ok = C.playOpen(S, g.id), best = S.play.best[g.id];
+          return `<div class="row"><div class="pic">${g.bird ? A.bird(g.bird) : A.NUT}</div><div><h3>${g.name}</h3><p>${g.note}</p><p>${ok ? `<span class="odds">ごほうび あと${C.playLeft(S, g.id, today())}回</span>${best ? ` <span class="odds">さいこう ${best}てん</span>` : ''}` : `${g.bird ? C.BY_ID[g.bird].name : '鳥'}をむかえると遊べます`}</p></div><button class="buy" data-act="play" data-id="${g.id}" data-key="play${g.id}" aria-label="${g.name}で遊ぶ" ${ok ? '' : 'disabled'}>あそぶ</button></div>`;
+        }).join('');
+      },
+    },
     dex: {
       key: () => JSON.stringify(S.dex),
       draw(p) {
@@ -212,6 +222,21 @@
       happy() { if (!S.birds[id]) return ''; const v = C.petValue(S); C.earn(S, v); save(); return `ごきげん！ 木の実 +${fmt(v)}`; },
     });
   }
+  /* ---- ミニゲーム ---- */
+  let pick = '';
+  function playOpen(id) {
+    const g = C.PLAY_BY_ID[id]; if (!C.playOpen(S, id)) return;
+    const ids = g.bird ? [g.bird] : C.SPECIES.map((s) => s.id).filter((i) => S.birds[i]);
+    const left = () => { const n = C.playLeft(S, id, today()); return n ? `きょうのごほうび あと${n}回` : 'きょうのごほうびは、もう受け取りました'; };
+    window.Play.open({
+      id, title: g.name, pick, birds: ids.map((i) => ({ id: i, name: C.BY_ID[i].name, stage: C.stage(S.birds[i].lv) })), info: left,
+      sound(t, b) { if (!g.bird) pick = b; if (t === 'get') chirp(seedOf(b), 1, 0.025); else if (t === 'gold') chirp(seedOf(b), 3); else if (t === 'hit') chirp(0, 1, 0.05); else chirp(seedOf(b), 4); },
+      finish(score) {
+        const r = C.playEnd(S, id, score, today()); save();
+        return `<p>${r.isBest ? '<b>さいこう記録！</b>' : `さいこう ${r.best}てん`}</p>${r.prize ? `<p class="big">${A.NUT}+${fmt(r.prize)}</p>` : ''}<p class="info">${left()}</p>`;
+      },
+    });
+  }
   let press = null, longPressed = false;
   const release = () => { if (press) { clearTimeout(press.t); flock.hold(press.id, false); press = null; } };
   $('flock').addEventListener('pointerdown', (e) => {
@@ -226,6 +251,7 @@
   const ACT = {
     nade(d) { $('dlg').close(); petOpen(d.id); },
     tab(d) { tab = d.id; },
+    play(d) { playOpen(d.id); },
     want(d) { want = d.id === 'max' ? 'max' : +d.id; },
     auto() { S.auto = !S.auto; toast(S.auto ? '木の実の1割までを使って、自動でごはんをあげます' : '自動ごはんを止めました'); },
     pet(d, b) {
@@ -280,7 +306,7 @@
   /* ---- 時間 ---- */
   function step() {
     const r = C.advance(S, Date.now());
-    if (r.elapsed > 120 && r.gained > 0 && !$('dlg').open) {
+    if (r.elapsed > 120 && r.gained > 0 && !$('dlg').open && !$('play').open) {
       const over = r.elapsed > C.offlineCap(S);
       dialog(`<h2>おかえりなさい</h2><p>${fmtTime(r.elapsed)}のあいだに、鳥たちが</p><p class="big">${A.NUT}${fmt(r.gained)}</p><p>の木の実を集めました。</p>${over ? `<p>集められるのは${C.offlineCap(S) / 3600}時間ぶんまで。「夜のあかり」でのばせます。</p>` : ''}<div class="acts">${close}</div>`);
     }
