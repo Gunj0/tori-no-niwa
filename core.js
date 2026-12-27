@@ -100,6 +100,8 @@
   const rate = (s) => Object.keys(s.birds).reduce((a, id) => a + birdRate(s, id), 0);
   const tapValue = (s) => 1 + rate(s) * (0.1 + 0.05 * facLv(s, 'bath'));
 
+  const petValue = (s) => tapValue(s) * 20; // じっくりなでて、ごきげんが満ちたとき
+
   function earn(s, n) { s.nuts += n; s.runEarned += n; s.totalEarned += n; }
 
   const FEED_GROW = 1.23;
@@ -203,7 +205,7 @@
   }
 
   const Core = { RARITY, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount,
-    stars, stage, birdRate, rate, tapValue, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
+    stars, stage, birdRate, rate, tapValue, petValue, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
     pendingFeathers, nextFeatherAt, migrate, offlineCap, advance, fmt, fmtTime, legendReady };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);

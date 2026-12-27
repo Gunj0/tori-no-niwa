@@ -101,9 +101,15 @@
       ${pa('M78 50L90 54L78 60Z', '#eda53c')}${eye(68, 50, 4.6)}${el(62, 60, 4, 2.6, 'rgba(235,110,90,.4)')}`;
   }
 
-  function bird(id, stage = 2) {
-    const inner = stage === 0 ? `<g transform="translate(16 32) scale(.68)">${chick(id)}</g>`
-      : stage === 1 ? `<g transform="translate(9 17.5) scale(.82)">${ART[id]()}</g>` : ART[id]();
+  // 飛ぶときだけ見える、広げた翼 [色, x, y]
+  const FLAP = { suzume: ['#7d5233'], mejiro: ['#7f9c2c'], shijukara: ['#6f8797'], tsubame: ['#1c3158'], uguisu: ['#6f7046'], yamagara: ['#64748b'],
+    sekirei: ['#39434c'], ruribitaki: ['#1f55a0'], kawasemi: ['#0c7187'], shimaenaga: ['#5c4d4b'], oshidori: ['#6b4a35', -4, 10], fukuro: ['#725a45', 0, -4],
+    raicho: ['#dce5ec'], tancho: ['#f4f7f8', -8, -2], toki: ['#f6b8a2', -8, 0], inuwashi: ['#432e22'], houou: ['#f7a21f'] };
+  const flap = (id) => { const [c, x = 0, y = 0] = FLAP[id]; return `<g transform="translate(${x} ${y})"><path class="flap" d="M60 56C58 32 42 8 12 -2C6 18 14 46 38 62Z" fill="${c}"/></g>`; };
+
+  function bird(id, stage = 2, wings = false) {
+    const inner = stage === 0 ? `<g transform="translate(16 32) scale(.68)">${chick(id)}${wings ? flap(id) : ''}</g>`
+      : stage === 1 ? `<g transform="translate(9 17.5) scale(.82)">${ART[id]()}${wings ? flap(id) : ''}</g>` : ART[id]() + (wings ? flap(id) : '');
     return `<svg class="bird" viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
   }
   const eggShape = 'M50 12C68 12 82 40 82 62C82 82 68 94 50 94C32 94 18 82 18 62C18 40 32 12 50 12Z';

@@ -1,0 +1,109 @@
+/* 庭の鳥の動き。どこへ行くかを決める計算（Node でテストできる）と、画面での移動。 */
+(function (root) {
+  'use strict';
+  // 座標は庭の絵と同じ 800×600。足もとの位置を表す。
+  const lineY = (pts) => (x) => {
+    let i = 1; while (i < pts.length - 1 && x > pts[i][0]) i++;
+    const [a, b] = [pts[i - 1], pts[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
+  };
+  const up = lineY([[60, 191], [100, 196], [222, 212], [342, 220], [450, 228], [560, 238], [610, 244]]);
+  const low = lineY([[60, 343], [92, 345], [206, 353], [322, 359], [436, 363], [552, 370], [600, 374]]);
+  const between = (r, a, b) => a + (b - a) * r();
+  const ZONES = {
+    up: (r) => { const x = between(r, 70, 600); return [x, up(x)]; },
+    low: (r) => { const x = between(r, 70, 590); return [x, low(x)]; },
+    twig: (r) => [between(r, 735, 750), 206],
+    back: (r) => [between(r, 60, 610), between(r, 480, 498)],
+    front: (r) => [between(r, 345, 480), between(r, 550, 586)],
+    pond: (r) => [between(r, 75, 225), between(r, 540, 560)],
+  };
+  const TREE = ['up', 'low'], GROUND = ['back', 'front'];
+  const HABITAT = {
+    suzume: [...TREE, ...GROUND], mejiro: TREE, shijukara: [...TREE, 'back'], tsubame: [...TREE, 'twig'], uguisu: TREE,
+    yamagara: [...TREE, 'back'], sekirei: GROUND, ruribitaki: [...TREE, 'back'], kawasemi: ['low'], shimaenaga: TREE,
+    oshidori: ['pond', 'pond', 'back'], fukuro: ['up'], raicho: GROUND, tancho: ['back', 'pond'], toki: ['back', 'pond'], inuwashi: ['up', 'twig'], houou: ['twig', 'up'],
+  };
+
+  /* 幅は庭の幅に対する%。横に4割ほど重なるまでは許す */
+  const crowded = (x, y, w, o) => Math.abs(y - o.y) < 75 && Math.abs(x - o.x) < (w + o.w) * 4 * 0.6;
+  /* 空いている行き先を探す。なければ null */
+  function pick(id, w, others, rnd) {
+    rnd = rnd || Math.random;
+    const zs = HABITAT[id];
+    for (let i = 0; i < 30; i++) {
+      const zone = zs[Math.floor(rnd() * zs.length)], [x, y] = ZONES[zone](rnd);
+      if (!others.some((o) => crowded(x, y, w, o))) return { zone, x, y };
+    }
+    return null;
+  }
+  function moveKind(from, to) {
+    const d = Math.hypot(to.x - from.x, to.y - from.y), g = (z) => GROUND.includes(z);
+    if (from.zone === 'pond' && to.zone === 'pond') return 'swim';
+    if (g(from.zone) && g(to.zone) && d < 230) return 'walk';
+    if (from.zone === to.zone && d < 130) return 'hop';
+    return 'fly';
+  }
+  const SPEED = { fly: 260, hop: 90, walk: 60, swim: 28 };
+
+  /* host: 鳥を並べる要素。make(id, stage): 鳥の絵のHTML。size(id): 幅% */
+  function create({ host, make, size, home, name }) {
+    const birds = new Map(), still = matchMedia('(prefers-reduced-motion: reduce)');
+    const rest = () => 3500 + Math.random() * 8000 + birds.size * 350;
+    const place = (b) => {
+      b.el.style.left = b.x / 8 + '%'; b.el.style.top = (b.y - b.lift) / 6 + '%'; b.el.style.zIndex = b.move && b.move.kind === 'fly' ? 900 : Math.round(b.y);
+    };
+    // 移動中の鳥は、行き先の場所を取っているものとして扱う
+    const others = (id) => [...birds.values()].filter((b) => b.id !== id).map((b) => ({ w: b.w, x: b.move ? b.move.to.x : b.x, y: b.move ? b.move.to.y : b.y }));
+    const face = (b, left) => b.el.classList.toggle('left', left);
+
+    function sync(list) {
+      const now = performance.now(), ids = new Set(list.map((l) => l.id));
+      for (const [id, b] of birds) if (!ids.has(id)) { b.el.remove(); birds.delete(id); }
+      for (const { id, stage } of list) {
+        let b = birds.get(id);
+        if (!b) {
+          const w = size(id), p = pick(id, w, others(id)) || home(id), el = document.createElement('button');
+          el.className = 'perch'; el.dataset.act = 'pet'; el.dataset.id = id; el.setAttribute('aria-label', name(id) + 'をなでる');
+          el.style.width = w + '%'; el.style.setProperty('--d', `-${(Math.random() * 3.4).toFixed(2)}s`);
+          b = { id, w, el, lift: 0, stage: -1, move: null, held: false, zone: p.zone, x: p.x, y: p.y, next: now + 1500 + Math.random() * 9000 };
+          birds.set(id, b); face(b, Math.random() < 0.5); host.append(el); place(b);
+        }
+        if (b.stage !== stage) { b.stage = stage; b.el.innerHTML = `<span class="face">${make(id, stage)}</span>`; }
+      }
+    }
+    function start(b, now) {
+      const to = pick(b.id, b.w, others(b.id));
+      b.next = now + rest();
+      if (!to) return;
+      if (still.matches) { Object.assign(b, to); place(b); return; }
+      const kind = moveKind(b, to), d = Math.hypot(to.x - b.x, to.y - b.y);
+      b.move = { kind, to, x: b.x, y: b.y, t: 0, dur: Math.max(kind === 'fly' ? 900 : 400, d / SPEED[kind] * 1000), hops: Math.max(1, Math.round(d / 30)), arc: Math.min(90, 25 + d * 0.15) };
+      face(b, to.x < b.x); b.el.classList.add(kind);
+    }
+    let last = 0;
+    function frame(now) {
+      const dt = Math.min(50, now - last); last = now;
+      for (const b of birds.values()) {
+        if (b.held) continue;
+        const m = b.move;
+        if (!m) { if (now > b.next) start(b, now); continue; }
+        m.t = Math.min(1, m.t + dt / m.dur);
+        const e = m.kind === 'fly' ? m.t * m.t * (3 - 2 * m.t) : m.t;
+        b.x = m.x + (m.to.x - m.x) * e; b.y = m.y + (m.to.y - m.y) * e;
+        b.lift = m.kind === 'fly' ? Math.sin(Math.PI * m.t) * m.arc : m.kind === 'swim' ? 0 : Math.abs(Math.sin(Math.PI * m.t * m.hops)) * (m.kind === 'hop' ? 13 : 4);
+        if (m.t >= 1) { b.el.classList.remove(m.kind); b.zone = m.to.zone; b.lift = 0; b.move = null; b.next = now + rest(); }
+        place(b);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame((t) => { last = t; frame(t); });
+    return {
+      sync,
+      hold(id, on) { const b = birds.get(id); if (b) b.held = on; },
+      at(id) { const b = birds.get(id); return b && { x: b.x / 8, y: (b.y - b.lift) / 6, w: b.w }; },
+    };
+  }
+
+  const Flock = { create, pick, crowded, moveKind, HABITAT, ZONES };
+  if (typeof module !== 'undefined' && module.exports) module.exports = Flock; else root.Flock = Flock;
+})(typeof window !== 'undefined' ? window : globalThis);
