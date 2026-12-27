@@ -418,9 +418,8 @@
       const green = hex('#17684a'), grey = hex('#c3c6c6'), brown = hex('#5e3524');
       return duck({
         beak: { c: (t) => (t > 0.93 ? K : hex('#dcb52f')) }, lid: hex('#3f7a62'), stand: { c: hex('#e0782e') },
-        wing: { flight: [hex('#6b625a'), hex('#776d63')], edge: hex('#b9b3aa'), inner: hex('#2b56a4'), innerEdge: WHITE, covert: hex('#9b948a'), covertEdge: hex('#b7b0a6') }, tail: { c: (a) => (a > 0.4 ? [WHITE] : [K]) },
-        extra(m) { for (const s of [-1, 1]) m.feather((t) => { const w = t * 4.2; return { p: [-0.86 - 0.12 * Math.sin(w), 0.08 + 0.12 * (1 - Math.cos(w)) * 0.8, s * 0.04], n: [0, 0, s] }; }, 0.03, K, { c: hex('#25453c'), from: 0.5, both: true }, 1); }, // くるんと巻いた尾
-        color: (c) => { const s = 0.5 + 0.5 * Math.sin(c.y * 70 + Math.sin(c.x * 30) * 2); return paint(grey, [hex('#a3a6a6'), s * 0.35], [hex('#77706a'), c.B * 0.7], [K, ss(-0.62, -0.74, c.x)], [brown, ss(0.2, 0.32, c.x) * ss(-0.95, -0.6, c.by)], [WHITE, box(c.t, 0.16, 0.34, 0.05)], [green, ss(0.3, 0.4, c.t)], [hex('#2c8a78'), ss(0.3, 0.4, c.t) * ss(0.3, 0.9, Math.sin(c.a * 0.05 + 1)) * 0.5]); },
+        wing: { flight: [hex('#6b625a'), hex('#776d63')], edge: hex('#b9b3aa'), inner: hex('#2b56a4'), innerEdge: WHITE, covert: hex('#9b948a'), covertEdge: hex('#b7b0a6') }, tail: { n: 7, root: [-0.82, -0.02], dir: [-1, 0.16], len: 0.44, width: 0.085, spread: 0.055, c: (a) => (a > 0.2 ? [hex('#eceae4'), hex('#cfcac0')] : [hex('#8d877e'), hex('#c4beb4')]) },
+        color: (c) => { const s = 0.5 + 0.5 * Math.sin(c.y * 70 + Math.sin(c.x * 30) * 2); return paint(grey, [hex('#a3a6a6'), s * 0.35], [hex('#77706a'), c.B * 0.7], [K, ss(-0.74, -0.82, c.x)], [brown, ss(0.2, 0.32, c.x) * ss(-0.95, -0.6, c.by)], [WHITE, box(c.t, 0.16, 0.34, 0.05)], [green, ss(0.3, 0.4, c.t)], [hex('#2c8a78'), ss(0.3, 0.4, c.t) * ss(0.3, 0.9, Math.sin(c.a * 0.05 + 1)) * 0.5]); },
       });
     },
     kaitsuburi() {
