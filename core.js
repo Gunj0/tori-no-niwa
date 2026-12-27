@@ -83,6 +83,7 @@
       nests: [{ egg: 'futsu', left: 5, total: 5 }],
       play: { day: '', n: {}, best: {} }, // ミニゲーム。n は day にごほうびをもらった回数
       keep: 0,              // 自動ごはんが使わずに残しておく、ミニゲームのごほうび
+      pats: {},             // id -> なでた回数
       seaSeen: false,       // 「うみべ」が開いた知らせを見たか
       auto: false, sound: true, last: now,
     };
@@ -100,6 +101,7 @@
     s.feathers = int(raw.feathers);
     for (const sp of SPECIES) {
       const n = int(obj(raw.dex)[sp.id], 1e9); if (n) s.dex[sp.id] = n;
+      const pt = int(obj(raw.pats)[sp.id], 1e9); if (pt) s.pats[sp.id] = pt;
       const b = obj(raw.birds)[sp.id];
       if (b) { s.birds[sp.id] = { lv: Math.max(1, int(b.lv, 5000)) }; s.dex[sp.id] = s.dex[sp.id] || 1; }
     }
@@ -128,6 +130,15 @@
   const tapValue = (s) => 1 + rate(s) * (0.1 + 0.05 * facLv(s, 'bath'));
 
   const petValue = (s) => tapValue(s) * 20; // じっくりなでて、ごきげんが満ちたとき
+
+  /* なでた回数で決まる、なつき度 */
+  const BONDS = [[0, 'はじめまして'], [30, 'なれてきた'], [150, 'なかよし'], [500, 'だいすき'], [1500, 'しんゆう']];
+  function bond(s, id) {
+    const n = s.pats[id] || 0; let lv = 0; while (lv < BONDS.length - 1 && n >= BONDS[lv + 1][0]) lv++;
+    const next = BONDS[lv + 1]; return { n, lv, name: BONDS[lv][1], next: next ? { left: next[0] - n, name: next[1] } : null };
+  }
+  /* 1回なでる。なつき度が上がったら up が true */
+  function pat(s, id) { const a = bond(s, id).lv; s.pats[id] = (s.pats[id] || 0) + 1; const b = bond(s, id); return { ...b, up: b.lv > a }; }
 
   function earn(s, n) { s.nuts += n; s.totalEarned += n; }
 
@@ -235,7 +246,7 @@
   }
 
   const Core = { RARITY, AREAS, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount,
-    stars, stage, birdRate, rate, tapValue, petValue, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
+    stars, stage, birdRate, rate, tapValue, petValue, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
     PLAYS, PLAY_BY_ID, PLAY_A_DAY, playOpen, playLeft, playEnd, offlineCap, advance, fmt, fmtTime, legendReady };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);
