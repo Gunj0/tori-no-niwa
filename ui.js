@@ -215,7 +215,7 @@
     tab = TABS[(TABS.findIndex((t) => t[0] === tab) + d + TABS.length) % TABS.length][0]; render(); $('t-' + tab).focus();
   });
 
-  let panelKey = '';
+  let panelKey = '', shown = '';
   function render() {
     const P = PANELS[tab], key = tab + '|' + P.key(), p = $('panel');
     if (key !== panelKey) {
@@ -224,6 +224,11 @@
       if (focus) { const f = p.querySelector(`[data-key="${focus}"]`); if (f) f.focus({ preventScroll: true }); }
     }
     live.forEach((f) => f());
+    if (shown !== tab + area) { // メニューや場所を変えたら、一覧は先頭から見せる。景色が見えているときは動かさない
+      const y = p.parentNode.offsetTop - document.querySelector('.top').offsetHeight;
+      if (shown && scrollY > y) scrollTo(0, y);
+      shown = tab + area;
+    }
     const hint = {
       birds: mine().some((i) => C.feedPlan(S, i, 1).cost <= S.nuts), eggs: eggs().some((e) => C.nestFree(S, C.areaOf(e)) > 0 && C.eggCost(S, e.id) <= S.nuts),
       garden: facs().some((f) => C.facLv(S, f.id) < f.max && C.facCost(S, f.id) <= S.nuts),
