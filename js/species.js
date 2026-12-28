@@ -152,8 +152,16 @@
     },
   });
 
+  /* へびのような体。点 P をなめらかにつなぐ。R(t): 太さ、color(t, u): 色。bone -1 = 尾といっしょに動く */
+  function serpent(m, P, R, color) {
+    const N = P.length - 1, at = (t) => { const i = Math.min(N - 1, Math.floor(t * N)), u = t * N - i, [a, b, c, d] = [-1, 0, 1, 2].map((k) => P[Math.min(N, Math.max(0, i + k))]); return b.map((q, j) => q + 0.5 * u * (c[j] - a[j] + u * (2 * a[j] - 5 * q + 4 * c[j] - d[j] + u * (3 * (q - c[j]) + d[j] - a[j])))); };
+    const frame = (t) => { const d = V.norm(V.sub(at(Math.min(1, t + 0.01)), at(Math.max(0, t - 0.01)))), side = V.norm(V.sub([0, 0, 1], d.map((q) => q * d[2]))); return [side, V.cross(side, d)]; };
+    m.grid(12, 64, (u, t) => { const w = u * Math.PI * 2, [a, b] = frame(t), n = V.add(V.add([0, 0, 0], a, Math.cos(w)), b, Math.sin(w)); return { p: V.add(at(t), n, R(t)), n, c: color(t, u), uv: [u, t], kind: KIND.ring, bone: -1 }; });
+    return { at, frame };
+  }
+
   /* それぞれの鳥。データは areas/ にある。kit は、組み立てるときにわたす部品 */
-  const kit = { V, ss, hex, onSurface, KIND, DEG, box, near, polar, paint, bird, stand, K, WHITE, song, duck, parrot, auk, falcon, owl, build: M.build };
+  const kit = { V, ss, hex, onSurface, KIND, DEG, box, near, polar, paint, bird, stand, K, WHITE, song, duck, parrot, auk, falcon, owl, serpent, build: M.build };
   for (const a of root.Areas || require('./areas/index.js')) for (const [id, b] of Object.entries(a.birds)) if (b.model) M.build[id] = (o) => b.model(kit, o);
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

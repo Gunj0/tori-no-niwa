@@ -11,7 +11,7 @@
   ];
 
   const LIST = root.Areas || require('./areas/index.js'); // 場所ごとのデータ（areas/）。並び順が場所の番号になる
-  const AREAS = LIST.map((a) => a.name), areaOf = (x) => x.area || 0;
+  const AREAS = LIST.map((a) => a.name), SHORT = LIST.map((a) => a.short || a.name), areaOf = (x) => x.area || 0;
   const SPECIES = LIST.flatMap((a, i) => Object.entries(a.birds).map(([id, b]) => ({ id, name: b.name, r: b.r, area: i, note: b.note })));
   const EGGS = LIST.flatMap((a, i) => a.eggs.map((e) => ({ ...e, area: i })));
   const baseOf = (id) => RARITY[BY_ID[id].r].base * LIST[areaOf(BY_ID[id])].base;
@@ -241,7 +241,7 @@
     return h ? `${h}時間${m}分` : m ? `${m}分${s}秒` : `${s}秒`;
   }
 
-  const Core = { finder, TIP_MAX, VOLUME, RARITY, AREAS, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
+  const Core = { finder, TIP_MAX, VOLUME, RARITY, AREAS, SHORT, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
     stars, stage, birdRate, rate, tapValue, petValue, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
     PLAYS, PLAY_BY_ID, playOpen, playEnd, offlineCap, advance, DAY_SEC, dayPhase, fmt, fmtTime, legendReady, cheer };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;

@@ -13,7 +13,7 @@ test('3Dの鳥が正しい形で作れる', () => {
 });
 
 test('尾は体から生えて外に見え、頭ではなく尾として動く', () => {
-  const SHORT = ['kaitsuburi', 'yanbarukuina']; // 尾が短く、羽毛にかくれる鳥
+  const SHORT = ['kaitsuburi', 'yanbarukuina', 'hikuidori']; // 尾が短く、羽毛にかくれる鳥（ヒクイドリは尾がない）
   for (const [id, build] of Object.entries(M.build)) {
     const m = build(), v = m.solid.v; let out = false, root = false, back = 0;
     for (let i = 0; i < v.length; i += 13) {

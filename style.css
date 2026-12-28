@@ -71,8 +71,8 @@ main { max-width: 1240px; margin: 0 auto; }
 .place, .go-area { position: absolute; top: 8px; z-index: 4; height: 28px; line-height: 28px; white-space: nowrap; font-weight: 700; background: rgba(255, 255, 255, .9); box-shadow: 0 1px 5px rgba(12, 32, 26, .3); }
 .place { left: 50%; transform: translateX(-50%); padding: 0 14px; border: 0; border-radius: 14px; font-size: .9rem; color: inherit; } .place:disabled { pointer-events: none; opacity: 1; color: var(--ink); }
 .place:enabled::after { content: ""; display: inline-block; margin-left: 7px; vertical-align: 2px; border: 5px solid transparent; border-top-color: var(--leaf); border-bottom: 0; } .place::before { content: ""; position: absolute; inset: -8px 0; } /* 見た目より広く押せるように */
-.places { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 12px -12px 0; } .places button { display: flex; align-items: center; gap: 5px; min-height: 58px; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); text-align: left; white-space: nowrap; font-size: .82rem; line-height: 1.35; } @media (min-width: 380px) { .places button { gap: 8px; padding: 5px 8px; font-size: .95rem; } dialog .places .bird { width: 42px; } }
-.places [aria-current] { border-color: var(--leaf); background: #dcebe3; } dialog .places .bird { flex: none; margin: 0; } @media (max-width: 379px) { dialog .places .bird { width: 30px; } } .places .unk .bird { filter: brightness(0); opacity: .16; } .places span { min-width: 0; } .places b { display: block; } .places small { display: block; color: var(--mute); font-variant-numeric: tabular-nums; } .places em { display: block; font-style: normal; font-size: .68rem; font-weight: 700; color: #c8372a; }
+.places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 12px -12px 0; } .places button { display: flex; align-items: center; gap: 5px; min-height: 58px; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); text-align: left; white-space: nowrap; font-size: .82rem; line-height: 1.35; } @media (min-width: 380px) { .places button { gap: 8px; padding: 5px 8px; font-size: .95rem; } dialog .places .bird { width: 42px; } }
+.places [aria-current] { border-color: var(--leaf); background: #dcebe3; } dialog .places .bird { flex: none; margin: 0; } @media (max-width: 379px) { dialog .places .bird { width: 30px; } } .places .unk .bird { filter: brightness(0); opacity: .16; } .places span { min-width: 0; } .places b { display: block; } .places small { display: block; color: var(--mute); font-variant-numeric: tabular-nums; } .places em { display: block; font-style: normal; font-size: .68rem; font-weight: 700; color: #c8372a; } .places button > :last-child { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 /* いま何番目の場所か */
 .spots { position: absolute; z-index: 4; left: 50%; top: 41px; transform: translateX(-50%); display: flex; gap: 5px; padding: 4px 7px; border-radius: 8px; background: rgba(12, 32, 26, .32); pointer-events: none; } .spots[hidden], .tip[hidden] { display: none; }
 .spots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .6); transition: background .3s, transform .3s; } .spots .on { background: #fff; transform: scale(1.5); }
@@ -111,7 +111,7 @@ main { max-width: 1240px; margin: 0 auto; }
 .scene[data-time=asa] { --sea1: #93c4dd; --sea2: #6ea9cb; --sand: #f4dfb9; }
 .scene[data-time=yu] { --sea1: #d39a86; --sea2: #8d6f97; --sand: #dcae80; --wet: #a98068; --rock1: #a58578; --rock2: #765f63; }
 .scene[data-time=yoru] { --sea1: #32527f; --sea2: #263f69; --sand: #6d7280; --wet: #4d5568; --rock1: #596578; --rock2: #3d475b; }
-.perch:is([data-zone=wave], [data-zone=lake]) .face { clip-path: inset(-80% -60% 12% -60%); }
+.perch:is([data-zone=wave], [data-zone=lake], [data-zone=pool]) .face { clip-path: inset(-80% -60% 12% -60%); }
 .pair { display: flex; justify-content: center; flex-wrap: wrap; } .pair .bird { width: 27%; max-width: 110px; margin: 10px 2%; }
 .flock { position: absolute; inset: 0; isolation: isolate; }
 /* 鳥が隠れないよう、いつも鳥の後ろに置く */
@@ -244,7 +244,7 @@ dialog .credit { font-size: .72rem; color: var(--mute); margin: 0; padding: 0 14
 /* ミニゲーム */
 .game, .game:active { cursor: default; }
 .game .card { position: absolute; inset: 0; margin: auto; width: min(330px, 90%); height: fit-content; max-height: 94%; overflow: auto; padding: 16px; border-radius: 14px; background: var(--paper); box-shadow: 0 6px 24px rgba(12, 32, 26, .35); touch-action: auto; }
-.game canvas { outline: none; } .game .card[hidden] { display: none; } .game .card .go { margin-top: 8px; } .game .info { color: var(--mute); font-size: .85rem; }
+.game canvas { outline: none; } .game .card[hidden] { display: none; } .game .card .go { margin-top: 8px; position: sticky; bottom: 0; box-shadow: 0 0 0 8px var(--paper); } .game .info { color: var(--mute); font-size: .85rem; }
 .who { display: flex; gap: 6px; overflow-x: auto; padding: 4px; margin: 8px 0; } .who button { flex: 0 0 auto; width: 54px; padding: 4px; background: var(--card); border: 2px solid var(--line); border-radius: 10px; } .who button:first-child { margin-left: auto; } .who button:last-child { margin-right: auto; }
 .who button[aria-pressed=true] { border-color: var(--leaf); background: #dcebe3; } .who .bird { display: block; width: 100%; margin: 0; }
 .petbar .st { flex: 1; text-align: right; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; } .petbar .pt { font-variant-numeric: tabular-nums; }

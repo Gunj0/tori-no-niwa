@@ -35,7 +35,7 @@
       const o = $('spots'), at = C.areaOpen(S, 1) ? String(area) : ''; if (o.dataset.at !== at) { o.dataset.at = at; o.hidden = !at; o.innerHTML = lands.map((l, i) => `<i${i === area ? ' class="on"' : ''}></i>`).join(''); }
       for (const [id, d] of [['prev', -1], ['go', 1]]) { // その向きに、かえりそうなたまごがあれば印をつける
         const b = $(id), to = turn(area + d); b.hidden = !C.areaOpen(S, 1); if (b.hidden) continue;
-        set(b, d < 0 ? '‹ ' + C.AREAS[to] : C.AREAS[to] + ' ›'); b.setAttribute('aria-label', C.AREAS[to] + 'へ行く');
+        set(b, d < 0 ? '‹ ' + C.SHORT[to] : C.SHORT[to] + ' ›'); b.setAttribute('aria-label', C.AREAS[to] + 'へ行く');
         b.classList.toggle('dot', S.nests.some((n) => n.left <= 0 && C.nestArea(n) !== area && turn((C.nestArea(n) - area) * d) <= N / 2)); // 近いほうの向き
       }
     }

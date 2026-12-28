@@ -118,6 +118,25 @@
         voice: ({ rep, reed }) => ({ call: [['クィックィッ', rep(2, [0.09, 0.07, [2.3, 3.1, 2.6], reed()])], ['クワッ', [[0.12, 0, [1.7, 2.2, 1.6], reed({ am: 50 })]]]],
           song: [['キョロン キョロン ツィー', [...rep(2, [0.1, 0.02, [2.2, 2.9]], [0.12, 0.1, [2.6, 2]]), [0.26, 0, [5.2, 4.8]]]]] }),
       },
+      kojukei: {
+        name: 'コジュケイ', r: 1,
+        note: '「チョットコイ、チョットコイ」と大きな声で鳴く。中国から来て日本にすみついた、ずんぐりしたキジのなかま。',
+        zones: ['grassB', 'grassF', 'mound'], at: [420, 498, 14],
+        chick: ['#b08a5a', '#efdcb0'], flap: ['#7a6448'],
+        art: ({ song, pa, el }) => song({ back: '#8a7150', belly: '#e6b878', wing: '#7a6448', bar: '#b5552e', tail: 'mid', tailC: '#a5562f', leg: '#8a9068',
+          inside: pa('M46 48C58 54 76 54 90 46V58C76 66 56 64 46 56Z', '#8fa3b0') + pa('M60 36C70 32 84 34 90 40V50C78 54 64 52 58 45Z', '#c0602f') + '<path d="M52 27C62 23 74 24 84 29" stroke="#9db0bc" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M34 74l5 4M44 78l5 4M54 76l5 4M66 74l5 4M58 84l5 3M46 88l5 2" stroke="#6b4428" stroke-width="3" stroke-linecap="round"/><path d="M30 58l4 5M38 52l4 5M46 46l4 5" stroke="#b5552e" stroke-width="3.4" stroke-linecap="round"/>', beakD: 'M79 36C87 36 91 40 90 45C86 44 83 46 79 45Z', beak: '#4a4a4c' }),
+        model({ hex, bird, ss, paint, box }) {
+          const brown = hex('#7b6243'), buff = hex('#deab66'), rust = hex('#a94c22'), blue = hex('#859cab'), dark = hex('#54351f');
+          return bird({
+            balls: [[-0.02, -0.12, 0, 0.58, 0.48, 0.47], [0.38, 0.42, 0, 0.25, 0.23, 0.23], [0.28, 0.14, 0, 0.29, 0.32, 0.29], [-0.48, -0.18, 0, 0.34, 0.27, 0.28]], neck: [0.26, 0.1, 0], fur: [0.065, 0.04], zoom: 0.9, view: [0.06, 0.02],
+            beak: { len: 0.14, r: 0.055, hook: 0.03, c: hex('#444548') }, eye: { a: 58, e: 8, r: 0.043, iris: hex('#4a2a18') }, lid: hex('#a9643c'), stand: { on: 'rock', y: -0.92, hip: [0, -0.48], r: 0.034, toe: 1.35, c: hex('#87906a'), rock: hex('#8aa05a') },
+            wing: { root: [0.12, 0.0], tip: [-0.7, -0.22], spread: 0.44, flight: [hex('#5f4a32'), hex('#6d563b')], edge: hex('#a58a62'), covert: brown, covertEdge: hex('#a58a62'), bar: 2, barColor: rust }, tail: { root: [-0.62, -0.16], dir: [-1, -0.32], len: 0.44, width: 0.085, c: (a) => (a > 0.4 ? [rust, hex('#c46a3a')] : [brown, hex('#9a7d55')]) },
+            color: (c) => { const s = ss(0.55, 0.78, Math.sin(c.y * 26 + c.x * 8) * Math.sin(c.z * 24 + c.x * 14)); return paint(buff, [dark, s * ss(-0.1, -0.3, c.t)], [brown, c.B], [rust, c.B * s * 0.9], [blue, box(c.t, -0.32, 0.12, 0.1) * ss(0.02, 0.18, c.x)], [rust, ss(0.12, 0.26, c.t) * ss(120, 95, c.a)], [blue, c.H * box(c.e, 18, 34, 5)], [hex('#6b5238'), c.H * ss(36, 44, c.e)]); },
+          });
+        },
+        voice: ({ reed, rep }) => ({ call: [['ピョッ', [[0.09, 0, [1.7, 2.6], reed()]]], ['コッコッ', rep(2, [0.06, 0.08, [1, 0.8], reed()])]],
+          song: [['チョットコイ チョットコイ', rep(3, [0.1, 0.05, [2, 2.4], reed()], [0.07, 0.04, [2.3, 2.1], reed()], [0.24, 0.16, [2, 3.1, 2.3], reed()])]] }),
+      },
       kiji: {
         name: 'キジ', r: 2,
         note: '日本の国鳥。オスは「ケーン」と鳴き、翼をはげしく打ち鳴らす。',
