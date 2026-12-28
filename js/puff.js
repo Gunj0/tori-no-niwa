@@ -2,9 +2,9 @@
 (function (root) {
   'use strict';
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-  /* 小さい順。最後の1つは、にじのたまご（bird は声を借りる鳥） */
-  const KINDS = [['shimaenaga', 13], ['mejiro', 16], ['suzume', 20], ['ruribitaki', 24], ['yamagara', 28], ['kawasemi', 33], ['oshidori', 39], ['toki', 46], ['fukuro', 55], ['tancho', 65], ['niji', 77]]
-    .map(([id, r], i) => ({ id, r, bird: id === 'niji' ? 'houou' : id, pt: (i + 1) * i / 2 }));
+  /* 小さい順。最後の1つは、ほうおう */
+  const KINDS = [['shimaenaga', 13], ['mejiro', 16], ['suzume', 20], ['ruribitaki', 24], ['yamagara', 28], ['kawasemi', 33], ['oshidori', 39], ['toki', 46], ['fukuro', 55], ['tancho', 65], ['houou', 77]]
+    .map(([id, r], i) => ({ id, r, bird: id, pt: (i + 1) * i / 2 }));
   const BOX = { l: 12, r: 322, floor: 386, line: 96, hand: 54 }, FIRST = 5, LAST = KINDS.length - 1, BONUS = 100;
   const H = 1 / 240, G = 900, MU = 0.35, WAIT = 0.55, OVER = 1.8;
 
@@ -81,7 +81,9 @@
     toki: ['#fde6dc', pa('M50 18C76 18 84 36 78 54C70 68 30 68 22 54C16 36 24 18 50 18Z', '#d9402f') + both(() => pa('M8 28C14 12 28 4 42 4C30 12 22 20 18 34Z', '#fff6f0')) + wings('#f3a58c') + eyes(4.6, '#f6d36a') + pa('M44 50Q50 45 56 50C56 66 54 80 49 90C44 82 45 66 44 50Z', '#33383a') + el(49, 88, 2.4, 3.4, '#d9402f')],
     fukuro: ['#957b61', el(50, 82, 32, 26, '#eadfc9') + [[36, 78], [50, 84], [64, 78], [42, 92], [58, 92]].map(([x, y]) => `<path d="M${x} ${y}v5" stroke="#85694f" stroke-width="3.4" stroke-linecap="round"/>`).join('') + both(() => el(32, 43, 20, 21, '#f3ead9')) + both(() => pa('M50 26C44 18 30 14 14 20C28 20 40 26 48 36Z', '#6e5a47')) + wings('#725a45') + eyes(7) + bill('#dba53a', 5, 9)],
     tancho: ['#fff', pa('M0 40C10 66 30 74 50 74C70 74 90 66 100 40V62C88 84 70 88 50 88C30 88 12 84 0 62Z', INK) + pa('M24 14C34 0 66 0 76 14C66 24 34 24 24 14Z', '#e0402f') + blush + eyes(4.6) + bill('#a5a37c', 5.5, 13)],
-    niji: ['#f7c3d6', pa('M0 0H100V26C70 36 30 16 0 26Z', '#f58f86') + pa('M0 24C30 14 70 34 100 24V44C70 54 30 34 0 44Z', '#ffd97a') + pa('M0 62C30 52 70 72 100 62V82C70 92 30 72 0 82Z', '#8fdcc2') + pa('M0 82C30 72 70 92 100 82V100H0Z', '#86b4f0') + [[24, 16, 5], [74, 14, 6], [14, 70, 5], [82, 74, 6], [50, 90, 5]].map(([x, y, r]) => el(x, y, r, r, '#fff')).join('') + both(() => `<path d="M23 47Q31 54 39 47" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`) + blush + '<path d="M45 58Q50 63 55 58" stroke="#26312f" stroke-width="3.4" fill="none" stroke-linecap="round"/>'],
+    houou: ['#ee5a2a', el(50, 84, 33, 28, '#ffd257') + [[38, 74], [50, 80], [62, 74], [44, 90], [56, 90]].map(([x, y]) => `<path d="M${x - 4} ${y}q4 5 8 0" stroke="#f0912d" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')
+      + both(() => pa('M50 34C36 30 20 20 14 4C30 4 44 14 50 34Z', '#3aa58c') + pa('M50 35C40 26 31 14 30 -2C42 2 49 16 50 35Z', '#f7a21f')) + pa('M50 36C42 24 42 10 50 -2C58 10 58 24 50 36Z', '#e23d5f') + el(50, 11, 3.6, 4.6, '#ffe08a')
+      + both(() => el(31, 45, 13, 12, '#ffd257') + pa('M-2 44C16 48 24 66 16 92C4 86 -4 70 -2 44Z', '#f7a21f') + pa('M-2 58C10 62 15 74 11 90C2 84 -3 72 -2 58Z', '#e23d5f') + pa('M-2 72C5 75 8 82 7 90C1 86 -2 80 -2 72Z', '#3aa58c')) + blush + eyes(5.4) + bill('#c97a10', 6.5, 10)],
   };
   const art = (id) => `<svg viewBox="0 0 100 100" class="bird" aria-hidden="true"><clipPath id="puff-${id}"><circle cx="50" cy="50" r="49"/></clipPath><g clip-path="url(#puff-${id})"><circle cx="50" cy="50" r="50" fill="${FACE[id][0]}"/>${FACE[id][1]}</g><circle cx="50" cy="50" r="48.4" fill="none" stroke="#26312f" stroke-opacity=".28" stroke-width="2.4"/></svg>`;
 
