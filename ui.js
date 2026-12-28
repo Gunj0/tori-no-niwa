@@ -109,7 +109,7 @@
   const toNext = (d) => goArea(turn(area + d), d); // となりへ
   function drawArea() {
     if (!C.areaOpen(S, area)) goArea(0);
-    set($('place'), C.AREAS[area]);
+    const name = $('place'); set(name, C.AREAS[area]); name.disabled = !C.areaOpen(S, 1); name.setAttribute('aria-label', C.AREAS[area] + (name.disabled ? '' : '。場所の一覧をひらく'));
     const o = $('spots'), at = C.areaOpen(S, 1) ? String(area) : ''; if (o.dataset.at !== at) { o.dataset.at = at; o.hidden = !at; o.innerHTML = lands.map((l, i) => `<i${i === area ? ' class="on"' : ''}></i>`).join(''); }
     for (const [id, d] of [['prev', -1], ['go', 1]]) { // その向きに、かえりそうなたまごがあれば印をつける
       const b = $(id), to = turn(area + d); b.hidden = !C.areaOpen(S, 1); if (b.hidden) continue;
@@ -370,6 +370,14 @@
     nade(d) { $('dlg').close(); petOpen(d.id); },
     tab(d) { tab = d.id; },
     area(d) { $('world').style.transition = ''; toNext(+d.d); },
+    places() { // 場所の一覧。えらぶと、近いほうの向きにすべって行く
+      dialog(`<h2>どこへ行く？</h2><div class="places">${C.AREAS.map((name, a) => {
+        const list = C.SPECIES.filter((s) => C.areaOf(s) === a), met = list.filter((s) => S.dex[s.id]), egg = S.nests.some((n) => n.left <= 0 && C.nestArea(n) === a);
+        return `<button data-act="jump" data-id="${a}"${a === area ? ' aria-current="true"' : ''} class="${met.length ? '' : 'unk'}">${A.bird((met[0] || list[0]).id)}<span><b>${name}</b><small>${met.length} / ${list.length}種</small>${egg ? '<em>● たまご</em>' : ''}</span></button>`;
+      }).join('')}</div><div class="acts"><button class="plain" data-act="close">とじる</button></div>`);
+      const now = $('dlg').querySelector('[aria-current]'); if (now) now.focus();
+    },
+    jump(d) { $('dlg').close(); $('world').style.transition = ''; const n = turn(+d.id - area); goArea(+d.id, n > N / 2 ? n - N : n); },
     visit(d) { $('dlg').close(); $('world').style.transition = ''; goArea(+d.id); tab = 'eggs'; },
     play(d) { playOpen(d.id); },
     want(d) { want = d.id === 'max' ? 'max' : +d.id; },
