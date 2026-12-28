@@ -90,8 +90,28 @@
     { id: 'yomu', name: 'ヨウム', r: 3, area: 5, note: 'アフリカの森にすむ、かしこい鳥。色や数を言葉で答えた「アレックス」が有名。' },
     { id: 'kibatan', name: 'キバタン', r: 3, area: 5, note: 'オーストラリアなどにすむ大きなオウム。黄色い冠羽を、おうぎのように広げる。' },
     { id: 'aoitori', name: 'あおいとり', r: 4, area: 5, note: '遠くまでさがしに行った幸せの青い鳥は、家の中にいた。メーテルリンクの劇のお話。' },
+    // きたのうみ
+    { id: 'oosegro', name: 'オオセグロカモメ', r: 0, area: 6, note: '北の海辺でいちばんよく見る大きなカモメ。くちばしの赤い点を、ひながつついてごはんをねだる。' },
+    { id: 'hojirogamo', name: 'ホオジロガモ', r: 0, area: 6, note: 'ほおの白い丸が目じるし。飛ぶと、翼が「ヒュルヒュル」と笛のように鳴る。' },
+    { id: 'shinorigamo', name: 'シノリガモ', r: 1, area: 6, note: '波のあらい岩場が好きなカモ。北日本の山の川で巣をつくるものもいる。' },
+    { id: 'himeu', name: 'ヒメウ', r: 1, area: 6, note: '日本でいちばん小さなウ。体は黒く、光があたると緑や紫につやめく。' },
+    { id: 'koorigamo', name: 'コオリガモ', r: 2, area: 6, note: '「アオッ、アオナ」と陽気に鳴く。深くもぐるのが得意で、オスは尾がとても長い。' },
+    { id: 'keimafuri', name: 'ケイマフリ', r: 2, area: 6, note: '名前はアイヌ語の「足が赤い」から。目のまわりの白いもようが目じるし。' },
+    { id: 'umigarasu', name: 'ウミガラス', r: 3, area: 6, note: '「オロローン」と鳴くので、オロロン鳥ともよばれる。日本で巣をつくるのは、北海道の天売島だけ。' },
+    { id: 'ojirowashi', name: 'オジロワシ', r: 3, area: 6, note: '白い尾をもつ大きなワシ。冬の海で、流氷にとまって魚をねらう。' },
+    { id: 'furi', name: 'フリ', r: 4, area: 6, note: 'アイヌの物語に出てくる、とほうもなく大きな鳥。片ほうの翼だけで七里もあるという。' },
+    // まち
+    { id: 'mukudori', name: 'ムクドリ', r: 0, area: 7, note: 'オレンジ色のくちばしと足。夕方になると大きな群れで、街路樹に集まってねむる。' },
+    { id: 'hiyodori', name: 'ヒヨドリ', r: 0, area: 7, note: '「ヒーヨ、ヒーヨ」とよく通る声。花のみつやくだものなど、あまいものに目がない。' },
+    { id: 'jobitaki', name: 'ジョウビタキ', r: 1, area: 7, note: '秋に北の国から渡ってくる。「ヒッヒッ、カッカッ」の声が、火打ち石の音に似ている。' },
+    { id: 'kawarahiwa', name: 'カワラヒワ', r: 1, area: 7, note: '「キリリコロロ、ビーン」と鳴く。翼の黄色いもようが目じるしで、ヒマワリの種が好き。' },
+    { id: 'wakake', name: 'ワカケホンセイインコ', r: 2, area: 7, note: 'もとはインドやスリランカの鳥。飼われていたものがにげて、東京などの町で群れてくらす。' },
+    { id: 'aobazuku', name: 'アオバズク', r: 2, area: 7, note: '青葉のころに南から渡ってくる小さなフクロウ。町の神社の、大きな木のうろで子育てする。' },
+    { id: 'chogenbo', name: 'チョウゲンボウ', r: 3, area: 7, note: '空中の一点で止まって、えものをさがす小さなハヤブサ。橋やビルのすきまに巣をつくる。' },
+    { id: 'hayabusa', name: 'ハヤブサ', r: 3, area: 7, note: 'えものをめがけて急降下すると、時速300キロをこえる。高いビルを、がけのかわりに使うことも。' },
+    { id: 'yatagarasu', name: 'やたがらす', r: 4, area: 7, note: '日本の神話に出てくる三本足のカラス。山でまよった神武天皇に、道をしめしたという。' },
   ];
-  const AREAS = ['さとやま', 'うみべ', 'しつげん', 'ゆきやま', 'みなみのしま', 'ことりのへや'], AREA_BASE = [1, 40, 80, 150, 280, 480], areaOf = (x) => x.area || 0;
+  const AREAS = ['さとやま', 'うみべ', 'しつげん', 'ゆきやま', 'みなみのしま', 'ことりのへや', 'きたのうみ', 'まち'], AREA_BASE = [1, 40, 80, 150, 280, 480, 700, 1000], areaOf = (x) => x.area || 0;
   const baseOf = (id) => RARITY[BY_ID[id].r].base * AREA_BASE[areaOf(BY_ID[id])];
   const BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
 
@@ -110,6 +130,10 @@
     { id: 'sango', name: 'サンゴのたまご', legend: true, area: 4, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#f58f86', spot: '#fff0e2' },
     { id: 'watage', name: 'わたげのたまご', area: 5, cost: 1e9, grow: 1.18, time: 3300, odds: [40, 34, 19, 7], color: '#fbeecb', spot: '#8cc06a' },
     { id: 'shiawase', name: 'しあわせのたまご', legend: true, area: 5, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#7db8f0', spot: '#fff3b0' },
+    { id: 'ryuhyo', name: 'りゅうひょうのたまご', area: 6, cost: 1e9, grow: 1.18, time: 3300, odds: [40, 34, 19, 7], color: '#dcebf2', spot: '#4f7fa8' },
+    { id: 'hokuto', name: 'ほくとせいのたまご', legend: true, area: 6, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#27406b', spot: '#ffe9a3' },
+    { id: 'machi', name: 'まちかどのたまご', area: 7, cost: 1e9, grow: 1.18, time: 3300, odds: [40, 34, 19, 7], color: '#d9cfc4', spot: '#c9654a' },
+    { id: 'asahi', name: 'あさひのたまご', legend: true, area: 7, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#f3a03c', spot: '#2b2833' },
   ];
   const EGG_BY_ID = Object.fromEntries(EGGS.map((e) => [e.id, e]));
   const LEGEND_WEIGHT = 20;

@@ -44,12 +44,14 @@ main { max-width: 1240px; margin: 0 auto; }
 @property --snow2 { syntax: '<color>'; inherits: true; initial-value: #dfeaf3; }
 @property --sea3 { syntax: '<color>'; inherits: true; initial-value: #5cc9c4; }
 @property --rock2 { syntax: '<color>'; inherits: true; initial-value: #8b8378; }
+@property --bld1 { syntax: '<color>'; inherits: true; initial-value: #bccbd8; }
+@property --bld2 { syntax: '<color>'; inherits: true; initial-value: #9db0c1; }
 @property --wall { syntax: '<color>'; inherits: true; initial-value: #f6e8cf; }
 @property --floor { syntax: '<color>'; inherits: true; initial-value: #d8aa74; }
 @property --cloth { syntax: '<color>'; inherits: true; initial-value: #e79a8c; }
 @property --wood1 { syntax: '<color>'; inherits: true; initial-value: #c08f5c; }
 @property --wood2 { syntax: '<color>'; inherits: true; initial-value: #99693f; }
-.scene.flow { transition: --wall 5s linear, --floor 5s linear, --cloth 5s linear, --wood1 5s linear, --wood2 5s linear, --sky1 5s linear, --sky2 5s linear, --h1 5s linear, --h2 5s linear, --g 5s linear, --sun 5s linear, --l1 5s linear, --l2 5s linear, --bark 5s linear, --pond 5s linear, --star 5s linear, --cloud 5s linear, --sea1 5s linear, --sea2 5s linear, --sand 5s linear, --wet 5s linear, --rock1 5s linear, --rock2 5s linear, --snow1 5s linear, --snow2 5s linear, --sea3 5s linear; }
+.scene.flow { transition: --bld1 5s linear, --bld2 5s linear, --wall 5s linear, --floor 5s linear, --cloth 5s linear, --wood1 5s linear, --wood2 5s linear, --sky1 5s linear, --sky2 5s linear, --h1 5s linear, --h2 5s linear, --g 5s linear, --sun 5s linear, --l1 5s linear, --l2 5s linear, --bark 5s linear, --pond 5s linear, --star 5s linear, --cloud 5s linear, --sea1 5s linear, --sea2 5s linear, --sand 5s linear, --wet 5s linear, --rock1 5s linear, --rock2 5s linear, --snow1 5s linear, --snow2 5s linear, --sea3 5s linear; }
 .scene { position: relative; aspect-ratio: 4 / 3; overflow: hidden; user-select: none; -webkit-user-select: none; background: linear-gradient(var(--sky1), var(--sky2) 75%); }
 .scenery { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scene { --sky1: #7cc4ea; --sky2: #def3f7; --h1: #a5d3b4; --h2: #7fbf8c; --g: #5da565; --sun: #fff3b8; --l1: #3f8d54; --l2: #5cab61; --bark: #76543c; --pond: #8ed0ea; --star: 0; --cloud: .9; }
@@ -82,6 +84,13 @@ main { max-width: 1240px; margin: 0 auto; }
 .scene[data-time=yoru] { --snow1: #8fa5c4; --snow2: #6b82a6; --sea3: #2c6b80; }
 /* ことりのへや。夜は豆電球がともる */
 .wall { fill: var(--wall); } .wall-dot { fill: #fff; opacity: .28; } .floor { fill: var(--floor); } .cloth { fill: var(--cloth); } .wood1 { fill: var(--wood1); } .wood2 { fill: var(--wood2); }
+/* まち。夜は窓に明かりがつく */
+.bld1 { fill: var(--bld1); } .bld2 { fill: var(--bld2); }
+.scene { --bld1: #bccbd8; --bld2: #9db0c1; }
+.scene[data-time=asa] { --bld1: #dccfd0; --bld2: #bdb3bd; }
+.scene[data-time=yu] { --bld1: #c08f8c; --bld2: #97707c; }
+.scene[data-time=yoru] { --bld1: #33456b; --bld2: #283858; }
+.pole { fill: var(--rock2); } .wire { fill: none; stroke: #3b4448; stroke-width: 3.5; } .pave { fill: var(--rock1); } .lit { fill: #ffdf8a; opacity: calc(var(--star) * .9); }
 .frame { stroke: var(--snow1); stroke-width: 9; fill: none; } .frame-fill { fill: var(--snow1); } .glow { fill: #ffd977; opacity: calc(var(--star) * .32); }
 .scene { --wall: #f6e8cf; --floor: #d8aa74; --cloth: #e79a8c; --wood1: #c08f5c; --wood2: #99693f; }
 .scene[data-time=asa] { --wall: #fbeedb; }
@@ -96,7 +105,7 @@ main { max-width: 1240px; margin: 0 auto; }
 .pair { display: flex; justify-content: center; flex-wrap: wrap; } .pair .bird { width: 27%; max-width: 110px; margin: 10px 2%; }
 .flock { position: absolute; inset: 0; isolation: isolate; }
 /* 鳥が隠れないよう、いつも鳥の後ろに置く */
-.feeder { position: absolute; left: 37.5%; top: 84.3%; width: 12.5%; transform: translate(-50%, -100%); z-index: 0; pointer-events: none; } #land1 .feeder { left: 51%; top: 87%; } #land2 .feeder { left: 55%; top: 99%; } #land3 .feeder { left: 54%; } #land4 .feeder { left: 50%; top: 86%; } #land5 .feeder { left: 57%; top: 86%; } .feeder svg { display: block; width: 100%; }
+.feeder { position: absolute; left: 37.5%; top: 84.3%; width: 12.5%; transform: translate(-50%, -100%); z-index: 0; pointer-events: none; } #land1 .feeder { left: 51%; top: 87%; } #land2 .feeder { left: 55%; top: 99%; } #land3 .feeder { left: 54%; } #land4 .feeder { left: 50%; top: 86%; } #land5 .feeder { left: 57%; top: 86%; } #land6 .feeder { left: 56%; top: 93%; } #land7 .feeder { left: 56%; top: 88%; } .feeder svg { display: block; width: 100%; }
 .face { display: block; } .left .face { transform: scaleX(-1); }
 .flap { display: none; transform-origin: 48px 57px; } .fly .flap { display: block; animation: beat .13s ease-in-out infinite alternate; }
 .spread { display: none; transform-origin: 30px 52px; } .fly .spread { display: block; animation: glide .34s ease-in-out infinite alternate; } .fly .folded { display: none; }

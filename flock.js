@@ -8,6 +8,7 @@
   };
   const up = lineY([[60, 191], [100, 196], [222, 212], [342, 220], [450, 228], [560, 238], [610, 244]]);
   const low = lineY([[60, 343], [92, 345], [206, 353], [322, 359], [436, 363], [552, 370], [600, 374]]);
+  const sag = (x) => { const t = (x - 40) / 570; return 72 * t * (1 - t); };
   const between = (r, a, b) => a + (b - a) * r();
   const ZONES = {
     up: (r) => { const x = between(r, 70, 600); return [x, up(x)]; },
@@ -47,8 +48,21 @@
     chest: (r) => [between(r, 580, 750), 356],
     rugB: (r) => [between(r, 90, 560), between(r, 490, 506)],
     rugF: (r) => [between(r, 80, 480), between(r, 560, 588)],
+    // きたのうみ
+    crag: (r) => [between(r, 80, 310), 216],
+    cragLow: (r) => [between(r, 80, 350), 350],
+    cape: (r) => [between(r, 565, 690), 338],
+    floe: (r) => [between(r, 420, 520), 430],
+    cold: (r) => [between(r, 90, 540), between(r, 474, 504)],
+    iceF: (r) => [between(r, 80, 480), between(r, 562, 588)],
+    // まち。電線はまん中がたるむ
+    wire: (r) => { const x = between(r, 90, 560); return [x, 197 + sag(x)]; },
+    wireLow: (r) => { const x = between(r, 90, 560); return [x, 331 + sag(x)]; },
+    roof: (r) => [between(r, 655, 750), 298],
+    plazaB: (r) => [between(r, 80, 560), between(r, 490, 506)],
+    plazaF: (r) => [between(r, 80, 480), between(r, 560, 588)],
   };
-  const TREE = ['up', 'low'], GROUND = ['back', 'front', 'shore', 'sand', 'plank', 'bank', 'snowB', 'snowF', 'leafB', 'leafF', 'rugB', 'rugF'], WATER = ['pond', 'wave', 'lake'];
+  const TREE = ['up', 'low'], GROUND = ['back', 'front', 'shore', 'sand', 'plank', 'bank', 'snowB', 'snowF', 'leafB', 'leafF', 'rugB', 'rugF', 'iceF', 'plazaB', 'plazaF'], WATER = ['pond', 'wave', 'lake', 'cold'];
   const HABITAT = {
     suzume: [...TREE, ...GROUND], mejiro: TREE, shijukara: [...TREE, 'back'], tsubame: [...TREE, 'twig'], uguisu: TREE,
     karasu: [...TREE, 'back', 'front', 'twig'], dobato: ['back', 'front'], kijibato: ['low', 'up', 'back', 'front'], onaga: ['up', 'low', 'twig'],
@@ -61,6 +75,8 @@
     shirogashira: ['gajuUp', 'gajuLow', 'leafB'], kinbato: ['leafB', 'leafF', 'gajuLow'], akahige: ['gajuLow', 'leafB'], akashobin: ['gajuUp', 'gajuLow'], rurikakesu: ['gajuUp', 'gajuLow', 'leafF'], yanbarukuina: ['leafB', 'leafF'], rokku: ['gajuUp', 'leafB', 'leafF'], shiroharakuina: ['leafB', 'leafF'], sankocho: ['gajuUp', 'gajuLow'], kanmuriwashi: ['gajuUp', 'gajuLow'],
     sekisei: ['bar', 'sill', 'shelf', 'rugB'], buncho: ['bar', 'sill', 'rugB', 'rugF'], jushimatsu: ['sill', 'shelf', 'rugF'], kinkacho: ['bar', 'sill', 'rugF'], kanaria: ['bar', 'shelf', 'sill'], kozakura: ['bar', 'shelf', 'chest'],
     okame: ['bar', 'chest', 'rugB'], kyukancho: ['chest', 'shelf', 'rugB'], yomu: ['chest', 'bar', 'rugF'], kibatan: ['chest', 'shelf', 'rugB'], aoitori: ['bar', 'sill', 'chest'],
+    oosegro: ['floe', 'cape', 'cragLow', 'cold', 'iceF'], hojirogamo: ['cold'], shinorigamo: ['cold', 'cold', 'cragLow'], himeu: ['crag', 'cragLow', 'cape'], koorigamo: ['cold', 'cold', 'iceF'], keimafuri: ['crag', 'cragLow', 'cold'], umigarasu: ['crag', 'cragLow'], ojirowashi: ['floe', 'cape', 'crag'], furi: ['iceF', 'crag', 'cape'],
+    mukudori: ['plazaB', 'plazaF', 'wire', 'wireLow'], hiyodori: ['wire', 'wireLow', 'roof'], jobitaki: ['wireLow', 'plazaB', 'roof'], kawarahiwa: ['wire', 'wireLow', 'plazaF'], wakake: ['wire', 'wireLow'], aobazuku: ['wireLow', 'roof'], chogenbo: ['wire', 'roof'], hayabusa: ['roof', 'wire'], yatagarasu: ['plazaF', 'roof', 'wire'],
   };
 
   /* 幅は庭の幅に対する%。横に4割ほど重なるまでは許す */
