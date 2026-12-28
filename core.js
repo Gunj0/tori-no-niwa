@@ -89,6 +89,8 @@
     { id: 'kozakura', name: 'コザクラインコ', r: 1, area: 5, note: 'ふるさとはアフリカ南西部。メスは、巣の材料を腰の羽にはさんで運ぶ。' },
     { id: 'okame', name: 'オカメインコ', r: 2, area: 5, note: '名前はインコでも、オウムのなかま。冠羽の立て方で、気持ちがわかる。' },
     { id: 'kyukancho', name: 'キュウカンチョウ', r: 2, area: 5, note: '人の声まねがとてもじょうず。目の下から後ろ頭へ、黄色いひだがある。' },
+    { id: 'koganemekishiko', name: 'コガネメキシコインコ', r: 1, area: 5, note: '太陽のような黄色とオレンジ色のインコ。名前に「メキシコ」とつくが、ふるさとは南アメリカの北東部。' },
+    { id: 'shiroharainko', name: 'シロハラインコ', r: 2, area: 5, note: 'ふるさとはアマゾンの森。あそぶのが大好きで、あおむけにころがったり、ぴょんぴょんはねたりする。' },
     { id: 'haiiroeboshi', name: 'ハイイロエボシドリ', r: 2, area: 5, note: 'アフリカのサバンナの鳥。「グワァーイ」という声が英語の「go away（あっちへ行け）」に聞こえるので、英名は「ゴーアウェイバード」。' },
     { id: 'yomu', name: 'ヨウム', r: 3, area: 5, note: 'アフリカの森にすむ、かしこい鳥。色や数を言葉で答えた「アレックス」が有名。' },
     { id: 'kibatan', name: 'キバタン', r: 3, area: 5, note: 'オーストラリアなどにすむ大きなオウム。黄色い冠羽を、おうぎのように広げる。' },
@@ -358,6 +360,10 @@
   const DAY = [['asa', 80], ['hiru', 130], ['yu', 60], ['yoru', 90]], DAY_SEC = 360;
   function dayPhase(ms) { let t = (ms / 1000) % DAY_SEC, i = 0; while (t >= DAY[i][1]) t -= DAY[i++][1]; return DAY[i][0]; }
 
+  /* 図鑑の検索。ひらがなとカタカナ、全角と半角のちがいは気にしない。空白で区切ると、すべてに合うものだけ */
+  const plain = (t) => t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96));
+  function finder(q) { const words = plain(q).split(/\s+/).filter(Boolean); return (...texts) => words.every((w) => texts.some((t) => plain(t).includes(w))); }
+
   const UNITS = ['', '万', '億', '兆', '京', '垓', '秭', '穣', '溝', '澗', '正', '載', '極'];
   function fmt(n) {
     if (n < 10000) return n < 10 && n % 1 > 0.05 ? n.toFixed(1) : String(Math.floor(n));
@@ -373,7 +379,7 @@
     return h ? `${h}時間${m}分` : m ? `${m}分${s}秒` : `${s}秒`;
   }
 
-  const Core = { TIP_MAX, VOLUME, RARITY, AREAS, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
+  const Core = { finder, TIP_MAX, VOLUME, RARITY, AREAS, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
     stars, stage, birdRate, rate, tapValue, petValue, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
     PLAYS, PLAY_BY_ID, playOpen, playEnd, offlineCap, advance, DAY_SEC, dayPhase, fmt, fmtTime, legendReady };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;

@@ -129,3 +129,8 @@ test('自動ごはんは、まだ開いていない場所の鳥にはあげな�
 test('鳥とたまごの名前は、どれもちがう', () => {
   for (const l of [C.SPECIES, C.EGGS]) for (const k of ['id', 'name']) assert.equal(new Set(l.map((x) => x[k])).size, l.length, k);
 });
+test('図鑑の検索', () => {
+  const hit = (q, ...t) => C.finder(q)(...t);
+  for (const q of ['', '  ', 'オオルリ', 'おおるり', 'ｵｵﾙﾘ', 'るり', 'たにがわ', 'おおるり　たにがわ']) assert.ok(hit(q, 'オオルリ', 'たにがわ', 'ときどき'), q);
+  for (const q of ['スズメ', 'るり まち']) assert.ok(!hit(q, 'オオルリ', 'たにがわ', 'ときどき'), q);
+});

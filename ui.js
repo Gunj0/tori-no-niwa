@@ -6,7 +6,7 @@
   const { fmt, fmtTime } = C;
   const STAGE = ['ひな', '若鳥', '成鳥'];
   const TABS = [['birds', 'そだてる'], ['eggs', 'たまご'], ['garden', 'にわ'], ['dex', 'ずかん'], ['play', 'あそぶ']];
-  let tab = 'birds', want = 1, live = [], stopped = false, S; // stopped: ほかのタブに代わった、または消している途中
+  let tab = 'birds', want = 1, find = '', live = [], stopped = false, S; // stopped: ほかのタブに代わった、または消している途中
 
   /* ---- 保存 ---- */
   const disk = () => { try { return window.localStorage; } catch (e) { return null; } }; // 使えない設定だと、さわるだけで止まる
@@ -235,8 +235,9 @@
     dex: {
       key: () => JSON.stringify([S.dex, S.full]),
       draw(p) {
-        p.innerHTML = C.AREAS.map((name, a) => ({ name, list: C.SPECIES.filter((s) => C.areaOf(s) === a).sort((x, y) => x.r - y.r), open: C.areaOpen(S, a) })).filter((g) => g.open).map((g) => `<p class="lead">${C.areaOpen(S, 1) ? `<b>${g.name}</b> ` : ''}出会った鳥 ${g.list.filter((s) => S.dex[s.id]).length} / ${g.list.length} 種</p><div class="dex">` + g.list.map((s) =>
+        p.innerHTML = `<div class="find"><input type="search" data-key="find" value="" placeholder="名前・場所・レア度でさがす" aria-label="図鑑をさがす" autocomplete="off" enterkeyhint="search"><p role="status"></p></div>` + C.AREAS.map((name, a) => ({ name, list: C.SPECIES.filter((s) => C.areaOf(s) === a).sort((x, y) => x.r - y.r), open: C.areaOpen(S, a) })).filter((g) => g.open).map((g) => `<p class="lead">${C.areaOpen(S, 1) ? `<b>${g.name}</b> ` : ''}出会った鳥 ${g.list.filter((s) => S.dex[s.id]).length} / ${g.list.length} 種</p><div class="dex">` + g.list.map((s) =>
           `<button class="${S.dex[s.id] ? '' : 'unk'}" data-act="dex" data-id="${s.id}" data-key="d${s.id}">${S.dex[s.id] ? pats(C.bond(S, s.id).n) : ''}${A.bird(s.id)}${S.dex[s.id] ? s.name : '？？？'} ${starText(C.stars(S, s.id))}<small class="r${s.r}">${C.RARITY[s.r].name}</small></button>`).join('') + '</div>').join('');
+        p.querySelector('.find input').value = find; sift();
       },
     },
   };
@@ -245,6 +246,19 @@
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
     tab = TABS[(TABS.findIndex((t) => t[0] === tab) + d + TABS.length) % TABS.length][0]; render(); $('t-' + tab).focus();
   });
+
+  /* 図鑑を、さがす言葉に合う鳥だけにする。まだ出会っていない鳥は、名前では見つからない */
+  function sift() {
+    const p = $('panel'), hit = C.finder(find), on = !!find.trim(); let n = 0;
+    for (const g of p.querySelectorAll('.dex')) {
+      let any = 0;
+      for (const b of g.children) { const s = C.BY_ID[b.dataset.id], ok = hit(S.dex[s.id] ? s.name : '', C.AREAS[C.areaOf(s)], C.RARITY[s.r].name); b.hidden = !ok; any += ok; }
+      g.hidden = g.previousElementSibling.hidden = !any; n += any;
+    }
+    set(p.querySelector('.find p'), !on ? '' : n ? `${n}種みつかりました` : 'みつかりませんでした。まだ出会っていない鳥は、名前ではさがせません。');
+  }
+  $('panel').addEventListener('input', (e) => { if (e.target.closest('.find')) { find = e.target.value; sift(); } });
+  $('panel').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.closest('.find')) e.target.blur(); }); // スマホのキーボードをしまう
 
   let panelKey = '', shown = '';
   function render() {

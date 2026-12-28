@@ -1,4 +1,4 @@
-/* シマエナガ以外の112種の3Dモデル。体形・くちばし・翼・尾・足・色を指定して組み立てる。 */
+/* シマエナガ以外の114種の3Dモデル。体形・くちばし・翼・尾・足・色を指定して組み立てる。 */
 (function (root) {
   'use strict';
   const M = root.Models || require('./models.js'), { V, ss, hex, grad, onSurface, KIND } = M;
@@ -830,6 +830,22 @@
             m.tube(Array.from({ length: 9 }, (_, i) => { const k = i / 8, q = polar(104 + 14 * k, -6 - 26 * k, 0.32); return onSurface(f, V.add(hc, [q[0], q[1], q[2] * s]), 0.015); }), (t) => 0.04 * Math.sin(Math.PI * (0.2 + t * 0.7)), yel, KIND.ring, 1, 10); }
         },
         color: (c) => { const s = 0.5 + 0.5 * Math.sin(c.a * 0.05 + c.y * 5); return paint(black, [violet, Math.max(c.H, ss(-0.6, -0.1, c.t)) * s * 0.8], [hex('#1f4a52'), c.B * 0.35]); },
+      });
+    },
+    koganemekishiko() {
+      const yellow = hex('#f3bd22'), orange = hex('#ee7a1c'), green = hex('#3f8f38'), blue = hex('#274f9c');
+      return parrot({
+        beak: { len: 0.12, r: 0.108, hook: 0.13, c: hex('#262527') }, eye: { r: 0.048, iris: hex('#3b2a20'), ring: hex('#f6f1e6') }, stand: { c: hex('#8f8680') }, lid: hex('#f2ede2'), zoom: 0.86, view: [0.0, -0.06],
+        wing: { flight: [blue, hex('#33609f')], edge: green, covert: [yellow, hex('#eab01c')], covertEdge: hex('#fbdc62'), inner: green, innerEdge: hex('#8cc04a') }, tail: { len: 0.98, width: 0.07, spread: 0.014, c: (a) => (a < 0.35 ? [hex('#5f8f34'), hex('#8aa83c')] : [hex('#3f6f9a')]), tip: { c: blue, from: 0.75 } },
+        color: (c) => { const s = ss(0.2, 0.8, Math.sin(c.z * 22) * Math.sin(c.y * 20 + c.x * 8)); return paint(yellow, [orange, ss(0.0, 0.12, c.x) * ss(0.25, -0.1, c.t) * (0.55 + 0.45 * s)], [hex('#fbd23c'), c.H * 0.8], [orange, ss(0.15, 0.4, c.t) * near((c.a - 48) / 50, (c.e + 4) / 30, 1) * 0.95]); },
+      });
+    },
+    shiroharainko() {
+      const green = hex('#3f9434'), white = hex('#fbf5e6'), yellow = hex('#f7cb3c'), orange = hex('#ee8730');
+      return parrot({
+        beak: { len: 0.12, r: 0.105, hook: 0.12, c: hex('#e4c8ae') }, eye: { r: 0.05, iris: hex('#a8452c'), ring: hex('#f0cdb8') }, stand: { c: hex('#d9a78f') }, lid: hex('#f3b98e'),
+        wing: { flight: [hex('#2a4f86'), hex('#336092')], edge: green, covert: green, covertEdge: hex('#7cc05a') }, tail: { len: 0.42, width: 0.08, c: () => [green, hex('#6fb552')] },
+        color: (c) => paint(white, [yellow, ss(-0.35, -0.6, c.y)], [green, ss(0.02, -0.12, c.x) * ss(0.3, 0.12, c.t)], [yellow, ss(0.12, 0.3, c.t)], [orange, ss(0.2, 0.42, c.t) * ss(-2, 12, c.e + 24 * ss(80, 130, c.a))]),
       });
     },
     haiiroeboshi() {
