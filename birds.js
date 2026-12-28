@@ -15,12 +15,12 @@
   };
   const WING = 'M56 54C46 50 32 56 22 72C36 78 54 74 58 62C59 58 58 55 56 54Z';
 
-  /* 小鳥の共通形。inside は体の輪郭で切りぬかれる模様 */
+  /* 小鳥の共通形。inside は体の輪郭で切りぬかれる模様、edge は白い鳥の輪郭の色（くちばしより先に描く） */
   function song(o) {
     const id = 'b' + ++uid;
     return `<clipPath id="${id}"><path d="${BODY}"/></clipPath>
       ${legs(o.leg)}${o.under || ''}${pa(TAILS[o.tail || 'mid'], o.tailC || o.wing)}
-      ${pa(BODY, o.back)}<g clip-path="url(#${id})">${el(66, 74, 27, 27, o.belly)}${o.inside || ''}</g>
+      ${pa(BODY, o.back)}<g clip-path="url(#${id})">${el(66, 74, 27, 27, o.belly)}${o.inside || ''}</g>${o.edge ? `<path d="${BODY}" fill="none" stroke="${o.edge}" stroke-width="1.5"/>` : ''}
       ${pa(WING, o.wing)}${o.bar ? `<path d="M50 57C46 63 40 68 32 71" stroke="${o.bar}" stroke-width="3" fill="none" stroke-linecap="round"/>` : ''}
       ${pa(o.beakD || 'M79 36L92 41L79 45Z', o.beak || '#4a4a48')}${o.over || ''}${eye(69, 37)}`;
   }
@@ -68,7 +68,7 @@
       ${el(39, 34, 16, 17, '#f3ead9')}${el(61, 34, 16, 17, '#f3ead9')}${eye(40, 34, 6)}${eye(60, 34, 6)}
       ${pa('M46 39L54 39L50 50Z', '#dba53a')}<path d="M40 92v5M46 92v5M54 92v5M60 92v5" stroke="#dba53a" stroke-width="3" stroke-linecap="round"/>`,
     raicho: () => song({ back: '#fff', belly: '#f1f5f8', wing: '#dce5ec', tail: 'short', tailC: INK, leg: '#e6edf2',
-      inside: `<path d="M66 37H82" stroke="${INK}" stroke-width="4"/>`, over: `<path d="M61 29C66 24 73 24 77 28" stroke="#e0402f" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="${BODY}" fill="none" stroke="#cfdae2" stroke-width="1.5"/>`, beakD: 'M80 36L89 41L80 44Z' }),
+      edge: '#cfdae2', inside: `<path d="M66 37H82" stroke="${INK}" stroke-width="4"/>`, over: `<path d="M61 29C66 24 73 24 77 28" stroke="#e0402f" stroke-width="4.5" fill="none" stroke-linecap="round"/>`, beakD: 'M80 36L89 41L80 44Z' }),
     tancho: () => `<path d="M44 66V96M52 66V96M44 97H50M52 97H58" stroke="#3c4245" stroke-width="2.6" stroke-linecap="round" fill="none"/>
       ${pa('M24 48C10 52 4 62 8 74C18 72 30 68 36 60Z', INK)}
       ${pa('M18 56C22 42 42 38 58 44C68 48 68 62 54 68C38 74 18 70 18 56Z', '#fff')}
@@ -92,7 +92,7 @@
       over: '<g fill="none" stroke-width="4" stroke-linecap="round"><path d="M56 20C52 12 46 8 40 8" stroke="#e23d5f"/><path d="M60 18C58 8 54 2 48 -2" stroke="#f7a21f"/><path d="M65 18C65 10 64 4 60 -4" stroke="#ffd257"/></g>' }),
 
     umineko: () => song({ back: '#fff', belly: '#fff', wing: '#6d7a86', tail: 'mid', tailC: '#fff', leg: '#e0b030',
-      under: '', inside: '', over: `<path d="${BODY}" fill="none" stroke="#cfdae2" stroke-width="1.5"/>${pa('M28 62L4 72L8 80L34 76Z', '#fff')}${pa('M13 68L6 71L10 79L17 78Z', INK)}${pa(WING, '#6d7a86')}${pa('M34 61C28 65 24 69 22 72C29 75 36 76 43 74Z', INK)}${pa('M89 38L97 42L95 47L88 44Z', '#d23a2c')}`, beakD: 'M79 35L92 38L95 46L79 45Z', beak: '#f0bf33' }),
+      edge: '#cfdae2', under: '', inside: '', over: `${pa('M28 62L4 72L8 80L34 76Z', '#fff')}${pa('M13 68L6 71L10 79L17 78Z', INK)}${pa(WING, '#6d7a86')}${pa('M34 61C28 65 24 69 22 72C29 75 36 76 43 74Z', INK)}${pa('M89 38L97 42L95 47L88 44Z', '#d23a2c')}`, beakD: 'M79 35L92 38L95 46L79 45Z', beak: '#f0bf33' }),
     chidori: () => song({ back: '#a88c6a', belly: '#fff', wing: '#8f7352', tail: 'short', leg: '#d9a050',
       inside: pa('M30 40H86V58H30Z', '#fff') + pa('M28 57C44 52 60 52 84 56V66C66 62 46 62 28 68Z', INK) + pa('M30 42C46 42 60 36 84 36V8H30Z', '#a88c6a') + pa('M72 22H86V34H70Z', '#fff') + pa('M66 18L74 20L70 33L60 31Z', INK) + pa('M54 38C62 34 74 34 84 38V43C74 44 62 46 54 43Z', INK),
       over: '<circle cx="69" cy="37" r="5.8" fill="#f4c22f"/>', beakD: 'M80 37L90 40L80 43Z', beak: INK }),
@@ -162,11 +162,11 @@
 
     /* 庭以外に、あとから加えた鳥 */
     yurikamome: () => song({ back: '#fff', belly: '#fff', wing: '#b4c0cb', tail: 'mid', tailC: '#fff', leg: '#d8452f',
-      over: `<path d="${BODY}" fill="none" stroke="#cfdae2" stroke-width="1.5"/>${pa('M28 62L4 72L8 80L34 76Z', '#eef2f5')}${pa(WING, '#b4c0cb')}${pa('M34 61C28 65 24 69 22 72C29 75 36 76 43 74Z', INK)}${el(58, 41, 3.4, 4.6, '#4a5057')}`, beakD: 'M79 37L95 42L79 45Z', beak: '#d8452f' }),
+      edge: '#cfdae2', over: `${pa('M28 62L4 72L8 80L34 76Z', '#eef2f5')}${pa(WING, '#b4c0cb')}${pa('M34 61C28 65 24 69 22 72C29 75 36 76 43 74Z', INK)}${el(58, 41, 3.4, 4.6, '#4a5057')}`, beakD: 'M79 37L95 42L79 45Z', beak: '#d8452f' }),
     koajisashi: () => song({ back: '#cbd5dd', belly: '#fff', wing: '#a3b1bd', tail: 'fork', tailC: '#e6ecf0', leg: '#ee9a2e',
       inside: pa('M30 44C48 48 66 46 86 46V62H30Z', '#fff') + pa('M42 34C50 14 74 12 82 30C74 26 68 30 66 38C58 42 48 42 42 34Z', INK), over: `${pa(WING, '#a3b1bd')}<path d="M66 37L80 40" stroke="${INK}" stroke-width="3.4"/>${pa('M93 41L101 44L92 44Z', INK)}`, beakD: 'M79 37L97 43L79 45Z', beak: '#f3c22e' }),
     ahoudori: () => song({ back: '#fff', belly: '#fff', wing: '#33383d', tail: 'mid', tailC: '#33383d', leg: '#8fa6bf',
-      inside: pa('M34 48C38 26 50 14 66 14C78 16 84 26 84 40C70 34 54 40 46 56Z', '#f5d27c'), over: `<path d="${BODY}" fill="none" stroke="#cfdae2" stroke-width="1.5"/>${pa(WING, '#33383d')}<path d="M50 57C44 62 38 66 30 69" stroke="#fff" stroke-width="3.4" stroke-linecap="round" fill="none"/>${pa('M99 38C107 40 107 47 102 51C101 47 98 45 95 45Z', '#8fb3cc')}`, beakD: 'M77 33L100 37C105 40 104 46 101 48L78 47Z', beak: '#f2a9a8' }),
+      edge: '#cfdae2', inside: pa('M34 48C38 26 50 14 66 14C78 16 84 26 84 40C70 34 54 40 46 56Z', '#f5d27c'), over: `${pa(WING, '#33383d')}<path d="M50 57C44 62 38 66 30 69" stroke="#fff" stroke-width="3.4" stroke-linecap="round" fill="none"/>${pa('M99 38C107 40 107 47 102 51C101 47 98 45 95 45Z', '#8fb3cc')}`, beakD: 'M77 33L100 37C105 40 104 46 101 48L78 47Z', beak: '#f2a9a8' }),
     tageri: () => song({ back: '#2f6b55', belly: '#fff', wing: '#27594a', bar: '#8b5fa0', tail: 'short', tailC: INK, leg: '#b5564a',
       under: `<path d="M56 22C48 12 40 6 28 4M54 25C46 18 38 15 30 15" stroke="${INK}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`,
       inside: pa('M48 48C60 54 74 54 86 48V66C74 74 58 72 48 62Z', INK) + pa('M42 32C50 14 78 12 84 30C74 28 60 30 46 40Z', INK) + el(66, 44, 14, 7, '#f6f3ea') + '<path d="M62 41L80 45" stroke="#26312f" stroke-width="3"/>' + el(40, 92, 14, 8, '#d9853b'), beakD: 'M80 38L91 41L80 44Z', beak: INK }),
@@ -192,27 +192,27 @@
     /* ことりのへや。インコはくちばしが丸くまがる */
     sekisei: () => song({ back: '#6fc043', belly: '#7fce4e', wing: '#d9cf3e', tail: 'long', tailC: '#2b5f9e', leg: '#9aa3b5',
       inside: pa('M30 8H90V52C74 60 58 56 48 46Z', '#f7e04a') + '<path d="M40 40Q48 34 52 24M36 48Q48 42 56 30M36 56Q46 52 52 44" stroke="#3a3c2c" stroke-width="2.6" fill="none"/>' + el(72, 53, 4.6, 3.6, '#5a5fc0') + el(80, 56, 2, 2, INK) + el(64, 56, 2, 2, INK),
-      over: `<path d="M50 59L44 64M42 62L36 69M54 65L46 71M40 71L30 72" stroke="#3a3c2c" stroke-width="3" stroke-linecap="round"/>${el(79, 34, 3.6, 2.8, '#4a7fd0')}`, beakD: 'M77 35C86 33 90 40 85 49C83 45 81 46 77 46Z', beak: '#e6b84a' }),
+      over: `<path d="M50 59L44 64M42 62L36 69M54 65L46 71M40 71L30 72" stroke="#3a3c2c" stroke-width="3" stroke-linecap="round"/>${el(79, 34, 3.6, 2.8, '#4a7fd0')}`, beakD: 'M79 35C87 33 91 40 86 49C84 45 82 46 79 46Q75 40 79 35Z', beak: '#e6b84a' }),
     buncho: () => song({ back: '#8b98a6', belly: '#d9a9a2', wing: '#78858f', tail: 'mid', tailC: INK, leg: '#eba199',
       inside: el(70, 60, 20, 8, '#8b98a6') + pa('M34 44C44 48 62 58 86 52V8H30Z', INK) + el(66, 47, 12, 7.5, '#fff'), over: '<circle cx="69" cy="37" r="5.4" fill="#e2574c"/>', beakD: 'M77 31C88 32 95 38 97 43C90 47 84 48 77 48Z', beak: '#ea6a62' }),
     jushimatsu: () => song({ back: '#fbf6ec', belly: '#fffdf8', wing: '#8a5f43', tail: 'mid', tailC: '#6b4632', leg: '#d9a08f',
-      inside: pa('M40 34C48 16 70 12 84 26L80 34C68 32 56 38 48 50Z', '#8a5f43') + el(46, 60, 12, 10, '#a87a59') + el(74, 58, 9, 6, '#b98d6c'), over: `<path d="${BODY}" fill="none" stroke="#e4d8c4" stroke-width="1.4"/>`, beakD: 'M78 33C87 34 92 39 93 43C88 46 83 47 78 46Z', beak: '#c9bcc0' }),
+      edge: '#e4d8c4', inside: pa('M40 34C48 16 70 12 84 26L80 34C68 32 56 38 48 50Z', '#8a5f43') + el(46, 60, 12, 10, '#a87a59') + el(74, 58, 9, 6, '#b98d6c'), beakD: 'M78 33C87 34 92 39 93 43C88 46 83 47 78 46Z', beak: '#c9bcc0' }),
     kinkacho: () => song({ back: '#98a0a6', belly: '#fbf8f0', wing: '#7d7772', tail: 'mid', tailC: INK, leg: '#e8894a',
       inside: el(70, 58, 18, 9, '#c3c8cb') + '<path d="M56 54Q70 60 86 54M56 59Q70 65 86 59" stroke="#3a4144" stroke-width="1.8" fill="none"/>' + pa('M56 66Q70 72 86 65V60Q70 66 56 61Z', INK) + el(60, 45, 8.5, 7, '#e8812e') + pa('M72 40L77 40L77 54L73 53Z', '#fff') + '<path d="M72 40V53M77.5 42V54" stroke="#26312f" stroke-width="2"/>' + el(46, 82, 14, 8, '#b0592c') + [[38, 80], [45, 84], [52, 80], [54, 87]].map(([x, y]) => el(x, y, 1.8, 1.8, '#fff')).join(''),
       over: '<path d="M22 65L25 73M15 68L18 76M8 71L11 78" stroke="#fff" stroke-width="2.6"/>', beakD: 'M78 32C87 33 93 38 95 43C89 46 84 47 78 47Z', beak: '#e5482f' }),
     kanaria: () => song({ back: '#f6cf2e', belly: '#fbe36a', wing: '#e6b51f', bar: '#fff3b8', tail: 'fork', tailC: '#e0ad1c', leg: '#e0a090', beakD: 'M79 35L91 41L79 46Z', beak: '#efc3a4' }),
     kozakura: () => song({ back: '#5fb445', belly: '#8acb55', wing: '#3f9a3e', tail: 'short', tailC: '#3a8fc0', leg: '#a3a6a8',
-      inside: pa('M60 12C76 12 88 24 88 44V58C74 64 60 58 58 46C58 34 56 24 60 12Z', '#f08a74') + pa('M58 14C72 12 84 20 88 32C76 26 66 26 58 30Z', '#e4452f') + el(34, 66, 10, 8, '#4aa8d8'), over: '<circle cx="69" cy="37" r="5.4" fill="#fbeee4"/>', beakD: 'M77 32C88 30 94 38 89 51C86 46 83 47 77 47Z', beak: '#ecdcb0' }),
+      inside: pa('M60 12C76 12 88 24 88 44V58C74 64 60 58 58 46C58 34 56 24 60 12Z', '#f08a74') + pa('M58 14C72 12 84 20 88 32C76 26 66 26 58 30Z', '#e4452f') + el(34, 66, 10, 8, '#4aa8d8'), over: '<circle cx="69" cy="37" r="5.4" fill="#fbeee4"/>', beakD: 'M79 31C89 30 95 38 90 51C87 46 84 47 79 47Q74 39 79 31Z', beak: '#ecdcb0' }),
     okame: () => song({ back: '#a3a8ab', belly: '#b6babc', wing: '#868c90', bar: '#fff', tail: 'long', tailC: '#73797d', leg: '#7a7472',
       under: '<g fill="none" stroke="#f3dc55" stroke-width="4.6" stroke-linecap="round"><path d="M64 20C60 8 52 0 42 -4"/><path d="M58 21C54 11 46 5 36 3"/><path d="M53 24C48 16 42 12 34 11"/></g>',
-      inside: pa('M50 8H90V50C76 56 62 54 54 44C50 34 48 20 50 8Z', '#f7e673') + el(63, 48, 7.4, 6.4, '#ee7a35'), beakD: 'M77 34C86 32 90 40 86 49C83 45 81 46 77 46Z', beak: '#8e8f92' }),
+      inside: pa('M50 8H90V50C76 56 62 54 54 44C50 34 48 20 50 8Z', '#f7e673') + el(63, 48, 7.4, 6.4, '#ee7a35'), beakD: 'M79 33C87 32 91 40 87 49C84 45 82 46 79 46Q74 39 79 33Z', beak: '#8e8f92' }),
     kyukancho: () => song({ back: '#25233a', belly: '#2d2b47', wing: '#1c1b2c', bar: '#fff', tail: 'short', tailC: '#1c1b2c', leg: '#f0b52c',
       inside: '<path d="M52 24C56 30 58 38 56 46" stroke="#5a4f8f" stroke-width="4" fill="none"/>', over: '<circle cx="69" cy="37" r="5.4" fill="#8478b8"/><path d="M71 45C62 50 54 46 47 36" stroke="#f5c431" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M57 48C55 53 51 54 48 51" stroke="#f5c431" stroke-width="5" stroke-linecap="round" fill="none"/>', beakD: 'M77 33C88 33 97 38 101 44C94 47 86 48 77 47Z', beak: '#f08a2c' }),
     yomu: () => song({ back: '#8c949b', belly: '#aab1b6', wing: '#6d757c', tail: 'mid', tailC: '#d8322b', leg: '#6d7276',
-      inside: el(72, 38, 13, 11, '#f0f1f0') + '<path d="M54 60q5 5 10 0t10 0t10 0M46 68q5 5 10 0t10 0t10 0t10 0M50 76q5 5 10 0t10 0t10 0M46 30q4 5 8 0M42 40q5 5 10 0M40 50q5 5 10 0t10 2" stroke="#dfe3e5" stroke-width="2.2" fill="none"/>', over: '<circle cx="69" cy="37" r="5.4" fill="#f3e39a"/>', beakD: 'M77 30C88 30 97 38 92 54C86 46 83 47 77 47Z', beak: '#2b2e31' }),
+      inside: el(72, 38, 13, 11, '#f0f1f0') + '<path d="M54 60q5 5 10 0t10 0t10 0M46 68q5 5 10 0t10 0t10 0t10 0M50 76q5 5 10 0t10 0t10 0M46 30q4 5 8 0M42 40q5 5 10 0M40 50q5 5 10 0t10 2" stroke="#dfe3e5" stroke-width="2.2" fill="none"/>', over: '<circle cx="69" cy="37" r="5.4" fill="#f3e39a"/>', beakD: 'M79 30C91 29 97 39 92 54C88 47 84 48 79 48Q74 39 79 30Z', beak: '#2b2e31' }),
     kibatan: () => song({ back: '#fff', belly: '#fff', wing: '#eef1f2', tail: 'short', tailC: '#f6efc0', leg: '#6d7276',
       under: '<g fill="none" stroke="#f6cf2e" stroke-width="6" stroke-linecap="round"><path d="M66 20C62 6 52 -4 38 -8"/><path d="M60 21C54 10 44 3 31 1"/><path d="M54 24C48 16 40 11 29 11"/></g>',
-      inside: el(60, 48, 8, 6, '#fbf0b0'), over: `<path d="${BODY}" fill="none" stroke="#cfdae2" stroke-width="1.5"/>`, beakD: 'M77 29C92 27 99 38 93 55C88 47 84 48 77 48Z', beak: '#34383b' }),
+      edge: '#cfdae2', inside: el(60, 48, 8, 6, '#fbf0b0'), beakD: 'M79 28C94 28 99 39 93 55C89 48 85 49 79 49Q73 38 79 28Z', beak: '#34383b' }),
 
     /* 伝説の鳥 */
     seiei: () => song({ back: '#2f5d86', belly: '#dfeef2', wing: '#1f8f97', bar: '#ffe9a8', tail: 'mid', tailC: '#1c6f86', leg: '#e0432f',
