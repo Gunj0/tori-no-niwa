@@ -91,7 +91,7 @@ test('ゲーム内の1日は6分で、朝・昼・夕・夜がめぐる', () => 
 });
 test('庭以外の場所の、はじめのたまごは同じ値段', () => {
   const s = C.newState(0);
-  for (const n of [0, 5]) { const c = ['shio', 'numa', 'yuki', 'minami', 'watage', 'ryuhyo', 'machi'].map((id) => { s.bought[id] = n; return C.eggCost(s, id); }); assert.equal(new Set(c).size, 1); }
+  for (const n of [0, 5]) { const c = ['shio', 'numa', 'yuki', 'minami', 'watage', 'ryuhyo', 'machi', 'tsukushi', 'seseragi'].map((id) => { s.bought[id] = n; return C.eggCost(s, id); }); assert.equal(new Set(c).size, 1); }
 });
 test('庭以外はたまごが2つずつ。どの場所にも伝説の鳥が1種いて、その場所の鳥がそろうと生まれる', () => {
   C.AREAS.forEach((x, a) => {
@@ -103,7 +103,7 @@ test('庭以外はたまごが2つずつ。どの場所にも伝説の鳥が1種
   });
 });
 test('トキは庭の鳥。庭以外のえさ台は、どこも同じ値段', () => {
-  assert.equal(C.areaOf(C.BY_ID.toki), 0); const s = C.newState(0); assert.equal(new Set(['feeder2', 'feeder3', 'feeder4', 'feeder5', 'feeder6', 'feeder7', 'feeder8'].map((f) => C.facCost(s, f))).size, 1);
+  assert.equal(C.areaOf(C.BY_ID.toki), 0); const s = C.newState(0); assert.equal(new Set(['feeder2', 'feeder3', 'feeder4', 'feeder5', 'feeder6', 'feeder7', 'feeder8', 'feeder9', 'feeder10'].map((f) => C.facCost(s, f))).size, 1);
 });
 test('音量は0〜100。オン・オフだけだったころの設定も引きつぐ', () => {
   const load = (o) => { const s = C.sanitize({ v: 1, ...o }, 0); return [s.sound, s.bgm]; };
@@ -113,4 +113,16 @@ test('音量は0〜100。オン・オフだけだったころの設定も引き�
 test('まだ開いていない場所の鳥は、開くまで、さとやまの鳥と同じだけ集める', () => {
   const s = C.newState(0); s.birds = { karasu: { lv: 5 }, suzume: { lv: 5 } }; assert.equal(C.birdRate(s, 'karasu'), C.birdRate(s, 'suzume'));
   s.dex.houou = 1; assert.ok(C.birdRate(s, 'karasu') > C.birdRate(s, 'suzume') * 100);
+});
+test('ごはん：まとめてあげても1回ずつと同じ量。レア度が高いほど多い', () => {
+  const s = C.newState(0); s.dex.houou = 1; for (const b of C.SPECIES) s.birds[b.id] = { lv: 1 };
+  for (const b of C.SPECIES) {
+    s.birds[b.id].lv = 7; const ten = C.feedPlan(s, b.id, 10).cost; let sum = 0;
+    for (let i = 0; i < 10; i++) { sum += C.feedPlan(s, b.id, 1).cost; s.birds[b.id].lv++; }
+    assert.ok(Math.abs(sum / ten - 1) < 1e-9, b.id); s.nuts = ten; s.birds[b.id].lv = 7; assert.ok(C.feed(s, b.id, 10)); assert.equal(s.nuts, 0); assert.equal(s.birds[b.id].lv, 17); s.birds[b.id].lv = 1;
+  }
+  C.AREAS.forEach((n, a) => { const c = [0, 1, 2, 3, 4].map((r) => C.feedPlan(s, C.SPECIES.find((b) => C.areaOf(b) === a && b.r === r).id, 1).cost); c.forEach((x, i) => assert.ok(!i || x > c[i - 1], n)); });
+});
+test('自動ごはんは、まだ開いていない場所の鳥にはあげない', () => {
+  const s = C.newState(0); s.birds = { suzume: { lv: 60 }, karasu: { lv: 1 } }; s.auto = true; s.nuts = 1e9; s.last = 0; C.advance(s, 1000); assert.equal(s.birds.karasu.lv, 1); assert.ok(s.birds.suzume.lv > 60);
 });

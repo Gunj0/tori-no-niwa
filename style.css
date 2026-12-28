@@ -105,7 +105,7 @@ main { max-width: 1240px; margin: 0 auto; }
 .pair { display: flex; justify-content: center; flex-wrap: wrap; } .pair .bird { width: 27%; max-width: 110px; margin: 10px 2%; }
 .flock { position: absolute; inset: 0; isolation: isolate; }
 /* 鳥が隠れないよう、いつも鳥の後ろに置く */
-.feeder { position: absolute; left: 37.5%; top: 84.3%; width: 12.5%; transform: translate(-50%, -100%); z-index: 0; pointer-events: none; } #land1 .feeder { left: 51%; top: 87%; } #land2 .feeder { left: 55%; top: 99%; } #land3 .feeder { left: 54%; } #land4 .feeder { left: 50%; top: 86%; } #land5 .feeder { left: 57%; top: 86%; } #land6 .feeder { left: 56%; top: 93%; } #land7 .feeder { left: 56%; top: 88%; } .feeder svg { display: block; width: 100%; }
+.feeder { position: absolute; left: 37.5%; top: 84.3%; width: 12.5%; transform: translate(-50%, -100%); z-index: 0; pointer-events: none; } #land1 .feeder { left: 51%; top: 87%; } #land2 .feeder { left: 55%; top: 99%; } #land3 .feeder { left: 54%; } #land4 .feeder { left: 50%; top: 86%; } #land5 .feeder { left: 57%; top: 86%; } #land6 .feeder { left: 56%; top: 93%; } #land7 .feeder { left: 56%; top: 88%; } #land8 .feeder { left: 56%; top: 88%; } #land9 .feeder { left: 56%; top: 97%; } .feeder svg { display: block; width: 100%; }
 .face { display: block; } .left .face { transform: scaleX(-1); }
 .flap { display: none; transform-origin: 48px 57px; } .fly .flap { display: block; animation: beat .13s ease-in-out infinite alternate; }
 .spread { display: none; transform-origin: 30px 52px; } .fly .spread { display: block; animation: glide .34s ease-in-out infinite alternate; } .fly .folded { display: none; }

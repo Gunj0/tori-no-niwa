@@ -61,8 +61,21 @@
     roof: (r) => [between(r, 655, 750), 298],
     plazaB: (r) => [between(r, 80, 560), between(r, 490, 506)],
     plazaF: (r) => [between(r, 80, 480), between(r, 560, 588)],
+    // のはら
+    nireUp: (r) => { const x = between(r, 530, 690); return [x, 226 + (x - 510) * 0.07]; },
+    nireLow: (r) => { const x = between(r, 590, 700); return [x, 350 + (x - 570) * 0.08]; },
+    mound: (r) => [between(r, 90, 230), 383],
+    fence: (r) => [between(r, 330, 550), 416],
+    grassB: (r) => [between(r, 90, 560), between(r, 490, 506)],
+    grassF: (r) => [between(r, 80, 480), between(r, 560, 588)],
+    // たにがわ
+    buna: (r) => { const x = between(r, 80, 310); return [x, 222 + (330 - x) * 0.04]; },
+    crest: (r) => [between(r, 580, 740), 334],
+    log: (r) => [between(r, 90, 310), 404],
+    stone: (r) => { const [x, y] = [[130, 484], [262, 510], [392, 484], [530, 508]][Math.floor(r() * 4)]; return [x + between(r, -10, 10), y]; },
+    moss: (r) => [between(r, 80, 480), between(r, 572, 590)],
   };
-  const TREE = ['up', 'low'], GROUND = ['back', 'front', 'shore', 'sand', 'plank', 'bank', 'snowB', 'snowF', 'leafB', 'leafF', 'rugB', 'rugF', 'iceF', 'plazaB', 'plazaF'], WATER = ['pond', 'wave', 'lake', 'cold'];
+  const TREE = ['up', 'low'], GROUND = ['back', 'front', 'shore', 'sand', 'plank', 'bank', 'snowB', 'snowF', 'leafB', 'leafF', 'rugB', 'rugF', 'iceF', 'plazaB', 'plazaF', 'grassB', 'grassF', 'moss'], WATER = ['pond', 'wave', 'lake', 'cold'];
   const HABITAT = {
     suzume: [...TREE, 'back', 'front'], mejiro: TREE, shijukara: [...TREE, 'back'], tsubame: [...TREE, 'twig'], uguisu: TREE,
     karasu: ['wire', 'roof', 'plazaF', 'plazaB'], dobato: ['plazaB', 'plazaF', 'wire'], kijibato: ['low', 'up', 'back', 'front'], onaga: ['up', 'low', 'twig'],
@@ -72,11 +85,14 @@
     umiu: ['rock', 'ledge', 'cliff'], miyakodori: ['shore', 'sand'], misago: ['cliff', 'ledge'], etopirika: ['crag', 'cragLow', 'cold'], seiei: ['cliff', 'ledge', 'shore'], yurikamome: ['wave', 'shore', 'rock', 'cliff'], koajisashi: ['shore', 'sand'], ahoudori: ['cliff', 'wave'],
     magamo: ['lake', 'lake', 'bank'], kaitsuburi: ['lake'], yoshikiri: ['reed', 'snag'], ooban: ['lake', 'bank'], ohakucho: ['lake', 'lake', 'bank'], kounotori: ['plank', 'bank'], aosagibi: ['lake', 'bank', 'plank'], tageri: ['bank', 'plank'], seitakashigi: ['lake', 'bank'], manazuru: ['plank', 'bank', 'lake'],
     uso: ['firUp', 'firLow', 'snowB'], hoshigarasu: ['firUp', 'ridge', 'snowB'], kikuitadaki: ['firUp', 'firLow'], ginzanmashiko: ['firLow', 'ridge', 'snowF'], kumagera: ['firUp', 'firLow'], shirofukuro: ['ridge', 'snowF'], kankucho: ['firUp', 'firLow', 'snowB'], iwahibari: ['ridge', 'snowB', 'snowF'], benihiwa: ['firLow', 'firUp', 'snowF'], oowashi: ['floe', 'cape', 'crag'],
-    shirogashira: ['gajuUp', 'gajuLow', 'leafB'], kinbato: ['leafB', 'leafF', 'gajuLow'], akahige: ['gajuLow', 'leafB'], akashobin: ['gajuUp', 'gajuLow'], rurikakesu: ['gajuUp', 'gajuLow', 'leafF'], yanbarukuina: ['leafB', 'leafF'], rokku: ['gajuUp', 'leafB', 'leafF'], shiroharakuina: ['leafB', 'leafF'], sankocho: ['gajuUp', 'gajuLow'], kanmuriwashi: ['gajuUp', 'gajuLow'],
+    shirogashira: ['gajuUp', 'gajuLow', 'leafB'], kinbato: ['leafB', 'leafF', 'gajuLow'], akahige: ['gajuLow', 'leafB'], akashobin: ['gajuUp', 'gajuLow'], rurikakesu: ['gajuUp', 'gajuLow', 'leafF'], yanbarukuina: ['leafB', 'leafF'], rokku: ['gajuUp', 'leafB', 'leafF'], shiroharakuina: ['leafB', 'leafF'], konohazuku: ['gajuUp', 'gajuLow'], kanmuriwashi: ['gajuUp', 'gajuLow'],
     sekisei: ['bar', 'sill', 'shelf', 'rugB'], buncho: ['bar', 'sill', 'rugB', 'rugF'], jushimatsu: ['sill', 'shelf', 'rugF'], kinkacho: ['bar', 'sill', 'rugF'], kanaria: ['bar', 'shelf', 'sill'], kozakura: ['bar', 'shelf', 'chest'],
     okame: ['bar', 'chest', 'rugB'], kyukancho: ['chest', 'shelf', 'rugB'], yomu: ['chest', 'bar', 'rugF'], kibatan: ['chest', 'shelf', 'rugB'], aoitori: ['bar', 'sill', 'chest'],
     oosegro: ['floe', 'cape', 'cragLow', 'cold', 'iceF'], hojirogamo: ['cold'], shinorigamo: ['cold', 'cold', 'cragLow'], himeu: ['crag', 'cragLow', 'cape'], koorigamo: ['cold', 'cold', 'iceF'], keimafuri: ['crag', 'cragLow', 'cold'], umigarasu: ['crag', 'cragLow'], ojirowashi: ['floe', 'cape', 'crag'], furi: ['iceF', 'crag', 'cape'],
     mukudori: ['plazaB', 'plazaF', 'wire', 'wireLow'], hiyodori: ['wire', 'wireLow', 'roof'], jobitaki: ['wireLow', 'plazaB', 'roof'], kawarahiwa: ['wire', 'wireLow', 'plazaF'], wakake: ['wire', 'wireLow'], aobazuku: ['wireLow', 'roof'], chogenbo: ['wire', 'roof'], hayabusa: ['roof', 'wire'], yatagarasu: ['plazaF', 'roof', 'wire'],
+    sankocho: [...TREE, 'twig'], ootaka: ['up', 'twig', 'low'],
+    hibari: ['grassB', 'grassF', 'mound', 'fence'], hoojiro: ['fence', 'nireLow', 'nireUp', 'grassB'], mozu: ['nireUp', 'fence', 'nireLow'], tsugumi: ['grassB', 'grassF'], kiji: ['grassB', 'grassF', 'mound'], kakkou: ['nireUp', 'nireLow', 'fence'], komimizuku: ['fence', 'mound', 'nireLow'], shimaaoji: ['fence', 'grassB', 'nireLow'], kinkei: ['mound', 'grassF'],
+    kisekirei: ['stone', 'log', 'moss'], kawagarasu: ['stone'], misosazai: ['log', 'moss', 'stone'], ooruri: ['buna', 'crest'], komadori: ['log', 'moss', 'crest'], yamasemi: ['buna', 'log', 'crest'], kumataka: ['buna', 'crest'], shimafukuro: ['buna', 'crest'], nue: ['buna', 'crest', 'moss'],
   };
 
   /* 幅は庭の幅に対する%。横に4割ほど重なるまでは許す */
