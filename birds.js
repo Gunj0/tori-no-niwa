@@ -500,17 +500,17 @@
     <g><path class="wood1" d="M150 436H290V446H150ZM150 451H290V461H150ZM142 470H298V480H142Z"/><path d="M160 436V496M280 436V496" stroke="#4e5a60" stroke-width="6"/></g>${tuft(20, 498)}${tuft(330, 494)}${tuft(590, 496)}`);
 
   // 足もとの位置 (800×600) と大きさ (幅%)
-  const SPOTS = { inuwashi: [100, 196, 18], fukuro: [222, 212, 16], shimaenaga: [342, 220, 12], ruribitaki: [450, 228, 13], tsubame: [560, 238, 13],
-    karasu: [280, 216, 16], dobato: [250, 490, 13], kijibato: [500, 366, 13], onaga: [400, 224, 14],
+  const SPOTS = { inuwashi: [700, 336, 18], fukuro: [222, 212, 16], shimaenaga: [280, 226, 12], ruribitaki: [450, 228, 13], tsubame: [560, 238, 13],
+    karasu: [240, 208, 16], dobato: [440, 500, 13], kijibato: [500, 366, 13], onaga: [400, 224, 14],
     kawasemi: [92, 345, 13], uguisu: [206, 353, 13], mejiro: [322, 359, 12], shijukara: [436, 363, 13], yamagara: [552, 370, 13],
-    tancho: [330, 492, 19], toki: [452, 486, 17], raicho: [572, 488, 13.5], oshidori: [150, 556, 16], suzume: [350, 584, 12.5], sekirei: [456, 580, 13], houou: [742, 206, 15],
-    umineko: [330, 384, 14.5], chidori: [180, 500, 10.5], isohiyo: [540, 336, 12], aosagi: [420, 500, 20], umiu: [250, 384, 17], miyakodori: [600, 570, 14], misago: [700, 212, 17], etopirika: [620, 336, 13.5],
+    tancho: [380, 580, 19], toki: [452, 486, 17], raicho: [400, 500, 13.5], oshidori: [150, 556, 16], suzume: [350, 584, 12.5], sekirei: [456, 580, 13], houou: [742, 206, 15],
+    umineko: [330, 384, 14.5], chidori: [180, 500, 10.5], isohiyo: [540, 336, 12], aosagi: [620, 446, 20], umiu: [250, 384, 17], miyakodori: [600, 570, 14], misago: [700, 212, 17], etopirika: [300, 350, 13.5],
     magamo: [180, 510, 15], kaitsuburi: [300, 510, 11.5], yoshikiri: [128, 344, 11.5], ooban: [420, 510, 13.5], ohakucho: [250, 580, 21], kounotori: [560, 446, 20],
     uso: [120, 226, 12], hoshigarasu: [230, 226, 14.5], kikuitadaki: [100, 346, 9.5], ginzanmashiko: [220, 346, 13], kumagera: [300, 346, 16], shirofukuro: [650, 336, 17],
     shirogashira: [360, 216, 12], kinbato: [200, 500, 13], akahige: [420, 346, 11.5], akashobin: [480, 216, 13.5], rurikakesu: [560, 346, 15], yanbarukuina: [330, 580, 15],
     seiei: [560, 336, 15], aosagibi: [360, 580, 21], kankucho: [160, 346, 14], rokku: [250, 500, 25],
     yurikamome: [300, 384, 13], koajisashi: [420, 570, 11], ahoudori: [740, 212, 19], tageri: [500, 446, 13], seitakashigi: [320, 500, 16.5], manazuru: [680, 446, 20],
-    iwahibari: [300, 500, 12], benihiwa: [260, 346, 10.5], oowashi: [600, 336, 19], shiroharakuina: [420, 580, 13.5], sankocho: [560, 216, 12.5], kanmuriwashi: [400, 216, 16.5],
+    iwahibari: [300, 500, 12], benihiwa: [260, 346, 10.5], oowashi: [600, 338, 19], shiroharakuina: [420, 580, 13.5], sankocho: [560, 216, 12.5], kanmuriwashi: [400, 216, 16.5],
     sekisei: [160, 212, 12], buncho: [260, 350, 11.5], jushimatsu: [330, 580, 11], kinkacho: [180, 350, 10.5], kanaria: [340, 212, 11.5], kozakura: [600, 230, 12.5], okame: [240, 212, 15], kyukancho: [700, 356, 15], yomu: [620, 356, 17], kibatan: [700, 230, 18.5], aoitori: [380, 212, 14],
     oosegro: [470, 430, 16.5], hojirogamo: [200, 480, 14.5], shinorigamo: [330, 500, 14], himeu: [110, 216, 15], koorigamo: [440, 500, 14.5], keimafuri: [200, 350, 13], umigarasu: [230, 216, 14], ojirowashi: [630, 338, 19], furi: [300, 580, 25],
     mukudori: [200, 500, 13], hiyodori: [180, 210, 13.5], jobitaki: [300, 349, 12], kawarahiwa: [420, 349, 11.5], wakake: [320, 215, 15], aobazuku: [520, 341, 13.5], chogenbo: [460, 211, 15.5], hayabusa: [700, 298, 17], yatagarasu: [350, 580, 19] };

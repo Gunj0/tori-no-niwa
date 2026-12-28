@@ -83,8 +83,8 @@ test('うみべの巣とえさ台は、庭と別', () => {
   const s = C.newState(0); s.nuts = 1e15; s.nests = []; assert.equal(C.buyFac(s, 'feeder2'), false); s.dex.houou = 1; s.fac.nest = 1;
   for (const e of ['futsu', 'shio']) { assert.ok(C.buyEgg(s, e) && C.buyEgg(s, e)); assert.equal(C.buyEgg(s, e), false); }
   assert.deepEqual([C.nestFree(s, 0), C.nestFree(s, 1)], [0, 0]); const t = C.sanitize(JSON.parse(JSON.stringify(s)), 0); assert.equal(t.nests.length, 4);
-  s.birds = { tancho: { lv: 5 }, umineko: { lv: 5 } }; const a = C.birdRate(s, 'tancho'), b = C.birdRate(s, 'umineko');
-  assert.ok(C.buyFac(s, 'feeder2')); assert.equal(C.birdRate(s, 'tancho'), a); assert.ok(Math.abs(C.birdRate(s, 'umineko') / b - 1.2) < 1e-9);
+  s.birds = { fukuro: { lv: 5 }, umineko: { lv: 5 } }; const a = C.birdRate(s, 'fukuro'), b = C.birdRate(s, 'umineko');
+  assert.ok(C.buyFac(s, 'feeder2')); assert.equal(C.birdRate(s, 'fukuro'), a); assert.ok(Math.abs(C.birdRate(s, 'umineko') / b - 1.2) < 1e-9);
 });
 test('ゲーム内の1日は6分で、朝・昼・夕・夜がめぐる', () => {
   assert.deepEqual([0, 80, 210, 270, 359.9, 360].map((s) => C.dayPhase(s * 1000)), ['asa', 'hiru', 'yu', 'yoru', 'yoru', 'asa']);
@@ -99,7 +99,7 @@ test('庭以外はたまごが2つずつ。どの場所にも伝説の鳥が1種
     if (a) assert.equal(eggs.length, 2, x); assert.deepEqual([legends.length, egg.length], [1, 1], x);
     const s = C.newState(0); birds.forEach((b) => { if (b.r < 4) s.dex[b.id] = 1; }); assert.ok(C.oddsOf(s, egg[0].id)[4] > 0);
     s.nests = [{ egg: egg[0].id, left: 0, total: 1 }]; assert.equal(C.hatch(s, 0, () => 0.999999).id, legends[0].id);
-    birds.filter((b) => b.r < 4).slice(a ? -1 : 15).forEach((b) => { delete s.dex[b.id]; }); assert.equal(C.oddsOf(s, egg[0].id)[4], 0, x); // さとやまは16種でよいので、15種まで減らす
+    birds.filter((b) => b.r < 4).slice(a ? -1 : 13).forEach((b) => { delete s.dex[b.id]; }); assert.equal(C.oddsOf(s, egg[0].id)[4], 0, x); // さとやまは14種なので、13種まで減らす
   });
 });
 test('トキは庭の鳥。庭以外のえさ台は、どこも同じ値段', () => {
@@ -109,4 +109,8 @@ test('音量は0〜100。オン・オフだけだったころの設定も引き�
   const load = (o) => { const s = C.sanitize({ v: 1, ...o }, 0); return [s.sound, s.bgm]; };
   assert.deepEqual(load({}), [50, 50]); assert.deepEqual(load({ sound: false, bgm: true }), [0, 50]);
   assert.deepEqual(load({ sound: 0, bgm: 73 }), [0, 73]); assert.deepEqual(load({ sound: 999, bgm: -5 }), [100, 0]);
+});
+test('まだ開いていない場所の鳥は、開くまで、さとやまの鳥と同じだけ集める', () => {
+  const s = C.newState(0); s.birds = { karasu: { lv: 5 }, suzume: { lv: 5 } }; assert.equal(C.birdRate(s, 'karasu'), C.birdRate(s, 'suzume'));
+  s.dex.houou = 1; assert.ok(C.birdRate(s, 'karasu') > C.birdRate(s, 'suzume') * 100);
 });

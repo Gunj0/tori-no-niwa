@@ -14,3 +14,6 @@ test('移動のしかた', () => {
   assert.equal(F.moveKind({ zone: 'up', x: 100, y: 196 }, { zone: 'low', x: 100, y: 345 }), 'fly');
   assert.equal(F.moveKind({ zone: 'pond', x: 100, y: 550 }, { zone: 'pond', x: 200, y: 550 }), 'swim');
 });
+test('行き先は、その鳥の場所の景色の中だけ', () => {
+  const owner = {}; for (const s of C.SPECIES) for (const z of F.HABITAT[s.id]) { owner[z] ??= C.areaOf(s); assert.equal(owner[z], C.areaOf(s), `${s.id} ${z}`); }
+});

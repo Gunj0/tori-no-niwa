@@ -15,32 +15,32 @@
     { id: 'mejiro', name: 'メジロ', r: 0, note: '花のみつが大好物。目のまわりの白い輪が目じるし。' },
     { id: 'shijukara', name: 'シジュウカラ', r: 0, note: '胸に黒いネクタイ模様。鳴き声を組み合わせて伝え合う。' },
     { id: 'tsubame', name: 'ツバメ', r: 0, note: '春に南の国から渡ってきて、軒先に泥の巣をつくる。' },
-    { id: 'karasu', name: 'カラス', r: 0, note: '町でよく見るのは、くちばしの太いハシブトガラス。とてもかしこく、人の顔も見分ける。' },
-    { id: 'dobato', name: 'ドバト', r: 0, note: '駅や公園でおなじみ。手紙を運んだ伝書鳩と同じ、カワラバトのなかま。' },
+    { id: 'karasu', name: 'カラス', r: 0, area: 7, note: '町でよく見るのは、くちばしの太いハシブトガラス。とてもかしこく、人の顔も見分ける。' },
+    { id: 'dobato', name: 'ドバト', r: 0, area: 7, note: '駅や公園でおなじみ。手紙を運んだ伝書鳩と同じ、カワラバトのなかま。' },
     { id: 'uguisu', name: 'ウグイス', r: 1, note: '「ホーホケキョ」で春を告げる。姿はなかなか見せない。' },
     { id: 'yamagara', name: 'ヤマガラ', r: 1, note: '木の実を足でおさえて割る。あちこちに隠してたくわえる。' },
     { id: 'sekirei', name: 'ハクセキレイ', r: 1, note: '長い尾を上下にふりながら、地面をすたすた歩く。' },
     { id: 'ruribitaki', name: 'ルリビタキ', r: 1, note: 'あざやかな青はオスのしるし。青くなるまで数年かかる。' },
     { id: 'kijibato', name: 'キジバト', r: 1, note: '「デデーポッポー」と鳴く山のハト。首の青と白のしま模様が目じるし。' },
     { id: 'kawasemi', name: 'カワセミ', r: 2, note: '水に飛びこんで魚をとる。漢字では「翡翠」とも書く。' },
-    { id: 'shimaenaga', name: 'シマエナガ', r: 2, note: '北海道でくらす。冬は羽をふくらませてまんまるになる。' },
+    { id: 'shimaenaga', name: 'シマエナガ', r: 2, area: 3, note: '北海道でくらす。冬は羽をふくらませてまんまるになる。' },
     { id: 'oshidori', name: 'オシドリ', r: 2, note: '水鳥なのに、巣は木のうろの中。はなやかなのはオス。' },
     { id: 'fukuro', name: 'フクロウ', r: 2, note: '音もなく飛ぶ。暗やみでも耳で獲物の場所がわかる。' },
     { id: 'onaga', name: 'オナガ', r: 2, note: '水色の長い尾をもつカラスのなかま。東日本にすみ、群れで「ゲーイ」と鳴く。' },
-    { id: 'raicho', name: 'ライチョウ', r: 3, note: '高い山にすむ。冬は雪にまぎれる真っ白な羽になる。' },
-    { id: 'tancho', name: 'タンチョウ', r: 3, note: '頭の赤いところは羽ではなく皮ふ。つがいで舞をおどる。' },
+    { id: 'raicho', name: 'ライチョウ', r: 3, area: 3, note: '高い山にすむ。冬は雪にまぎれる真っ白な羽になる。' },
+    { id: 'tancho', name: 'タンチョウ', r: 3, area: 2, note: '頭の赤いところは羽ではなく皮ふ。つがいで舞をおどる。' },
     { id: 'toki', name: 'トキ', r: 3, note: '翼の内側はうすい朱色。この色を「とき色」とよぶ。' },
-    { id: 'inuwashi', name: 'イヌワシ', r: 3, note: '翼を広げると約2メートル。山の空の王さま。' },
-    { id: 'houou', name: 'ほうおう', r: 4, note: 'さとやまの鳥16種と出会うと、舞いおりるという。' },
+    { id: 'inuwashi', name: 'イヌワシ', r: 3, area: 3, note: '翼を広げると約2メートル。山の空の王さま。' },
+    { id: 'houou', name: 'ほうおう', r: 4, note: 'さとやまの鳥14種と出会うと、舞いおりるという。' },
     // ここからは、ほうおうに出会うと行ける場所の鳥。うみべ
     { id: 'umineko', name: 'ウミネコ', r: 0, area: 1, note: '「ミャーオ」とネコのような声で鳴く。尾の黒い帯が目じるし。' },
     { id: 'chidori', name: 'コチドリ', r: 0, area: 1, note: '目のまわりに金色の輪。けがをしたふりをして、敵を巣から遠ざける。' },
     { id: 'isohiyo', name: 'イソヒヨドリ', r: 1, area: 1, note: '海辺の岩場で、すんだ声でさえずる。青と赤茶色なのはオス。' },
-    { id: 'aosagi', name: 'アオサギ', r: 1, area: 1, note: '水辺でじっと動かず、魚が近づくのを待つ。大きなサギのなかま。' },
+    { id: 'aosagi', name: 'アオサギ', r: 1, area: 2, note: '水辺でじっと動かず、魚が近づくのを待つ。大きなサギのなかま。' },
     { id: 'umiu', name: 'ウミウ', r: 2, area: 1, note: 'もぐって魚をとる名人。長良川などの鵜飼でも活やくする。' },
     { id: 'miyakodori', name: 'ミヤコドリ', r: 2, area: 1, note: '長くて赤いくちばしで、二枚貝をじょうずにこじ開ける。' },
     { id: 'misago', name: 'ミサゴ', r: 3, area: 1, note: '魚をとるタカ。空中でねらいをつけ、足から水に飛びこむ。' },
-    { id: 'etopirika', name: 'エトピリカ', r: 3, area: 1, note: '名前はアイヌ語で「くちばしが美しい」。海にもぐって魚をとる。' },
+    { id: 'etopirika', name: 'エトピリカ', r: 3, area: 6, note: '名前はアイヌ語で「くちばしが美しい」。海にもぐって魚をとる。' },
     { id: 'yurikamome', name: 'ユリカモメ', r: 0, area: 1, note: '赤いくちばしと足の、小さなカモメ。冬は白い頭が、夏は黒っぽくなる。' },
     { id: 'koajisashi', name: 'コアジサシ', r: 1, area: 1, note: '空中で止まってねらいをつけ、水に飛びこんで小魚をとる。砂浜に巣をつくる。' },
     { id: 'ahoudori', name: 'アホウドリ', r: 3, area: 1, note: '翼を広げると2メートル以上。ほろびたと思われたあと、伊豆諸島の鳥島で見つかった。' },
@@ -65,7 +65,7 @@
     { id: 'shirofukuro', name: 'シロフクロウ', r: 3, area: 3, note: '北極のまわりでくらす、雪のように白いフクロウ。昼間も活動する。' },
     { id: 'iwahibari', name: 'イワヒバリ', r: 0, area: 3, note: '高い山の岩場でくらす。人をあまりこわがらず、近くまで来ることもある。' },
     { id: 'benihiwa', name: 'ベニヒワ', r: 1, area: 3, note: 'おでこの赤が目じるし。冬に群れで北の国から渡ってくる、小さな鳥。' },
-    { id: 'oowashi', name: 'オオワシ', r: 3, area: 3, note: '翼を広げると2メートルをこえる、日本で見られる最大級のワシ。大きな黄色いくちばし。' },
+    { id: 'oowashi', name: 'オオワシ', r: 3, area: 6, note: '翼を広げると2メートルをこえる、日本で見られる最大級のワシ。大きな黄色いくちばし。' },
     { id: 'kankucho', name: 'かんくちょう', r: 4, area: 3, note: '雪山にすむという伝説の鳥。寒い夜は「明日こそ巣をつくろう」と鳴き、朝には忘れてしまう。' },
     // みなみのしま
     { id: 'shirogashira', name: 'シロガシラ', r: 0, area: 4, note: '沖縄の町や畑でおなじみ。頭の後ろの白い羽が目じるし。' },
@@ -216,7 +216,8 @@
   function birdRate(s, id) {
     const b = s.birds[id]; if (!b) return 0;
     const h = areaOf(BY_ID[id]);
-    return baseOf(id) * levelPower(b.lv) * (1 + 0.25 * stars(s, id)) * globalMult(s) * (h ? 1.2 ** facLv(s, 'feeder' + (h + 1)) : 1);
+    // まだ開いていない場所の鳥（前はさとやまにいた鳥）は、開くまで、さとやまの鳥と同じだけ集める
+    return baseOf(id) / (areaOpen(s, h) ? 1 : AREA_BASE[h]) * levelPower(b.lv) * (1 + 0.25 * stars(s, id)) * globalMult(s) * (h ? 1.2 ** facLv(s, 'feeder' + (h + 1)) : 1);
   }
   const rate = (s) => Object.keys(s.birds).reduce((a, id) => a + birdRate(s, id), 0);
   const tapValue = (s) => 1 + rate(s) * (0.1 + 0.05 * facLv(s, 'bath'));
@@ -272,8 +273,8 @@
     s.nuts -= c; s.bought[id] = (s.bought[id] || 0) + 1;
     const t = eggTime(s, id); s.nests.push({ egg: id, left: t, total: t }); return true;
   }
-  /* その場所の、ほかの鳥すべてに出会うと、伝説の鳥がうまれるようになる。さとやまは鳥が多いので、どれか16種でよい */
-  const LEGEND_NEED = { 0: 16 };
+  /* その場所の、ほかの鳥すべてに出会うと、伝説の鳥がうまれるようになる。さとやまは、鳥がふえても14種でよい */
+  const LEGEND_NEED = { 0: 14 };
   const legendReady = (s, area) => { const all = SPECIES.filter((x) => x.r < 4 && areaOf(x) === area); return all.filter((x) => s.dex[x.id]).length >= (LEGEND_NEED[area] || all.length); };
   const oddsOf = (s, eggId) => {
     const o = [...EGG_BY_ID[eggId].odds, EGG_BY_ID[eggId].legend && legendReady(s, areaOf(EGG_BY_ID[eggId])) ? LEGEND_WEIGHT : 0];

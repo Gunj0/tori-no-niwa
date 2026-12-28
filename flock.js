@@ -64,14 +64,14 @@
   };
   const TREE = ['up', 'low'], GROUND = ['back', 'front', 'shore', 'sand', 'plank', 'bank', 'snowB', 'snowF', 'leafB', 'leafF', 'rugB', 'rugF', 'iceF', 'plazaB', 'plazaF'], WATER = ['pond', 'wave', 'lake', 'cold'];
   const HABITAT = {
-    suzume: [...TREE, ...GROUND], mejiro: TREE, shijukara: [...TREE, 'back'], tsubame: [...TREE, 'twig'], uguisu: TREE,
-    karasu: [...TREE, 'back', 'front', 'twig'], dobato: ['back', 'front'], kijibato: ['low', 'up', 'back', 'front'], onaga: ['up', 'low', 'twig'],
-    yamagara: [...TREE, 'back'], sekirei: GROUND, ruribitaki: [...TREE, 'back'], kawasemi: ['low'], shimaenaga: TREE,
-    oshidori: ['pond', 'pond', 'back'], fukuro: ['up'], raicho: GROUND, tancho: ['back', 'pond'], toki: ['back', 'pond'],  inuwashi: ['up', 'twig'], houou: ['twig', 'up'],
-    umineko: ['cliff', 'rock', 'wave', 'shore', 'sand'], chidori: ['shore', 'sand'], isohiyo: ['cliff', 'ledge', 'rock'], aosagi: ['shore', 'rock'],
-    umiu: ['rock', 'ledge', 'cliff'], miyakodori: ['shore', 'sand'], misago: ['cliff', 'ledge'], etopirika: ['ledge', 'cliff', 'wave'], seiei: ['cliff', 'ledge', 'shore'], yurikamome: ['wave', 'shore', 'rock', 'cliff'], koajisashi: ['shore', 'sand'], ahoudori: ['cliff', 'wave'],
+    suzume: [...TREE, 'back', 'front'], mejiro: TREE, shijukara: [...TREE, 'back'], tsubame: [...TREE, 'twig'], uguisu: TREE,
+    karasu: ['wire', 'roof', 'plazaF', 'plazaB'], dobato: ['plazaB', 'plazaF', 'wire'], kijibato: ['low', 'up', 'back', 'front'], onaga: ['up', 'low', 'twig'],
+    yamagara: [...TREE, 'back'], sekirei: ['back', 'front'], ruribitaki: [...TREE, 'back'], kawasemi: ['low'], shimaenaga: ['firUp', 'firLow'],
+    oshidori: ['pond', 'pond', 'back'], fukuro: ['up'], raicho: ['ridge', 'snowB', 'snowF'], tancho: ['bank', 'plank', 'lake'], toki: ['back', 'pond'],  inuwashi: ['ridge', 'firUp'], houou: ['twig', 'up'],
+    umineko: ['cliff', 'rock', 'wave', 'shore', 'sand'], chidori: ['shore', 'sand'], isohiyo: ['cliff', 'ledge', 'rock'], aosagi: ['plank', 'bank'],
+    umiu: ['rock', 'ledge', 'cliff'], miyakodori: ['shore', 'sand'], misago: ['cliff', 'ledge'], etopirika: ['crag', 'cragLow', 'cold'], seiei: ['cliff', 'ledge', 'shore'], yurikamome: ['wave', 'shore', 'rock', 'cliff'], koajisashi: ['shore', 'sand'], ahoudori: ['cliff', 'wave'],
     magamo: ['lake', 'lake', 'bank'], kaitsuburi: ['lake'], yoshikiri: ['reed', 'snag'], ooban: ['lake', 'bank'], ohakucho: ['lake', 'lake', 'bank'], kounotori: ['plank', 'bank'], aosagibi: ['lake', 'bank', 'plank'], tageri: ['bank', 'plank'], seitakashigi: ['lake', 'bank'], manazuru: ['plank', 'bank', 'lake'],
-    uso: ['firUp', 'firLow', 'snowB'], hoshigarasu: ['firUp', 'ridge', 'snowB'], kikuitadaki: ['firUp', 'firLow'], ginzanmashiko: ['firLow', 'ridge', 'snowF'], kumagera: ['firUp', 'firLow'], shirofukuro: ['ridge', 'snowF'], kankucho: ['firUp', 'firLow', 'snowB'], iwahibari: ['ridge', 'snowB', 'snowF'], benihiwa: ['firLow', 'firUp', 'snowF'], oowashi: ['ridge', 'firUp'],
+    uso: ['firUp', 'firLow', 'snowB'], hoshigarasu: ['firUp', 'ridge', 'snowB'], kikuitadaki: ['firUp', 'firLow'], ginzanmashiko: ['firLow', 'ridge', 'snowF'], kumagera: ['firUp', 'firLow'], shirofukuro: ['ridge', 'snowF'], kankucho: ['firUp', 'firLow', 'snowB'], iwahibari: ['ridge', 'snowB', 'snowF'], benihiwa: ['firLow', 'firUp', 'snowF'], oowashi: ['floe', 'cape', 'crag'],
     shirogashira: ['gajuUp', 'gajuLow', 'leafB'], kinbato: ['leafB', 'leafF', 'gajuLow'], akahige: ['gajuLow', 'leafB'], akashobin: ['gajuUp', 'gajuLow'], rurikakesu: ['gajuUp', 'gajuLow', 'leafF'], yanbarukuina: ['leafB', 'leafF'], rokku: ['gajuUp', 'leafB', 'leafF'], shiroharakuina: ['leafB', 'leafF'], sankocho: ['gajuUp', 'gajuLow'], kanmuriwashi: ['gajuUp', 'gajuLow'],
     sekisei: ['bar', 'sill', 'shelf', 'rugB'], buncho: ['bar', 'sill', 'rugB', 'rugF'], jushimatsu: ['sill', 'shelf', 'rugF'], kinkacho: ['bar', 'sill', 'rugF'], kanaria: ['bar', 'shelf', 'sill'], kozakura: ['bar', 'shelf', 'chest'],
     okame: ['bar', 'chest', 'rugB'], kyukancho: ['chest', 'shelf', 'rugB'], yomu: ['chest', 'bar', 'rugF'], kibatan: ['chest', 'shelf', 'rugB'], aoitori: ['bar', 'sill', 'chest'],
