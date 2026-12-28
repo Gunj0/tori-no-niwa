@@ -70,22 +70,26 @@
     home: (id) => ({ zone: window.Flock.HABITAT[id][0], x: A.SPOTS[id][0], y: A.SPOTS[id][1] }),
   }));
   const areaOf = (id) => C.areaOf(C.BY_ID[id]), flockOf = (id) => flocks[areaOf(id)];
-  /* 場所は横にならんでいて、すべらせて行き来する。見えていない場所は止めておく */
-  let area = 0, restT = 0;
+  /* 場所は横にならんでいて、すべらせて行き来する。見えていない場所は止めておく。
+     さいごの場所のつぎは、はじめの場所にもどる。pos は何画面ぶん動いたかで、場所のほうを行き先の位置へ置きなおす */
+  const N = lands.length, turn = (n) => ((n % N) + N) % N;
+  let area = 0, pos = 0, restT = 0;
   const restLands = () => lands.forEach((l, a) => { l.classList.toggle('away', a !== area); flocks[a].sleep(a !== area); });
-  function goArea(a) {
+  function goArea(a, by = a - area) {
     if (a === area || !lands[a] || !C.areaOpen(S, a)) return;
-    lands.forEach((l, i) => { if (i >= Math.min(a, area) && i <= Math.max(a, area)) l.classList.remove('away'); l.inert = i !== a; });
-    area = a; flocks[a].sleep(false); $('world').style.transform = `translateX(${-100 * a}%)`; $('fx').innerHTML = '';
+    for (let p = Math.min(pos, pos + by); p <= Math.max(pos, pos + by); p++) { const l = lands[turn(p)]; l.style.left = p * 100 + '%'; l.classList.remove('away'); }
+    lands.forEach((l, i) => { l.inert = i !== a; });
+    area = a; pos += by; flocks[a].sleep(false); $('world').style.transform = `translateX(${-100 * pos}%)`; $('fx').innerHTML = '';
     clearTimeout(restT); restT = setTimeout(restLands, 900);
   }
+  const toNext = (d) => goArea(turn(area + d), d); // となりへ
   function drawArea() {
     if (!C.areaOpen(S, area)) goArea(0);
     set($('place'), C.AREAS[area]);
-    for (const [id, d] of [['prev', -1], ['go', 1]]) { // その向きのどこかに、かえりそうなたまごがあれば印をつける
-      const b = $(id), to = area + d; b.hidden = !C.AREAS[to] || !C.areaOpen(S, to); if (b.hidden) continue;
+    for (const [id, d] of [['prev', -1], ['go', 1]]) { // その向きに、かえりそうなたまごがあれば印をつける
+      const b = $(id), to = turn(area + d); b.hidden = !C.areaOpen(S, 1); if (b.hidden) continue;
       set(b, d < 0 ? '‹ ' + C.AREAS[to] : C.AREAS[to] + ' ›'); b.setAttribute('aria-label', C.AREAS[to] + 'へ行く');
-      b.classList.toggle('dot', S.nests.some((n) => n.left <= 0 && (C.nestArea(n) - area) * d > 0));
+      b.classList.toggle('dot', S.nests.some((n) => n.left <= 0 && C.nestArea(n) !== area && turn((C.nestArea(n) - area) * d) <= N / 2)); // 近いほうの向き
     }
   }
   lands.forEach((l, i) => { l.inert = i !== 0; }); restLands();
@@ -302,14 +306,14 @@
   addEventListener('pointerup', (e) => {
     if (!swipe) return; const dx = e.clientX - swipe[0], dy = e.clientY - swipe[1]; swipe = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 2 || $('pet').open) return;
-    longPressed = true; goArea(area + (dx < 0 ? 1 : -1)); render();
+    longPressed = true; toNext(dx < 0 ? 1 : -1); render();
   });
   addEventListener('pointercancel', () => { swipe = null; });
 
   const ACT = {
     nade(d) { $('dlg').close(); petOpen(d.id); },
     tab(d) { tab = d.id; },
-    area(d) { goArea(area + +d.d); },
+    area(d) { toNext(+d.d); },
     visit(d) { $('dlg').close(); goArea(+d.id); tab = 'eggs'; },
     play(d) { playOpen(d.id); },
     want(d) { want = d.id === 'max' ? 'max' : +d.id; },
