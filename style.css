@@ -60,10 +60,14 @@ main { max-width: 1240px; margin: 0 auto; }
 .perch { transform: translate(-50%, -97%); touch-action: pan-y pinch-zoom; -webkit-touch-callout: none; }
 .scene { touch-action: pan-y pinch-zoom; }
 .world { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.45, 0, .2, 1); } .land { position: absolute; inset: 0; overflow: hidden; } .land { right: auto; width: 100%; } .land.away { visibility: hidden; }
-.place { position: absolute; left: 10px; top: 10px; z-index: 4; padding: 3px 14px; border-radius: 14px; background: rgba(255, 255, 255, .9); box-shadow: 0 1px 5px rgba(12, 32, 26, .3); font-size: .9rem; font-weight: 700; pointer-events: none; }
-.go-area { position: absolute; right: 0; top: 56%; z-index: 4; min-height: 44px; padding: 4px 10px 4px 14px; border: 0; border-radius: 22px 0 0 22px; background: rgba(255, 255, 255, .9); font-size: .85rem; font-weight: 700; box-shadow: 0 1px 5px rgba(12, 32, 26, .3); }
-.go-area[hidden] { display: none; } .go-area.prev { right: auto; left: 0; border-radius: 0 22px 22px 0; padding: 4px 14px 4px 10px; }
-.go-area.dot::after { content: ""; position: absolute; top: 2px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: #d9402f; }
+/* 上の端に、左どなり・いまの場所・右どなりをならべる */
+.place, .go-area { position: absolute; top: 8px; z-index: 4; height: 28px; line-height: 28px; white-space: nowrap; font-weight: 700; background: rgba(255, 255, 255, .9); box-shadow: 0 1px 5px rgba(12, 32, 26, .3); }
+.place { left: 50%; transform: translateX(-50%); padding: 0 14px; border-radius: 14px; font-size: .9rem; pointer-events: none; }
+.go-area { right: 0; padding: 0 8px 0 12px; border: 0; border-radius: 14px 0 0 14px; font-size: .8rem; }
+.go-area::before { content: ""; position: absolute; inset: -8px 0 -8px -8px; } /* 見た目より広く押せるように */
+.go-area[hidden] { display: none; } .go-area.prev { right: auto; left: 0; border-radius: 0 14px 14px 0; padding: 0 12px 0 8px; } .go-area.prev::before { inset: -8px -8px -8px 0; }
+.go-area.dot::after { content: ""; position: absolute; top: -3px; left: -2px; width: 10px; height: 10px; border-radius: 50%; background: #d9402f; } .go-area.prev.dot::after { left: auto; right: -2px; }
+@media (max-width: 359px) { .place { font-size: .8rem; padding: 0 8px; } .go-area { font-size: .7rem; padding: 0 5px 0 7px; } .go-area.prev { padding: 0 7px 0 5px; } }
 .sea1 { fill: var(--sea1); } .sea2 { fill: var(--sea2); } .wet { fill: var(--wet); } .sandy { fill: var(--sand); } .rock1 { fill: var(--rock1); } .rock2 { fill: var(--rock2); }
 .foam { stroke: #fff; stroke-opacity: .8; stroke-width: 6; stroke-linecap: round; fill: none; } .crack { stroke: #1c332c; stroke-opacity: .16; stroke-width: 4; stroke-linecap: round; fill: none; }
 .snow1 { fill: var(--snow1); } .snow2 { fill: var(--snow2); } .sea3 { fill: var(--sea3); } .stem { stroke: var(--l2); stroke-width: 5; stroke-linecap: round; fill: none; }
