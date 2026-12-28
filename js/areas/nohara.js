@@ -199,7 +199,7 @@
             beak: { len: 0.15, r: 0.055, hook: 0.04, c: hex('#f3e2a6') }, eye: { a: 60, e: 8, r: 0.042, iris: hex('#e8622a') }, lid: red, stand: { on: 'rock', y: -0.9, c: hex('#d9a23a'), r: 0.038, hip: [0, -0.48], rock: hex('#8f8672') },
             wing: { root: [0.12, 0.04], tip: [-0.74, -0.14], spread: 0.46, flight: [amber, hex('#e0932a')], edge: light, covert: gold, covertEdge: light }, tail: { root: [-0.6, 0.1], dir: [-0.8, 0.8], len: 0.8, width: 0.1, n: 7, c: () => [gold, light] },
             extra(m, { hc }) {
-              for (let i = 0; i < 9; i++) { const k = i / 4 - 1; m.feather((t) => ({ p: [-0.5 - (0.55 + 0.05 * i) * t - 0.25 * t * t, 0.1 + (2.1 - 0.06 * i) * t - (1.5 + 0.1 * i) * t * t, k * (0.12 + 0.12 * t)], n: V.norm([-0.25, 0.25, k < 0 ? -1 : 1]) }), 0.11, [gold, amber, light][i % 3], { c: hex('#fff3b8'), from: 0.7, both: true }, 1); }
+              for (let i = 0; i < 9; i++) { const k = i / 4 - 1; m.feather((t) => ({ p: [-0.5 - (0.55 + 0.05 * i) * t - 0.25 * t * t, 0.1 + (2.1 - 0.06 * i) * t - (1.5 + 0.1 * i) * t * t, k * (0.12 + 0.12 * t)], n: V.norm([-0.25, 0.25, k < 0 ? -1 : 1]) }), 0.11, [gold, amber, light][i % 3], { c: hex('#fff3b8'), from: 0.7, both: true }, -1); }
               for (let i = 0; i < 6; i++) m.feather((t) => ({ p: V.add(hc, [0.16 - 0.07 * i - 0.05 * t, 0.14 - 0.012 * (i - 2) * (i - 2) + (0.27 + 0.05 * Math.sin(i * 1.3)) * t, 0]), n: [0, 0, 1] }), 0.06, red, { c: hex('#f0594a'), from: 0.6, both: true }, 1);
               for (const s of [-1, 1]) m.feather((t) => ({ p: V.add(hc, [0.17, -0.12 - 0.2 * t, s * (0.045 + 0.01 * t)]), n: [0, 0, s] }), 0.05, red, { c: hex('#f0594a'), from: 0.6, both: true }, 1);
             },

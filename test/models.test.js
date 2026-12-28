@@ -12,11 +12,16 @@ test('3Dの鳥が正しい形で作れる', () => {
   }
 });
 
-test('尾のとても短い鳥のほかは、尾羽が体の外に見えている', () => {
+test('尾は体から生えて外に見え、頭ではなく尾として動く', () => {
+  const SHORT = ['kaitsuburi', 'yanbarukuina']; // 尾が短く、羽毛にかくれる鳥
   for (const [id, build] of Object.entries(M.build)) {
-    if (['kaitsuburi', 'yanbarukuina'].includes(id)) continue; // 尾が短く、羽毛にかくれる鳥
-    const m = build(), v = m.solid.v; let out = 0;
-    for (let i = 0; i < v.length; i += 13) if (v[i + 12] === -1 && m.sdf([v[i], v[i + 1], v[i + 2]]) > 0.1) out++;
-    assert.ok(out > 0, id);
+    const m = build(), v = m.solid.v; let out = false, root = false, back = 0;
+    for (let i = 0; i < v.length; i += 13) {
+      if (v[i + 12] === 1) back = Math.min(back, v[i]);
+      if (v[i + 12] !== -1 || (out && root)) continue;
+      const d = m.sdf([v[i], v[i + 1], v[i + 2]]); out = out || d > 0.1; root = root || d < 0;
+    }
+    if (!SHORT.includes(id)) assert.ok(out && root, `${id} 外に見える ${out}・体から生えている ${root}`);
+    assert.ok(back > -0.7, `${id} 頭といっしょに動く部品が、体の後ろにある x=${back.toFixed(2)}`);
   }
 });

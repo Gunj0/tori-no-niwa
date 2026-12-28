@@ -176,14 +176,18 @@
         chick: ['#8b7a9c', '#e8d8b4'], flap: ['#6b4a28'],
         art: ({ song }) => `<circle cx="52" cy="46" r="48" fill="#cfc3ff" fill-opacity=".2"/><path d="M78 2A30 30 0 1 0 98 44A24 24 0 0 1 78 2Z" fill="#ffe9a3" fill-opacity=".55"/><path d="M30 70C12 74 -2 66 -4 52C-5 42 4 38 9 44" stroke="#4c6b4a" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M20 72l2 -5M8 69l3 -4M-3 60l5 -2" stroke="#d8c25c" stroke-width="2.6"/><circle cx="8" cy="43" r="1.6" fill="#ffe08a"/>` + song({ back: '#a77a35', belly: '#f3e3bd', wing: '#6b4a28', bar: '#e9bd5c', tail: 'none', leg: '#b78a78',
           inside: `<g fill="none" stroke="#2c2230" stroke-width="2.8" stroke-linecap="round">${[[46, 22], [56, 17], [66, 18], [50, 32], [60, 27], [44, 42], [54, 42], [36, 52], [54, 60], [64, 58], [74, 58], [58, 69], [68, 69], [77, 67], [56, 79], [66, 79], [74, 77]].map(([x, y]) => `<path d="M${x - 4} ${y}q4 5 8 0"/>`).join('')}</g>`, over: '<circle cx="69" cy="37" r="5.6" fill="#b69bff"/><g fill="none" stroke="#5a4a8c" stroke-width="4" stroke-linecap="round" opacity=".7"><path d="M28 96q8 -6 16 0t16 0t16 0"/><path d="M38 101q7 -4 14 0t14 0"/></g>', beakD: 'M79 36L95 41L79 45Z', beak: '#4b4038' }),
-        model({ hex, song, KIND, ss, paint, box }) {
+        model({ hex, song, V, KIND, ss, paint, box }) {
           const gold = hex('#b98a38'), cream = hex('#efddb2'), ink = hex('#231a2b'), snake = hex('#48664a');
           return song({
             zoom: 0.92, view: [0.0, 0.1], beak: { len: 0.24, r: 0.048, c: hex('#3f352f') }, eye: { r: 0.058, iris: hex('#a98cff'), ring: hex('#5a4a8c') }, stand: { c: hex('#b08474'), r: 0.028 }, lid: hex('#8d6c34'),
             wing: { flight: [hex('#3a2a35'), hex('#463341')], edge: gold, covert: hex('#6b4a2c'), covertEdge: hex('#e4b856') }, tail: { len: 0.5, c: () => [hex('#4a3524'), hex('#9a7434')] },
-            extra(m) { // へびのような尾
-              const at = (t) => [-0.7 - 0.62 * Math.sin(t * 2.3), -0.1 + 0.95 * t * t + 0.05 * Math.sin(t * 14), 0.16 * Math.sin(t * 5)];
-              m.tube(Array.from({ length: 22 }, (_, i) => at(i / 21)), (t) => 0.062 * (1 - 0.45 * t) + (t > 0.88 ? 0.03 : 0), (t) => (Math.sin(t * 70) > 0.3 ? hex('#d4bd58') : snake), KIND.ring, 1);
+            extra(m) { // へびのような尾。根もとは体の中から生え、先はへびの頭（bone -1 = 尾といっしょに動く）
+              const P = [[-0.42, -0.12, 0], [-0.74, -0.1, 0], [-1.03, 0, 0.05], [-1.17, 0.25, 0.08], [-1.08, 0.5, 0.02], [-1.09, 0.73, -0.04], [-1.0, 0.92, -0.03], [-0.82, 0.95, 0]], N = P.length - 1;
+              const at = (t) => { const i = Math.min(N - 1, Math.floor(t * N)), u = t * N - i, [a, b, c, d] = [-1, 0, 1, 2].map((k) => P[Math.min(N, Math.max(0, i + k))]); return b.map((q, j) => q + 0.5 * u * (c[j] - a[j] + u * (2 * a[j] - 5 * q + 4 * c[j] - d[j] + u * (3 * (q - c[j]) + d[j] - a[j])))); };
+              const frame = (t) => { const d = V.norm(V.sub(at(Math.min(1, t + 0.01)), at(Math.max(0, t - 0.01)))), side = V.norm(V.sub([0, 0, 1], d.map((q) => q * d[2]))); return [side, V.cross(side, d)]; };
+              const R = (t) => (0.105 - 0.055 * ss(0, 0.8, t) + 0.034 * ss(0.84, 0.92, t)) * Math.sqrt(1 - ss(0.93, 1, t) ** 2);
+              m.grid(12, 64, (u, t) => { const w = u * Math.PI * 2, [a, b] = frame(t), n = V.add(V.add([0, 0, 0], a, Math.cos(w)), b, Math.sin(w)); return { p: V.add(at(t), n, R(t)), n, c: t < 0.86 && Math.sin(t * 70) > 0.3 ? hex('#d4bd58') : snake, uv: [u, t], kind: KIND.ring, bone: -1 }; });
+              const [a, b] = frame(0.93); for (const s of [-1, 1]) { const q = V.add(V.add(at(0.93), a, 0.062 * s), b, 0.035); m.grid(8, 6, (u, t) => { const w = u * Math.PI * 2, h = t * Math.PI, n = [Math.cos(w) * Math.sin(h), Math.cos(h), Math.sin(w) * Math.sin(h)]; return { p: V.add(q, n, 0.021), n, c: hex('#ffe08a'), uv: [u, t], kind: KIND.ring, bone: -1 }; }); }
             },
             color: (c) => { const u = c.a * 0.2, v = c.y * 24 + c.x * 6, s = ss(0.55, 0.85, Math.sin(v + 1.2 * Math.abs(Math.sin(c.z * 15 + u)))); return paint(cream, [gold, Math.max(c.B, c.H * 0.75)], [hex('#c79a45'), box(c.y, 0.0, 0.3, 0.1) * 0.7], [ink, s * 0.9], [hex('#6a56a8'), c.H * ss(34, 55, c.e) * 0.45]); },
           });
