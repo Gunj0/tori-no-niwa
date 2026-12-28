@@ -322,7 +322,8 @@
       ${[['bgm', 'BGM'], ['sound', '鳥の声']].map(([k, n]) => `<label class="vol"><span>${n}</span><input type="range" min="0" max="100" step="1" value="${S[k]}" data-vol="${k}"><output>${S[k]}</output></label>`).join('')}
       <label>ほかの端末へうつすときは、このコードを貼りつけて読みこみます<textarea id="code" spellcheck="false"></textarea></label>
       <div class="acts"><button class="plain" data-act="copy">いまのデータをコピー</button><button class="plain" data-act="import">貼りつけたデータを読みこむ</button>
-      <button class="plain danger" data-act="reset">最初からやりなおす</button>${close}</div>`);
+      <button class="plain danger" data-act="reset">最初からやりなおす</button>${close}</div>
+      <p class="made">作者：Gunj0<br><a href="https://x.com/gunj0dev" target="_blank" rel="noopener noreferrer">X（@gunj0dev）</a><a href="https://github.com/Gunj0/tori-no-niwa" target="_blank" rel="noopener noreferrer">GitHub</a></p>`);
   }
   const ask = (title, text, yes, act) => dialog(`<h2>${title}</h2><p>${text}</p><div class="acts"><button class="buy wide" data-act="${act}">${yes}</button><button class="plain" data-act="close">やめる</button></div>`);
 

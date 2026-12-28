@@ -52,6 +52,8 @@ async function main(port, page) {
   await visit(); check('開きなおしても、同じ場所とメニュー', (await run(spot)) === `land4 ${C.AREAS[4]} dex`, await run(spot)); await shot('開きなおし');
   await run('go.click()'); await wait(1300); check('そこから、となりへ動ける', (await run(spot)) === `land5 ${C.AREAS[5]} dex`, await run(spot));
 
+  await run('document.querySelector(".gear").click()'); await wait(300); check('設定', (await run(open)).includes('作者')); await run('dlg.scrollTo(0, 9999)'); await shot('設定'); await closeAll();
+
   // 指ではらって、となりへ
   await run('scrollTo(0, 0)'); await send('Emulation.setTouchEmulationEnabled', { enabled: true });
   const from = await run(here), touch = (type, x) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 200 }] });

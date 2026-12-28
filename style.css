@@ -219,6 +219,7 @@ dialog .bird { width: 150px; margin: 14px auto; } dialog .pop { animation: pop .
 .hatch .h-text [class^=r] { color: var(--light); font-size: 1.05rem; } .hatch.r-4 .h-text h2 { background: linear-gradient(90deg, #ff9d9d, #ffdb6e, #a5efa5, #9bd0ff, #dcb8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .h-skip { position: absolute; left: 0; right: 0; bottom: max(20px, env(safe-area-inset-bottom)); text-align: center; color: rgba(255, 255, 255, .6); }
 @media (max-height: 560px) { .h-stage { top: 24%; } .h-stage > div { scale: .8; } .h-text { top: calc(24% + 80px); } .h-text .new { top: -150px; } }
+dialog .made { margin: 14px 0 -8px; font-size: .85rem; color: var(--mute); } .made a { display: inline-block; padding: 10px 12px; color: var(--ink); }
 dialog .acts { display: grid; gap: 8px; margin-top: 16px; }
 .plain { background: var(--card); border: 1px solid var(--line); border-radius: 10px; min-height: 46px; padding: 6px 14px; }
 .danger { color: #b02a1c; }
