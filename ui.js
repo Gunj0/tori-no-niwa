@@ -78,6 +78,7 @@
   }
   function dialog(html) { const d = $('dlg'); d.innerHTML = html; if (!d.open) d.showModal(); }
   const close = '<button class="buy wide" data-act="close">とじる</button>';
+  const pats = (n) => `<span class="pats${n ? '' : ' none'}" role="img" aria-label="なでた回数 ${fmt(n)}回">♥${fmt(n)}</span>`; // 図鑑の右上に出す、なでた回数
   const starText = (n) => (n ? `<span class="stars-t">★${n}</span>` : '');
   const clock = (t) => { t = Math.ceil(t); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
   const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
@@ -226,10 +227,10 @@
       },
     },
     dex: {
-      key: () => JSON.stringify(S.dex),
+      key: () => JSON.stringify([S.dex, S.full]),
       draw(p) {
         p.innerHTML = C.AREAS.map((name, a) => ({ name, list: C.SPECIES.filter((s) => C.areaOf(s) === a).sort((x, y) => x.r - y.r), open: C.areaOpen(S, a) })).filter((g) => g.open).map((g) => `<p class="lead">${C.areaOpen(S, 1) ? `<b>${g.name}</b> ` : ''}出会った鳥 ${g.list.filter((s) => S.dex[s.id]).length} / ${g.list.length} 種</p><div class="dex">` + g.list.map((s) =>
-          `<button class="${S.dex[s.id] ? '' : 'unk'}" data-act="dex" data-id="${s.id}" data-key="d${s.id}">${A.bird(s.id)}${S.dex[s.id] ? s.name : '？？？'} ${starText(C.stars(S, s.id))}<small class="r${s.r}">${C.RARITY[s.r].name}</small></button>`).join('') + '</div>').join('');
+          `<button class="${S.dex[s.id] ? '' : 'unk'}" data-act="dex" data-id="${s.id}" data-key="d${s.id}">${S.dex[s.id] ? pats(C.bond(S, s.id).n) : ''}${A.bird(s.id)}${S.dex[s.id] ? s.name : '？？？'} ${starText(C.stars(S, s.id))}<small class="r${s.r}">${C.RARITY[s.r].name}</small></button>`).join('') + '</div>').join('');
       },
     },
   };

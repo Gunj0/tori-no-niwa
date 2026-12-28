@@ -162,7 +162,8 @@ main { max-width: 1240px; margin: 0 auto; }
 .seg .push { margin-left: auto; }
 .r0 { color: var(--r0); } .r1 { color: var(--r1); } .r2 { color: var(--r2); } .r3 { color: var(--r3); } .r4 { color: var(--r4); }
 .dex { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-.dex button { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 6px 7px; font-size: .8rem; line-height: 1.35; }
+.dex .pats { position: absolute; right: 7px; top: 5px; font-size: .72rem; font-weight: 700; line-height: 1.2; color: #c0395b; font-variant-numeric: tabular-nums; } .dex .pats.none { color: var(--mute); }
+.dex button { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px 6px 7px; font-size: .8rem; line-height: 1.35; }
 .dex .bird { width: 62px; margin: 0 auto 4px; } .dex .unk .bird { filter: brightness(0); opacity: .16; }
 .dex + .lead { margin-top: 20px; }
 .dex small { display: block; font-weight: 700; font-size: .72rem; }
