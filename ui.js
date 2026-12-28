@@ -20,13 +20,21 @@
 
   /* ---- 音 ---- */
   let ac;
-  function audio() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+  function audio() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); return ac; }
   /* 鳥の声。mood: call（短い声） song（さえずり） chip（ひと声）。鳴き声のカナを返す */
   function voice(id, mood = 'call', vol = 0.06, stage = S.birds[id] ? C.stage(S.birds[id].lv) : 2) {
     const v = window.Voice.pick(id, mood, stage);
     if (S.sound) try { window.Voice.play(audio(), v, vol); } catch (e) { /* 音が出せなくても問題ない */ }
     return v.name;
   }
+  /* BGM。ブラウザの決まりで、画面に一度さわるまでは音を出せない */
+  let woke = false;
+  function bgm() {
+    if (!woke) return;
+    const on = S.bgm && !document.hidden;
+    try { if (on) audio(); window.Music.set(ac, on ? ($('play').open ? 'play' : String(area)) : null); } catch (e) { /* 音が出せなくても問題ない */ }
+  }
+  for (const t of ['pointerup', 'keydown']) document.addEventListener(t, () => { if (!woke) { woke = true; bgm(); } }, true);
   /* 知らせの音 */
   function chirp(seed, n = 2, vol = 0.05) {
     if (!S.sound) return;
@@ -52,7 +60,6 @@
   const close = '<button class="buy wide" data-act="close">とじる</button>';
   const starText = (n) => (n ? `<span class="stars-t">★${n}</span>` : '');
   const clock = (t) => { t = Math.ceil(t); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
-  const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'); };
   const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 
   /* ---- 庭 ---- */
@@ -186,11 +193,11 @@
       },
     },
     play: {
-      key: () => today() + JSON.stringify(S.play) + C.PLAYS.map((g) => C.playOpen(S, g.id)),
+      key: () => JSON.stringify(S.play) + C.PLAYS.map((g) => C.playOpen(S, g.id)),
       draw(p) {
-        p.innerHTML = `<p class="lead">点に合わせて木の実がもらえます。ごほうびは、それぞれ1日${C.PLAY_A_DAY}回まで。そのあとも何度でも遊べます。もらった木の実は、自動ごはんでは使いません。</p>` + C.PLAYS.map((g) => {
+        p.innerHTML = `<p class="lead">点に合わせて木の実がもらえます。何度遊んでも、そのたびにもらえます。もらった木の実は、自動ごはんでは使いません。</p>` + C.PLAYS.map((g) => {
           const ok = C.playOpen(S, g.id), best = S.play.best[g.id];
-          return `<div class="row"><div class="pic">${g.solo ? window.Puff.art('shimaenaga') : g.bird ? A.bird(g.bird) : A.NUT}</div><div><h3>${g.name}</h3><p>${g.note}</p><p>${ok ? `<span class="odds">ごほうび あと${C.playLeft(S, g.id, today())}回</span>${best ? ` <span class="odds">さいこう ${best}てん</span>` : ''}` : `${g.bird ? C.BY_ID[g.bird].name : '鳥'}をむかえると遊べます`}</p></div><button class="buy" data-act="play" data-id="${g.id}" data-key="play${g.id}" aria-label="${g.name}で遊ぶ" ${ok ? '' : 'disabled'}>あそぶ</button></div>`;
+          return `<div class="row"><div class="pic">${g.solo ? window.Puff.art('shimaenaga') : g.bird ? A.bird(g.bird) : A.NUT}</div><div><h3>${g.name}</h3><p>${g.note}</p><p>${ok ? `<span class="odds">${best ? `さいこう ${best}てん` : 'まだ遊んでいません'}</span>` : `${g.bird ? C.BY_ID[g.bird].name : '鳥'}をむかえると遊べます`}</p></div><button class="buy" data-act="play" data-id="${g.id}" data-key="play${g.id}" aria-label="${g.name}で遊ぶ" ${ok ? '' : 'disabled'}>あそぶ</button></div>`;
         }).join('');
       },
     },
@@ -243,7 +250,7 @@
   /* ---- 設定・ずかん ---- */
   function settings() {
     dialog(`<h2>設定</h2><p>進みぐあいは、このブラウザに自動で保存されます。</p>
-      <div class="acts"><button class="plain" data-act="sound">鳴き声：${S.sound ? 'オン' : 'オフ'}</button></div>
+      <div class="acts"><button class="plain" data-act="bgm">BGM：${S.bgm ? 'オン' : 'オフ'}</button><button class="plain" data-act="sound">鳴き声：${S.sound ? 'オン' : 'オフ'}</button></div>
       <label>ほかの端末へうつすときは、このコードを貼りつけて読みこみます<textarea id="code" spellcheck="false"></textarea></label>
       <div class="acts"><button class="plain" data-act="copy">いまのデータをコピー</button><button class="plain" data-act="import">貼りつけたデータを読みこむ</button>
       <button class="plain danger" data-act="reset">最初からやりなおす</button>${close}</div>`);
@@ -264,13 +271,12 @@
   function playOpen(id) {
     const g = C.PLAY_BY_ID[id]; if (!C.playOpen(S, id)) return;
     const ids = g.bird ? [g.bird] : C.SPECIES.map((s) => s.id).filter((i) => S.birds[i]).slice(0, g.solo ? 1 : undefined);
-    const left = () => { const n = C.playLeft(S, id, today()); return n ? `きょうのごほうび あと${n}回` : 'きょうのごほうびは、もう受け取りました'; };
     window.Play.open({
-      id, title: g.name, pick, birds: ids.map((i) => ({ id: i, name: C.BY_ID[i].name, stage: C.stage(S.birds[i].lv) })), info: left,
+      id, title: g.name, pick, birds: ids.map((i) => ({ id: i, name: C.BY_ID[i].name, stage: C.stage(S.birds[i].lv) })), info: () => `${g.full}てんで、ごほうびが満額になります`,
       sound(t, b) { if (!g.bird && !g.solo) pick = b; if (t === 'drop') return; if (t === 'get') voice(b, 'chip', 0.035); else if (t === 'gold') voice(b, 'call'); else if (t === 'hit') chirp(0, 1, 0.05); else voice(b, 'song'); },
       finish(score) {
-        const had = S.nuts, r = C.playEnd(S, id, score, today()); save();
-        return `<p>${r.isBest ? '<b>さいこう記録！</b>' : `さいこう ${r.best}てん`}</p>${r.prize ? `<p class="big">${A.NUT}+${fmt(r.prize)}</p><p>${fmt(had)} → <b>${fmt(S.nuts)}</b></p>` : ''}<p class="info">${left()}</p>`;
+        const had = S.nuts, r = C.playEnd(S, id, score); save();
+        return `<p>${r.isBest ? '<b>さいこう記録！</b>' : `さいこう ${r.best}てん`}</p>${r.prize ? `<p class="big">${A.NUT}+${fmt(r.prize)}</p><p>${fmt(had)} → <b>${fmt(S.nuts)}</b></p>` : ''}`;
       },
     });
   }
@@ -337,6 +343,7 @@
       if (S.sound) try { window.Voice.play(audio(), { notes: all[i][1], tone: 1 }, 0.08); } catch (e) { /* 音が出せなくても問題ない */ }
     },
     settings,
+    bgm(d, b) { S.bgm = !S.bgm; b.textContent = `BGM：${S.bgm ? 'オン' : 'オフ'}`; bgm(); save(); },
     sound(d, b) { S.sound = !S.sound; b.textContent = `鳴き声：${S.sound ? 'オン' : 'オフ'}`; chirp(1); },
     copy() {
       const t = $('code'); t.value = btoa(JSON.stringify(S)); t.select();
@@ -370,11 +377,11 @@
         <div class="pop pair">${names.map((n, i) => A.bird(C.SPECIES.find((s) => C.areaOf(s) === from + i).id)).join('')}</div>
         <p>${names.length > 1 ? 'それぞれの場所のたまごから、あわせて' : 'この場所のたまごから、'}${birds}種の鳥が新しくうまれます。</p><div class="acts"><button class="buy wide" data-act="visit" data-id="${from}">${names[0]}へ行く</button><button class="plain" data-act="close">あとで</button></div>`);
     }
-    visitor(Math.min(r.elapsed, 1)); render();
+    visitor(Math.min(r.elapsed, 1)); render(); bgm();
   }
   step(); setTimeout(() => $('scene').classList.add('flow'), 300); // 開いた直後は、その時刻の色から始める
   setInterval(step, 200); setInterval(save, 5000);
-  document.addEventListener('visibilitychange', () => (document.hidden ? save() : step()));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); bgm(); } else step(); });
   addEventListener('pagehide', save);
   // 試作の確認用：#pet=shimaenaga をつけて開くと、鳥がいなくてもなでられる（木の実はもらえない）
   const trial = /^#pet=(\w+)$/.exec(location.hash); if (trial && window.Pet.has(trial[1])) petOpen(trial[1]);

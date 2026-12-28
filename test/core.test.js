@@ -45,20 +45,20 @@ test('数の表示', () => {
   assert.equal(C.fmt(9999), '9999'); assert.equal(C.fmt(10000), '1.00万'); assert.equal(C.fmt(123456789), '1.23億');
   assert.equal(C.fmt(1e8), '1.00億'); assert.equal(C.fmtTime(3700), '1時間1分');
 });
-test('ミニゲームのごほうびは1日3回。日が変わると戻り、記録は残る', () => {
+test('ミニゲームのごほうびは何度でももらえ、記録は残る', () => {
   const s = C.newState(0); assert.equal(C.playOpen(s, 'nuts'), false);
   s.birds.suzume = { lv: 1 }; assert.ok(C.playOpen(s, 'nuts')); assert.equal(C.playOpen(s, 'sky'), false);
-  assert.equal(C.playEnd(s, 'nuts', 0, 'a').left, 3);
-  assert.deepEqual(C.playEnd(s, 'nuts', 30, 'a'), { prize: 180, isBest: true, best: 30, left: 2 });
-  assert.equal(C.playEnd(s, 'nuts', 999, 'a').prize, 300); C.playEnd(s, 'nuts', 1, 'a');
-  assert.equal(C.playEnd(s, 'nuts', 60, 'a').prize, 0); assert.equal(C.playLeft(s, 'sky', 'a'), 3);
-  const t = C.sanitize(JSON.parse(JSON.stringify(s)), 0); assert.equal(C.playLeft(t, 'nuts', 'a'), 0);
-  assert.equal(C.playLeft(t, 'nuts', 'b'), 3); assert.equal(C.playEnd(t, 'nuts', 5, 'b').best, 999);
+  assert.equal(C.playEnd(s, 'nuts', 0).prize, 0);
+  assert.deepEqual(C.playEnd(s, 'nuts', 30), { prize: 180, isBest: true, best: 30 });
+  for (let i = 0; i < 9; i++) assert.equal(C.playEnd(s, 'nuts', 999).prize, 300);
+  assert.equal(s.nuts, 180 + 9 * 300);
+  const t = C.sanitize({ ...JSON.parse(JSON.stringify(s)), play: { day: 'a', n: { nuts: 3 }, best: { nuts: 999 } } }, 0); // 回数に上限があったころのデータ
+  assert.deepEqual([C.playEnd(t, 'nuts', 50).prize, C.playEnd(t, 'nuts', 5).best], [300, 999]);
 });
 test('自動ごはんは、ミニゲームのごほうびを使わない', () => {
   const s = C.newState(0); s.birds.suzume = { lv: 16 }; s.auto = true; s.nuts = 1e4; let t = 0;
   for (let i = 0; i < 100; i++) C.advance(s, t += 200);
-  const { prize } = C.playEnd(s, 'nuts', 999, 'd'), had = s.nuts;
+  const { prize } = C.playEnd(s, 'nuts', 999), had = s.nuts;
   for (let i = 0; i < 100; i++) C.advance(s, t += 200);
   assert.ok(prize > 0 && s.nuts >= had, `${had} → ${s.nuts}`);
   assert.equal(C.sanitize(JSON.parse(JSON.stringify(s)), t).keep, prize);
