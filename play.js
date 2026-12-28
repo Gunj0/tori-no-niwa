@@ -1,4 +1,4 @@
-/* ミニゲーム。木の実キャッチ（nuts）と、ツバメの空の旅（sky）。計算と画面を分けてある */
+/* ミニゲーム。木の実キャッチ（nuts）と、ツバメの空の旅（sky）。計算と画面を分けてある。おしくらことりの計算は puff.js */
 (function (root) {
   'use strict';
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), W = 400, GROUND = 376;
@@ -82,7 +82,7 @@
   if (typeof module !== 'undefined' && module.exports) { module.exports = Play; return; }
 
   /* ---- ここから画面 ---- */
-  const A = root.Art, TAU = Math.PI * 2;
+  const A = root.Art, F = root.Puff, TAU = Math.PI * 2;
   /* SVGの絵を、一度だけ画像にしておく */
   function sprite(svg, size) {
     const c = document.createElement('canvas'), im = new Image(); c.width = c.height = size * 3;
@@ -93,6 +93,7 @@
   const oval = (c, x, y, a, b, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, TAU); c.fill(); };
   const put = (c, im, x, y, s, a = 0, flip = 1) => { c.save(); c.translate(x, y); c.rotate(a); c.scale(flip, 1); c.drawImage(im, -s / 2, -s / 2, s, s); c.restore(); };
 
+  const FONT = () => getComputedStyle(document.documentElement).fontFamily;
   function backdrop(c, P, far) {
     const g = c.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, P.sky1); g.addColorStop(1, P.sky2); c.fillStyle = g; c.fillRect(0, 0, W, W);
     oval(c, 325, 62, 24, 24, P.sun);
@@ -145,6 +146,28 @@
         c.scale(0.58, 0.58); c.translate(-50, -53); c.translate(48, 57); c.scale(1, Math.sin(now / (g.vy < 0 ? 38 : 110)) * 0.75 + 0.15); c.translate(-48, -57); c.fillStyle = '#1c3158'; c.fill(art.wing); c.restore();
       },
     },
+    puff: {
+      how: '左右に動かして、はなすと鳥が落ちます。同じ鳥がくっつくと、ひとまわり大きな鳥に。点線の上まで積みあがるとおしまい', keys: '左右の矢印キーで動かし、スペースキーで落とせます', long: true,
+      make: F.puff, status: (g) => `鳥 ${g.birds.length}羽`,
+      art: () => F.KINDS.map((k) => sprite(F.art(k.id), k.r * 2)),
+      draw(c, g, art, P, now) {
+        const { l, r, floor, line, hand } = F.BOX, bird = (k, x, y, R, a = 0) => put(c, art[k], x, y, R * 2, a);
+        backdrop(c, P, 0);
+        c.fillStyle = 'rgba(255,250,238,.82)'; c.fillRect(l, line - 22, r - l, floor - line + 22);
+        c.fillStyle = '#8d6238'; c.beginPath(); c.roundRect(l - 9, line - 26, 9, floor - line + 36, 4); c.roundRect(r, line - 26, 9, floor - line + 36, 4); c.roundRect(l - 9, floor, r - l + 18, 10, 4); c.fill();
+        const hot = g.danger > 0.25; c.strokeStyle = hot ? '#d9402f' : '#b99a6a'; c.globalAlpha = hot ? 0.6 + 0.4 * Math.sin(now / 70) : 0.8; c.lineWidth = hot ? 4 : 2; c.setLineDash([8, 7]); c.beginPath(); c.moveTo(l, line); c.lineTo(r, line); c.stroke();
+        if (!g.done) { // 落とす鳥と、落ちる先
+          c.globalAlpha = 0.35; c.strokeStyle = '#5a6b62'; c.lineWidth = 2; c.setLineDash([3, 7]); c.beginPath(); c.moveTo(g.x, hand); c.lineTo(g.x, floor); c.stroke();
+          c.globalAlpha = g.wait ? 0.35 : 1; bird(g.now, g.x, hand, F.KINDS[g.now].r);
+        }
+        c.setLineDash([]); c.globalAlpha = 1;
+        for (const b of g.birds) bird(b.k, b.x, b.y, b.r, b.a);
+        // 右のらん：つぎの鳥と、そだつ順番
+        c.fillStyle = 'rgba(255,255,255,.88)'; c.beginPath(); c.roundRect(338, 8, 56, 70, 10); c.roundRect(338, 86, 56, 306, 10); c.fill();
+        c.fillStyle = '#26312f'; c.textAlign = 'center'; c.font = `700 13px ${FONT()}`; c.fillText('つぎ', 366, 24); bird(g.next, 366, 52, F.KINDS[g.next].r * 0.8);
+        art.forEach((x, k) => { const y = 103 + k * 27.2; c.globalAlpha = k <= g.best ? 1 : 0.35; bird(k, 366, y, 11.5); if (k) { c.fillStyle = '#8a9a92'; c.beginPath(); c.moveTo(362.5, y - 15.4); c.lineTo(369.5, y - 15.4); c.lineTo(366, y - 12); c.fill(); } }); c.globalAlpha = 1;
+      },
+    },
   };
 
   /* o: { id, title, birds:[{id,name,stage}], pick, info(): 始める前の一言, sound(種類, 鳥), finish(点): 結果の一言 } */
@@ -155,7 +178,7 @@
     const q = (s) => dlg.querySelector(s), cv = q('canvas'), c = cv.getContext('2d'), area = q('.photo'), card = q('.card');
     const css = getComputedStyle(document.getElementById('scene')), P = {}; for (const k of ['sky1', 'sky2', 'h1', 'h2', 'g', 'sun', 'l1', 'l2', 'bark']) P[k] = css.getPropertyValue('--' + k).trim();
     let bird = o.birds.find((b) => b.id === o.pick) || o.birds[0], art = G.art(bird), g = G.make(), mode = 'ready', ready = 0, last = null, raf, pops = [];
-    const input = { x: null, dir: 0, hold: false }, calm = () => { input.x = null; input.dir = 0; input.hold = false; };
+    const input = { x: null, dir: 0, hold: false, drop: false }, calm = () => { input.x = null; input.dir = 0; input.hold = input.drop = false; };
     const text = (el, t) => { if (el.textContent !== t) el.textContent = t; };
     const show = (html, label, act) => { card.innerHTML = html + `<button class="buy wide go">${label}</button>`; card.hidden = false; card.querySelector('.go').onclick = act; };
     const begin = () => { g = G.make(); pops = []; ready = 1.2; mode = 'play'; card.hidden = true; calm(); cv.focus({ preventScroll: true }); };
@@ -170,16 +193,19 @@
       const b = card.querySelector('.go'); b.disabled = true; // 連打のいきおいで押してしまわないように
       setTimeout(() => { if (b.isConnected) { b.disabled = false; b.focus({ preventScroll: true }); } }, 700);
     };
-    const pause = () => { if (mode !== 'play') return; mode = 'pause'; calm(); show('<h2>ひとやすみ</h2>', 'つづける', () => { mode = 'play'; ready = 0.8; card.hidden = true; cv.focus({ preventScroll: true }); }); };
+    const pause = () => { if (mode !== 'play') return; mode = 'pause'; calm(); show(`<h2>ひとやすみ</h2>${G.long && g.score ? '<p>「ここでおわる」で、いまの点のごほうびがもらえます。</p><button class="plain stop">ここでおわる</button>' : ''}`, 'つづける', () => { mode = 'play'; ready = 0.8; card.hidden = true; cv.focus({ preventScroll: true }); });
+      const b = card.querySelector('.stop'); if (b) b.onclick = end; card.querySelector('.go').focus({ preventScroll: true }); };
+    // 長く遊ぶゲームは、うっかり閉じて点をなくさないように、まず休む
+    const leave = () => { if (G.long && mode === 'play' && g.score) pause(); else dlg.close(); };
 
     const at = (e) => { const b = cv.getBoundingClientRect(); return (e.clientX - b.left) / b.width * W; };
     area.onpointerdown = (e) => { if (mode !== 'play' || e.button) return; area.setPointerCapture(e.pointerId); input.hold = true; input.x = at(e); };
     area.onpointermove = (e) => { if (mode === 'play') input.x = at(e); };
-    area.onpointerup = area.onpointercancel = () => { input.hold = false; };
+    area.onpointerup = () => { input.drop = input.hold; input.hold = false; }; area.onpointercancel = () => { input.hold = false; };
     area.oncontextmenu = (e) => e.preventDefault();
     const key = (e, on) => {
       const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-      if (d) { if (on) { input.dir = d; input.x = null; } else if (input.dir === d) input.dir = 0; } else if (e.key === ' ' || e.key === 'ArrowUp') input.hold = on; else return;
+      if (d) { if (on) { input.dir = d; input.x = null; } else if (input.dir === d) input.dir = 0; } else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'ArrowDown') { input.hold = on; if (on && !e.repeat) { input.drop = true; if (G.long) input.x = null; } } else return;
       e.preventDefault();
     };
     cv.onkeydown = (e) => key(e, true); cv.onkeyup = (e) => key(e, false); cv.onblur = calm;
@@ -189,13 +215,13 @@
     function frame(now) {
       const dt = last === null ? 0 : clamp((now - last) / 1000, 0, 0.033); last = now;
       if (mode === 'play') {
-        if (ready > 0) ready -= dt;
-        else for (const e of g.step(dt, input)) { o.sound(e.type, bird.id); if (e.text) pops.push({ ...e, t: 0 }); }
+        if (ready > 0) { ready -= dt; input.drop = false; }
+        else for (const e of g.step(dt, input)) { o.sound(e.type, e.bird || bird.id); if (e.text) pops.push({ ...e, t: 0 }); }
       }
       const s = Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)); if (s && cv.width !== s) cv.width = cv.height = s;
       c.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); G.draw(c, g, art, P, now);
       c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = '#1c332c'; c.fillStyle = '#fff';
-      const word = (t, x, y, z) => { c.font = `700 ${z}px ${getComputedStyle(document.documentElement).fontFamily}`; c.lineWidth = z / 5; c.strokeText(t, x, y); c.fillText(t, x, y); };
+      const word = (t, x, y, z) => { c.font = `700 ${z}px ${FONT()}`; c.lineWidth = z / 5; c.strokeText(t, x, y); c.fillText(t, x, y); };
       pops = pops.filter((p) => (p.t += dt) < 0.7); for (const p of pops) word(p.text, clamp(p.x, 40, W - 40), p.y - p.t * 40, p.type === 'gold' ? 22 : 16);
       if (mode === 'play' && ready > 0) word('よーい…', W / 2, 170, 34);
       else if (mode === 'play' && g.combo >= 5) word(`${g.combo}れんぞく`, W / 2, 84, 16);
@@ -205,7 +231,7 @@
     }
     dlg.showModal(); intro(); card.querySelector('.go').focus({ preventScroll: true }); raf = requestAnimationFrame(frame);
     dlg.addEventListener('close', () => { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', hidden); dlg.innerHTML = ''; }, { once: true });
-    q('.petbar button').onclick = () => dlg.close();
+    q('.petbar button').onclick = leave; dlg.oncancel = (e) => { if (e.target === dlg && G.long && mode === 'play' && g.score) { e.preventDefault(); pause(); } };
   };
   root.Play = Play;
 })(typeof window !== 'undefined' ? window : globalThis);

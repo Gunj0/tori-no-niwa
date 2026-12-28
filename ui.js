@@ -190,7 +190,7 @@
       draw(p) {
         p.innerHTML = `<p class="lead">点に合わせて木の実がもらえます。ごほうびは、それぞれ1日${C.PLAY_A_DAY}回まで。そのあとも何度でも遊べます。もらった木の実は、自動ごはんでは使いません。</p>` + C.PLAYS.map((g) => {
           const ok = C.playOpen(S, g.id), best = S.play.best[g.id];
-          return `<div class="row"><div class="pic">${g.bird ? A.bird(g.bird) : A.NUT}</div><div><h3>${g.name}</h3><p>${g.note}</p><p>${ok ? `<span class="odds">ごほうび あと${C.playLeft(S, g.id, today())}回</span>${best ? ` <span class="odds">さいこう ${best}てん</span>` : ''}` : `${g.bird ? C.BY_ID[g.bird].name : '鳥'}をむかえると遊べます`}</p></div><button class="buy" data-act="play" data-id="${g.id}" data-key="play${g.id}" aria-label="${g.name}で遊ぶ" ${ok ? '' : 'disabled'}>あそぶ</button></div>`;
+          return `<div class="row"><div class="pic">${g.solo ? window.Puff.art('shimaenaga') : g.bird ? A.bird(g.bird) : A.NUT}</div><div><h3>${g.name}</h3><p>${g.note}</p><p>${ok ? `<span class="odds">ごほうび あと${C.playLeft(S, g.id, today())}回</span>${best ? ` <span class="odds">さいこう ${best}てん</span>` : ''}` : `${g.bird ? C.BY_ID[g.bird].name : '鳥'}をむかえると遊べます`}</p></div><button class="buy" data-act="play" data-id="${g.id}" data-key="play${g.id}" aria-label="${g.name}で遊ぶ" ${ok ? '' : 'disabled'}>あそぶ</button></div>`;
         }).join('');
       },
     },
@@ -263,11 +263,11 @@
   let pick = '';
   function playOpen(id) {
     const g = C.PLAY_BY_ID[id]; if (!C.playOpen(S, id)) return;
-    const ids = g.bird ? [g.bird] : C.SPECIES.map((s) => s.id).filter((i) => S.birds[i]);
+    const ids = g.bird ? [g.bird] : C.SPECIES.map((s) => s.id).filter((i) => S.birds[i]).slice(0, g.solo ? 1 : undefined);
     const left = () => { const n = C.playLeft(S, id, today()); return n ? `きょうのごほうび あと${n}回` : 'きょうのごほうびは、もう受け取りました'; };
     window.Play.open({
       id, title: g.name, pick, birds: ids.map((i) => ({ id: i, name: C.BY_ID[i].name, stage: C.stage(S.birds[i].lv) })), info: left,
-      sound(t, b) { if (!g.bird) pick = b; if (t === 'get') voice(b, 'chip', 0.035); else if (t === 'gold') voice(b, 'call'); else if (t === 'hit') chirp(0, 1, 0.05); else voice(b, 'song'); },
+      sound(t, b) { if (!g.bird && !g.solo) pick = b; if (t === 'drop') return; if (t === 'get') voice(b, 'chip', 0.035); else if (t === 'gold') voice(b, 'call'); else if (t === 'hit') chirp(0, 1, 0.05); else voice(b, 'song'); },
       finish(score) {
         const had = S.nuts, r = C.playEnd(S, id, score, today()); save();
         return `<p>${r.isBest ? '<b>さいこう記録！</b>' : `さいこう ${r.best}てん`}</p>${r.prize ? `<p class="big">${A.NUT}+${fmt(r.prize)}</p><p>${fmt(had)} → <b>${fmt(S.nuts)}</b></p>` : ''}<p class="info">${left()}</p>`;

@@ -122,6 +122,7 @@
   const PLAYS = [
     { id: 'nuts', name: '木の実キャッチ', note: '落ちてくる木の実を、かごで受けとめる', full: 50, bird: null },
     { id: 'sky', name: 'ツバメの空の旅', note: '虫を食べながら、木をよけて飛ぶ', full: 800, bird: 'tsubame' },
+    { id: 'puff', name: 'おしくらことり', note: '同じ鳥をくっつけて、大きな鳥にそだてる', full: 1500, bird: null, solo: true }, // solo: 遊ぶ鳥をえらばない
   ];
   const PLAY_BY_ID = Object.fromEntries(PLAYS.map((p) => [p.id, p]));
   const PLAY_A_DAY = 3, PLAY_SEC = 300;
