@@ -38,7 +38,11 @@ GitHub Pages では Settings → Pages で「Deploy from a branch」、`main` / 
 | `party.js` | 場所の鳥がすべてそろったお祝い |
 | `hatch.js` | たまごからうまれる場面（レア度ごとの演出） |
 | `store.js` | 進みぐあいの保存と控え |
-| `ui.js` | 画面、操作、音 |
+| `dom.js` | 知らせの窓など、画面まわりの小物 |
+| `sound.js` | 音をならす（鳥の声、BGM、知らせ） |
+| `world.js` | 景色と、場所の行き来（はらう、長押し） |
+| `menu.js` | メニュー（そだてる・たまご・にわ・ずかん・あそぶ） |
+| `ui.js` | 全体をつなぐところ。ボタンの動き、保存、時間 |
 | `tools/version.js` | 読みこむファイルに版番号をつける |
 | `tools/screen.js` | Chrome で実際に動かして、画面を確かめる |
 | `tools/snapshot.js` | コードを整理した前後で、中身が同じか比べる |

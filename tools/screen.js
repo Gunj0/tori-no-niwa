@@ -54,6 +54,25 @@ async function main(port, page) {
 
   await run('document.querySelector(".gear").click()'); await wait(300); check('設定', (await run(open)).includes('作者')); await run('dlg.scrollTo(0, 9999)'); await shot('設定'); await closeAll();
 
+  // ボタンと操作
+  const saved = async (f) => { await run('dispatchEvent(new Event("pagehide"))'); return run(`(${f})(JSON.parse(localStorage['${KEY}']))`); }, press = async (q) => { await run(`document.querySelector(${JSON.stringify(q)}).click()`); await wait(150); };
+  await closeAll(); await run('place.click()'); await press('.places [data-id="0"]'); await wait(1200);
+  await press('#t-birds'); await press('[data-act="want"][data-id="10"]'); await press('[data-act="feed"][data-id="suzume"]'); check('ごはん×10', (await saved('(s) => s.birds.suzume.lv')) === 50);
+  await press('[data-act="auto"]'); check('自動ごはん', await saved('(s) => s.auto')); await press('[data-act="auto"]');
+  await press('#t-eggs'); await press('[data-act="egg"][data-id="futsu"]'); check('たまごをむかえる', await saved('(s) => s.nests.some((n) => n.egg === "futsu")'));
+  const left = '(s) => s.nests.find((n) => n.egg === "futsu").left', before = await saved(left); await press('#land0 .nests .warm'); await press('#land0 .nests .warm'); check('巣をタップすると、はやまる', before - (await saved(left)) > 2);
+  await press('#t-garden'); await press('[data-act="fac"][data-id="bath"]'); check('にわの手入れ', (await saved('(s) => s.fac.bath')) === 1);
+  await press('#t-dex'); await run(`(() => { const i = document.querySelector('.find input'); i.value = 'いんこ'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); check('ずかんの検索', await run(`[...document.querySelectorAll('.dex button')].filter((b) => !b.hidden).every((b) => b.textContent.includes('インコ'))`));
+  await press('[data-act="dex"][data-id="suzume"]'); await press('[data-act="listen"]'); check('鳴き声を聞く', (await run(open)).includes('♪')); await closeAll();
+  await run(`document.getElementById('t-dex').focus()`); await run(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`); check('矢印キーでメニューが変わる', (await run('document.activeElement.id')) === 't-play');
+  await press('[data-act="play"][data-id="nuts"]'); check('ミニゲームが開く', await run('play.open')); await closeAll();
+  await run('scrollTo(0, 0)'); const at = await run(`(() => { const r = [...document.querySelectorAll('#land0 .perch')].map((p) => p.getBoundingClientRect()).find((r) => r.x > 20 && r.right < 370); return [r.x + r.width / 2, r.y + r.height / 2]; })()`), mouse = (type) => send('Input.dispatchMouseEvent', { type, x: at[0], y: at[1], button: 'left', clickCount: 1 });
+  await mouse('mousePressed'); await wait(60); await mouse('mouseReleased'); await wait(150); check('鳥をタップすると、木の実がもらえる', await run('fx.children.length > 0 && !pet.open'));
+  await wait(1100); await mouse('mousePressed'); await wait(700); await mouse('mouseReleased'); await wait(200); check('長押しで、3Dの鳥が開く', await run('pet.open && !fx.children.length')); await closeAll();
+  await press('.gear'); await run('window.keep = null; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.keep = t; } } })'); await press('[data-act="copy"]'); const code = await run('window.keep'); await closeAll();
+  await press('#t-garden'); await press('[data-act="fac"][data-id="bath"]'); await press('.gear'); await run(`code.value = ${JSON.stringify(code)}`); await press('[data-act="import"]'); check('コードで、前の進みぐあいに戻る', (await saved('(s) => s.fac.bath')) === 1);
+  await press('#t-garden'); await press('[data-act="fac"][data-id="bath"]'); check('戻したあとも、続きが遊べる', (await saved('(s) => s.fac.bath')) === 2 && (await run('panel.innerText')).includes('Lv.2'));
+
   // 指ではらって、となりへ
   await run('scrollTo(0, 0)'); await send('Emulation.setTouchEmulationEnabled', { enabled: true });
   const from = await run(here), touch = (type, x) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 200 }] });
