@@ -96,17 +96,21 @@
   const N = lands.length, turn = (n) => ((n % N) + N) % N;
   let area = 0, pos = 0, restT = 0;
   const restLands = () => lands.forEach((l, a) => { l.classList.toggle('away', a !== area); flocks[a].sleep(a !== area); });
+  const restSoon = () => { clearTimeout(restT); restT = setTimeout(restLands, 900); };
+  const peek = () => { clearTimeout(restT); for (const p of [pos - 1, pos + 1]) { const l = lands[turn(p)]; l.style.left = p * 100 + '%'; l.classList.remove('away'); } }; // 両どなりを見えるようにする
+  const settle = () => { $('world').style.transform = `translateX(${-100 * pos}%)`; restSoon(); };
   function goArea(a, by = a - area) {
     if (a === area || !lands[a] || !C.areaOpen(S, a)) return;
+    tipEnd();
     for (let p = Math.min(pos, pos + by); p <= Math.max(pos, pos + by); p++) { const l = lands[turn(p)]; l.style.left = p * 100 + '%'; l.classList.remove('away'); }
     lands.forEach((l, i) => { l.inert = i !== a; });
-    area = a; pos += by; flocks[a].sleep(false); $('world').style.transform = `translateX(${-100 * pos}%)`; $('fx').innerHTML = '';
-    clearTimeout(restT); restT = setTimeout(restLands, 900);
+    area = a; pos += by; flocks[a].sleep(false); $('fx').innerHTML = ''; settle();
   }
   const toNext = (d) => goArea(turn(area + d), d); // となりへ
   function drawArea() {
     if (!C.areaOpen(S, area)) goArea(0);
     set($('place'), C.AREAS[area]);
+    const o = $('spots'), at = C.areaOpen(S, 1) ? String(area) : ''; if (o.dataset.at !== at) { o.dataset.at = at; o.hidden = !at; o.innerHTML = lands.map((l, i) => `<i${i === area ? ' class="on"' : ''}></i>`).join(''); }
     for (const [id, d] of [['prev', -1], ['go', 1]]) { // その向きに、かえりそうなたまごがあれば印をつける
       const b = $(id), to = turn(area + d); b.hidden = !C.areaOpen(S, 1); if (b.hidden) continue;
       set(b, d < 0 ? '‹ ' + C.AREAS[to] : C.AREAS[to] + ' ›'); b.setAttribute('aria-label', C.AREAS[to] + 'へ行く');
@@ -320,21 +324,53 @@
   addEventListener('pointermove', (e) => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14) release(); });
   addEventListener('pointerup', release); addEventListener('pointercancel', release);
   $('scene').addEventListener('contextmenu', (e) => { if (e.target.closest('.flock')) e.preventDefault(); });
-  // 横にはらうと、となりの場所へ
-  let swipe = null;
-  $('scene').addEventListener('pointerdown', (e) => { swipe = e.isPrimary && !e.button ? [e.clientX, e.clientY] : null; });
-  addEventListener('pointerup', (e) => {
-    if (!swipe) return; const dx = e.clientX - swipe[0], dy = e.clientY - swipe[1]; swipe = null;
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 2 || $('pet').open) return;
-    longPressed = true; toNext(dx < 0 ? 1 : -1); render();
+  /* 横にはらうと、となりの場所へ。景色は指についてきて、少しだけなら元にもどる */
+  let drag = null, dragged = false;
+  $('scene').addEventListener('pointerdown', (e) => {
+    tipEnd(); dragged = false;
+    drag = e.isPrimary && !e.button && C.areaOpen(S, 1) ? { id: e.pointerId, x: e.clientX, y: e.clientY, on: false } : null;
   });
-  addEventListener('pointercancel', () => { swipe = null; });
+  addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const w = $('world'), dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if ($('pet').open || Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      const width = $('scene').clientWidth; release(); peek();
+      Object.assign(drag, { on: true, w: width, x: e.clientX, from: -new DOMMatrix(getComputedStyle(w).transform).m41 / width, vx: 0, t: e.timeStamp, px: e.clientX }); // すべっている途中でも、そこからつかめる
+      w.style.transition = 'none'; $('scene').classList.add('drag'); return;
+    }
+    const dt = e.timeStamp - drag.t; if (dt > 0) { drag.vx = 0.6 * (e.clientX - drag.px) / dt + 0.4 * drag.vx; drag.t = e.timeStamp; drag.px = e.clientX; }
+    drag.at = Math.max(pos - 1, Math.min(pos + 1, drag.from - dx / drag.w)); w.style.transform = `translateX(${-100 * drag.at}%)`;
+  });
+  function drop(e, cancel) {
+    if (!drag || e.pointerId !== drag.id) return; const g = drag; drag = null; if (!g.on) return;
+    dragged = true; setTimeout(() => { dragged = false; }, 60); // はらった指の下の鳥や巣は、おしたことにしない
+    const w = $('world'), by = (g.at ?? g.from) - pos, v = e.timeStamp - g.t < 90 ? g.vx : 0, d = cancel ? 0 : Math.abs(v) > 0.35 ? (v < 0 ? 1 : -1) : Math.abs(by) > 0.22 ? Math.sign(by) : 0;
+    $('scene').classList.remove('drag'); void w.offsetWidth; w.style.transition = 'transform .35s ease-out';
+    if (d && d * by > 0) { S.swipeTip = C.TIP_MAX; toNext(d); render(); } else settle();
+  }
+  addEventListener('pointerup', (e) => drop(e)); addEventListener('pointercancel', (e) => drop(e, true));
+
+  /* はじめのうちだけ、景色を少しずらして、はらえることを見せる */
+  let tipWait = 0, tipAnim = null;
+  function tipEnd() { if (!tipAnim) return; const a = tipAnim; tipAnim = null; a.cancel(); $('tip').hidden = true; restSoon(); }
+  function tip() {
+    if (tipWait < 0 || S.swipeTip >= C.TIP_MAX || !C.areaOpen(S, 1)) return;
+    if (document.hidden || drag || document.querySelector('dialog[open]')) { tipWait = 0; return; }
+    if (++tipWait < 6) return; // 1秒ほど落ちついてから
+    tipWait = -1; S.swipeTip++; save(); peek();
+    const T = (n, offset) => ({ transform: `translateX(${-100 * (pos + n)}%)`, offset, easing: 'ease-in-out' }), still = matchMedia('(prefers-reduced-motion: reduce)').matches, m = still ? 0 : 0.2;
+    $('tip').hidden = false; $('tip').innerHTML = '<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M14 26V8a4 4 0 0 1 8 0v13l10 2.4c3 .8 5 3 4.600 6L35 38c-.8 5-4 8-9 8h-5c-4 0-6-1.500-8-4.500L5.500 31c-2-3 1.500-6 4-4Z" fill="#fff" stroke="#1f4037" stroke-width="2.4" stroke-linejoin="round"/></svg><span>横にはらうと、となりの場所へ</span>';
+    tipAnim = $('world').animate([T(0, 0), T(m, 0.18), T(m, 0.3), T(0, 0.46), T(0, 0.54), T(m, 0.72), T(m, 0.84), T(0, 1)], { duration: 4200 });
+    tipAnim.onfinish = tipEnd;
+  }
 
   const ACT = {
     nade(d) { $('dlg').close(); petOpen(d.id); },
     tab(d) { tab = d.id; },
-    area(d) { toNext(+d.d); },
-    visit(d) { $('dlg').close(); goArea(+d.id); tab = 'eggs'; },
+    area(d) { $('world').style.transition = ''; toNext(+d.d); },
+    visit(d) { $('dlg').close(); $('world').style.transition = ''; goArea(+d.id); tab = 'eggs'; },
     play(d) { playOpen(d.id); },
     want(d) { want = d.id === 'max' ? 'max' : +d.id; },
     auto() { S.auto = !S.auto; toast(S.auto ? '木の実の1割までを使って、自動でごはんをあげます' : '自動ごはんを止めました'); },
@@ -390,6 +426,7 @@
     close() { $('dlg').close(); },
   };
   document.addEventListener('click', (e) => {
+    if (dragged && e.target.closest('#scene')) return;
     if (longPressed) { longPressed = false; if (e.target.closest('.perch')) return; }
     const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     ACT[b.dataset.act](b.dataset, b); render();
@@ -412,7 +449,7 @@
         <div class="pop pair">${names.map((n, i) => A.bird(C.SPECIES.find((s) => C.areaOf(s) === from + i).id)).join('')}</div>
         <p>${names.length > 1 ? 'それぞれの場所のたまごから、あわせて' : 'この場所のたまごから、'}${birds}種の鳥が新しくうまれます。</p><div class="acts"><button class="buy wide" data-act="visit" data-id="${from}">${names[0]}へ行く</button><button class="plain" data-act="close">あとで</button></div>`);
     }
-    visitor(Math.min(r.elapsed, 1)); render(); bgm();
+    visitor(Math.min(r.elapsed, 1)); render(); bgm(); tip();
   }
   step(); setTimeout(() => $('scene').classList.add('flow'), 300); // 開いた直後は、その時刻の色から始める
   setInterval(step, 200); setInterval(save, 5000);

@@ -70,6 +70,13 @@ main { max-width: 1240px; margin: 0 auto; }
 /* 上の端に、左どなり・いまの場所・右どなりをならべる */
 .place, .go-area { position: absolute; top: 8px; z-index: 4; height: 28px; line-height: 28px; white-space: nowrap; font-weight: 700; background: rgba(255, 255, 255, .9); box-shadow: 0 1px 5px rgba(12, 32, 26, .3); }
 .place { left: 50%; transform: translateX(-50%); padding: 0 14px; border-radius: 14px; font-size: .9rem; pointer-events: none; }
+/* いま何番目の場所か */
+.spots { position: absolute; z-index: 4; left: 50%; top: 41px; transform: translateX(-50%); display: flex; gap: 5px; padding: 4px 7px; border-radius: 8px; background: rgba(12, 32, 26, .32); pointer-events: none; } .spots[hidden], .tip[hidden] { display: none; }
+.spots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .6); transition: background .3s, transform .3s; } .spots .on { background: #fff; transform: scale(1.5); }
+/* 横にはらうお手本 */
+.tip { position: absolute; z-index: 5; left: 0; right: 0; top: 44%; text-align: center; pointer-events: none; animation: tip-in .3s; } .tip svg { display: block; width: 44px; margin: 0 auto 6px; filter: drop-shadow(0 2px 5px rgba(12, 32, 26, .4)); animation: tip-hand 4.2s ease-in-out; } .tip span { display: inline-block; padding: 7px 14px; border-radius: 18px; background: rgba(20, 48, 40, .9); color: #fff; font-size: .9rem; font-weight: 700; }
+@keyframes tip-in { from { opacity: 0; } } @keyframes tip-hand { 0%, 46%, 54%, 100% { transform: translateX(34px); } 18%, 30%, 72%, 84% { transform: translateX(-34px); } }
+.scene.drag, .scene.drag * { cursor: grabbing; }
 .go-area { right: 0; padding: 0 8px 0 12px; border: 0; border-radius: 14px 0 0 14px; font-size: .8rem; }
 .go-area::before { content: ""; position: absolute; inset: -8px 0 -8px -8px; } /* 見た目より広く押せるように */
 .go-area[hidden] { display: none; } .go-area.prev { right: auto; left: 0; border-radius: 0 14px 14px 0; padding: 0 12px 0 8px; } .go-area.prev::before { inset: -8px -8px -8px 0; }
@@ -242,5 +249,5 @@ dialog .vol { display: grid; grid-template-columns: 4em 1fr 2.4em; align-items: 
   .stage { position: sticky; top: 76px; border-radius: 16px; overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .perch .bird, .flap, .spread, .nest .egg, .visitor .wing, dialog .pop, .new, .hatch * { animation: none !important; } .h-half, .h-pillar, .h-bits, .plume { display: none !important; } .world { transition: none; }
+  .perch .bird, .flap, .spread, .nest .egg, .visitor .wing, .tip svg, dialog .pop, .new, .hatch * { animation: none !important; } .h-half, .h-pillar, .h-bits, .plume { display: none !important; } .world { transition: none; }
 }
