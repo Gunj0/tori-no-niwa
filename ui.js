@@ -148,7 +148,7 @@
       key: () => area + mine().join() + want + S.auto + mine().map((i) => C.stage(S.birds[i].lv) + '' + S.dex[i]).join(),
       draw(p) {
         const ids = mine();
-        if (!ids.length && !area) { p.innerHTML = '<p class="lead">まだ鳥がいません。庭の巣にあるたまごをタップすると、はやくかえります。</p>'; return; }
+        if (!ids.length && !area) { p.innerHTML = '<p class="lead">まだ鳥がいません。巣にあるたまごをタップすると、はやくかえります。</p>'; return; }
         p.innerHTML = `<div class="seg"><span>まとめて</span>${[[1, '1回'], [10, '10回'], ['max', 'あるだけ']].map(([v, t]) => `<button data-act="want" data-id="${v}" data-key="w${v}" aria-pressed="${want === v}">${t}</button>`).join('')}
           <button class="push" data-act="auto" data-key="auto" aria-pressed="${S.auto}">自動ごはん</button></div>` + (ids.length ? '' : `<p class="lead">${C.AREAS[area]}には、まだ鳥がいません。「たまご」でむかえましょう。</p>`) +
           ids.map((id) => {

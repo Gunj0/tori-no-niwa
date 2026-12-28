@@ -27,7 +27,7 @@
     { id: 'tancho', name: 'タンチョウ', r: 3, note: '頭の赤いところは羽ではなく皮ふ。つがいで舞をおどる。' },
     { id: 'toki', name: 'トキ', r: 3, note: '翼の内側はうすい朱色。この色を「とき色」とよぶ。' },
     { id: 'inuwashi', name: 'イヌワシ', r: 3, note: '翼を広げると約2メートル。山の空の王さま。' },
-    { id: 'houou', name: 'ほうおう', r: 4, note: '庭の鳥16種すべてと出会った庭にだけ、舞いおりるという。' },
+    { id: 'houou', name: 'ほうおう', r: 4, note: 'さとやまの鳥16種すべてと出会うと、舞いおりるという。' },
     // ここからは、ほうおうに出会うと行ける場所の鳥。うみべ
     { id: 'umineko', name: 'ウミネコ', r: 0, area: 1, note: '「ミャーオ」とネコのような声で鳴く。尾の黒い帯が目じるし。' },
     { id: 'chidori', name: 'コチドリ', r: 0, area: 1, note: '目のまわりに金色の輪。けがをしたふりをして、敵を巣から遠ざける。' },
@@ -87,7 +87,7 @@
     { id: 'kibatan', name: 'キバタン', r: 3, area: 5, note: 'オーストラリアなどにすむ大きなオウム。黄色い冠羽を、おうぎのように広げる。' },
     { id: 'aoitori', name: 'あおいとり', r: 4, area: 5, note: '遠くまでさがしに行った幸せの青い鳥は、家の中にいた。メーテルリンクの劇のお話。' },
   ];
-  const AREAS = ['にわ', 'うみべ', 'しつげん', 'ゆきやま', 'みなみのしま', 'ことりのへや'], AREA_BASE = [1, 40, 80, 150, 280, 480], areaOf = (x) => x.area || 0;
+  const AREAS = ['さとやま', 'うみべ', 'しつげん', 'ゆきやま', 'みなみのしま', 'ことりのへや'], AREA_BASE = [1, 40, 80, 150, 280, 480], areaOf = (x) => x.area || 0;
   const baseOf = (id) => RARITY[BY_ID[id].r].base * AREA_BASE[areaOf(BY_ID[id])];
   const BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
 
