@@ -1,4 +1,4 @@
-/* シマエナガ以外の111種の3Dモデル。体形・くちばし・翼・尾・足・色を指定して組み立てる。 */
+/* シマエナガ以外の112種の3Dモデル。体形・くちばし・翼・尾・足・色を指定して組み立てる。 */
 (function (root) {
   'use strict';
   const M = root.Models || require('./models.js'), { V, ss, hex, grad, onSurface, KIND } = M;
@@ -830,6 +830,16 @@
             m.tube(Array.from({ length: 9 }, (_, i) => { const k = i / 8, q = polar(104 + 14 * k, -6 - 26 * k, 0.32); return onSurface(f, V.add(hc, [q[0], q[1], q[2] * s]), 0.015); }), (t) => 0.04 * Math.sin(Math.PI * (0.2 + t * 0.7)), yel, KIND.ring, 1, 10); }
         },
         color: (c) => { const s = 0.5 + 0.5 * Math.sin(c.a * 0.05 + c.y * 5); return paint(black, [violet, Math.max(c.H, ss(-0.6, -0.1, c.t)) * s * 0.8], [hex('#1f4a52'), c.B * 0.35]); },
+      });
+    },
+    haiiroeboshi() {
+      const grey = hex('#8b9194'), dark = hex('#6d7478'), pale = hex('#b3b8b8');
+      return song({
+        balls: [[0, -0.08, 0, 0.54, 0.4, 0.38], [0.38, 0.5, 0, 0.27, 0.25, 0.25], [0.26, 0.2, 0, 0.27, 0.32, 0.26], [-0.46, -0.16, 0, 0.36, 0.22, 0.21]], neck: [0.26, 0.16, 0], zoom: 0.84, view: [-0.02, 0.12],
+        beak: { len: 0.16, r: 0.075, hook: 0.06, curve: 0.03, sharp: 0.5, c: hex('#232528') }, eye: { iris: hex('#3a2f28') }, stand: { c: hex('#3d4043'), r: 0.03 }, lid: hex('#a5abab'),
+        wing: { flight: [hex('#5f666a'), hex('#697074')], edge: hex('#9aa1a3'), covert: hex('#7e8589'), covertEdge: hex('#a8aeb0') }, tail: { len: 1.15, width: 0.085, c: () => [hex('#646b6f'), hex('#899093')] },
+        extra(m, { hc }) { for (let i = 0; i < 21; i++) { const k = (i % 7) / 3 - 1, r = Math.floor(i / 7); m.feather((t) => ({ p: V.add(hc, [0.06 - 0.11 * r - 0.26 * t, 0.2 - 0.035 * r - 0.05 * k * k + (0.46 - 0.07 * r) * t - 0.12 * t * t, k * (0.09 + 0.12 * t)]), n: V.norm([-0.7, 0.6, k]) }), 0.042, i % 2 ? grey : dark, { c: pale, from: 0.6, both: true }, 1); } }, // ぼさぼさの長いかんむり
+        color: (c) => { const s = ss(0.2, 0.8, Math.sin(c.z * 24) * Math.sin(c.y * 22 + c.x * 9)); return paint(pale, [grey, Math.max(c.B, ss(0.1, 0.35, c.t))], [dark, s * 0.35 * c.B], [hex('#9aa08c'), c.H * ss(-8, -26, c.e) * ss(80, 40, c.a) * 0.6]); },
       });
     },
     yomu() {

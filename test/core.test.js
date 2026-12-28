@@ -126,3 +126,6 @@ test('ごはん：まとめてあげても1回ずつと同じ量。レア度が�
 test('自動ごはんは、まだ開いていない場所の鳥にはあげない', () => {
   const s = C.newState(0); s.birds = { suzume: { lv: 60 }, karasu: { lv: 1 } }; s.auto = true; s.nuts = 1e9; s.last = 0; C.advance(s, 1000); assert.equal(s.birds.karasu.lv, 1); assert.ok(s.birds.suzume.lv > 60);
 });
+test('鳥とたまごの名前は、どれもちがう', () => {
+  for (const l of [C.SPECIES, C.EGGS]) for (const k of ['id', 'name']) assert.equal(new Set(l.map((x) => x[k])).size, l.length, k);
+});

@@ -89,6 +89,7 @@
     { id: 'kozakura', name: 'コザクラインコ', r: 1, area: 5, note: 'ふるさとはアフリカ南西部。メスは、巣の材料を腰の羽にはさんで運ぶ。' },
     { id: 'okame', name: 'オカメインコ', r: 2, area: 5, note: '名前はインコでも、オウムのなかま。冠羽の立て方で、気持ちがわかる。' },
     { id: 'kyukancho', name: 'キュウカンチョウ', r: 2, area: 5, note: '人の声まねがとてもじょうず。目の下から後ろ頭へ、黄色いひだがある。' },
+    { id: 'haiiroeboshi', name: 'ハイイロエボシドリ', r: 2, area: 5, note: 'アフリカのサバンナの鳥。「グワァーイ」という声が英語の「go away（あっちへ行け）」に聞こえるので、英名は「ゴーアウェイバード」。' },
     { id: 'yomu', name: 'ヨウム', r: 3, area: 5, note: 'アフリカの森にすむ、かしこい鳥。色や数を言葉で答えた「アレックス」が有名。' },
     { id: 'kibatan', name: 'キバタン', r: 3, area: 5, note: 'オーストラリアなどにすむ大きなオウム。黄色い冠羽を、おうぎのように広げる。' },
     { id: 'aoitori', name: 'あおいとり', r: 4, area: 5, note: '遠くまでさがしに行った幸せの青い鳥は、家の中にいた。メーテルリンクの劇のお話。' },
@@ -161,7 +162,7 @@
     { id: 'tsukushi', name: 'つくしのたまご', area: 8, cost: 1e9, grow: 1.18, time: 3300, odds: [40, 34, 19, 7], color: '#e6d9a8', spot: '#7d9a45' },
     { id: 'kogane', name: 'こがねのたまご', legend: true, area: 8, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#f2c230', spot: '#c4452f' },
     { id: 'seseragi', name: 'せせらぎのたまご', area: 9, cost: 1e9, grow: 1.18, time: 3300, odds: [40, 34, 19, 7], color: '#c6e4da', spot: '#4f8a80' },
-    { id: 'tsukiyo', name: 'つきよのたまご', legend: true, area: 9, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#3b3663', spot: '#e6d58e' },
+    { id: 'tsukiyo', name: 'ほたるのたまご', legend: true, area: 9, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#3b3663', spot: '#e6d58e' },
   ];
   const EGG_BY_ID = Object.fromEntries(EGGS.map((e) => [e.id, e]));
   const LEGEND_WEIGHT = 20;

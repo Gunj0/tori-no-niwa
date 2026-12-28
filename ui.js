@@ -1,22 +1,24 @@
 /* 画面と操作 */
 (function () {
   'use strict';
-  const C = window.Core, A = window.Art, KEY = 'tori-no-niwa';
+  const C = window.Core, A = window.Art;
   const $ = (id) => document.getElementById(id);
   const { fmt, fmtTime } = C;
   const STAGE = ['ひな', '若鳥', '成鳥'];
   const TABS = [['birds', 'そだてる'], ['eggs', 'たまご'], ['garden', 'にわ'], ['dex', 'ずかん'], ['play', 'あそぶ']];
-  let tab = 'birds', want = 1, live = [], stopSave = false, S;
+  let tab = 'birds', want = 1, live = [], stopped = false, S; // stopped: ほかのタブに代わった、または消している途中
 
   /* ---- 保存 ---- */
-  function read() {
-    try { const t = localStorage.getItem(KEY); return t && C.sanitize(JSON.parse(t), Date.now()); } catch (e) { return null; }
+  const disk = () => { try { return window.localStorage; } catch (e) { return null; } }; // 使えない設定だと、さわるだけで止まる
+  const store = window.Store.open(disk(), (raw) => C.sanitize(raw, Date.now()), Date.now().toString(36) + Math.random().toString(36).slice(2));
+  S = store.state || C.newState(Date.now());
+  function save() { if (!stopped && !store.save(S)) yieldTab(); }
+  /* ほかのタブで開かれたら、こちらは止まる。両方で進めると、互いの進みぐあいを消しあってしまう */
+  function yieldTab() {
+    if (stopped) return; stopped = true;
+    for (const d of document.querySelectorAll('dialog[open]')) d.close();
+    dialog('<h2>ほかのタブで開いています</h2><p>進みぐあいを守るため、このタブは止めました。</p><div class="acts"><button class="buy wide" data-act="reload">このタブで遊ぶ</button></div>'); bgm();
   }
-  function save() {
-    if (stopSave) return;
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 保存できない環境でもゲームは続ける */ }
-  }
-  S = read() || C.newState(Date.now());
 
   /* ---- 音 ---- */
   let ac;
@@ -31,7 +33,7 @@
   let woke = false;
   function bgm() {
     if (!woke) return;
-    const on = S.bgm && !document.hidden;
+    const on = S.bgm && !document.hidden && !stopped;
     try { if (on) audio(); window.Music.set(ac, on ? ($('play').open ? 'play' : String(area)) : null, S.bgm / C.VOLUME); } catch (e) { /* 音が出せなくても問題ない */ }
   }
   for (const t of ['pointerup', 'keydown']) document.addEventListener(t, () => { if (!woke) { woke = true; bgm(); } }, true);
@@ -430,7 +432,12 @@
       S = n; C.advance(S, Date.now()); save(); $('dlg').close(); toast('データを読みこみました');
     },
     reset() { ask('最初からやりなおしますか？', '鳥もずかんも、すべて消えます。元には戻せません。', 'すべて消す', 'resetYes'); },
-    resetYes() { stopSave = true; try { localStorage.removeItem(KEY); } catch (e) { /* 何もしない */ } location.reload(); },
+    resetYes() { stopped = true; store.clear(); location.reload(); },
+    reload() { location.reload(); },
+    copyBroken() {
+      const t = $('broken'); t.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast('コピーしました'), () => toast('文字を選択しました。手動でコピーしてください'));
+    },
     close() { $('dlg').close(); },
   };
   document.addEventListener('click', (e) => {
@@ -446,6 +453,8 @@
 
   /* ---- 時間 ---- */
   function step() {
+    if (stopped) { if ($('dlg').innerHTML && !$('dlg').open) $('dlg').showModal(); return; } // 止まっているあいだは、知らせを閉じても出しなおす
+    if (!store.mine()) { yieldTab(); return; }
     const r = C.advance(S, Date.now());
     if (r.elapsed > 120 && r.gained > 0 && !$('dlg').open && !$('play').open && !$('hatch').open) {
       const over = r.elapsed > C.offlineCap(S);
@@ -459,8 +468,11 @@
     }
     visitor(Math.min(r.elapsed, 1)); render(); bgm(); tip();
   }
+  if (store.broken) dialog(`<h2>保存データを読めませんでした</h2><p>${store.from === 'old' ? '1つ前の控えから続けます。少し前の進みぐあいに戻っています。' : '控えもなかったので、はじめから始まります。'}</p><p>読めなかったデータは、消さずに残してあります。</p><textarea id="broken" readonly aria-label="読めなかったデータ"></textarea><div class="acts"><button class="plain" data-act="copyBroken">読めなかったデータをコピー</button>${close}</div>`);
+  if (store.broken) $('broken').value = store.brokenText();
   step(); setTimeout(() => $('scene').classList.add('flow'), 300); // 開いた直後は、その時刻の色から始める
-  setInterval(step, 200); setInterval(save, 5000);
+  setInterval(step, 200); setInterval(save, 5000); setInterval(() => { if (!stopped) store.backup(); }, 600000);
+  addEventListener('storage', (e) => { if (!stopped && e.key === window.Store.TAB && !store.mine()) yieldTab(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); bgm(); } else step(); });
   addEventListener('pagehide', save);
   // 試作の確認用：#pet=shimaenaga をつけて開くと、鳥がいなくてもなでられる（木の実はもらえない）

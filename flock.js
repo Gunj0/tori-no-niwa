@@ -87,7 +87,7 @@
     uso: ['firUp', 'firLow', 'snowB'], hoshigarasu: ['firUp', 'ridge', 'snowB'], kikuitadaki: ['firUp', 'firLow'], ginzanmashiko: ['firLow', 'ridge', 'snowF'], kumagera: ['firUp', 'firLow'], shirofukuro: ['ridge', 'snowF'], kankucho: ['firUp', 'firLow', 'snowB'], iwahibari: ['ridge', 'snowB', 'snowF'], benihiwa: ['firLow', 'firUp', 'snowF'], oowashi: ['floe', 'cape', 'crag'],
     shirogashira: ['gajuUp', 'gajuLow', 'leafB'], kinbato: ['leafB', 'leafF', 'gajuLow'], akahige: ['gajuLow', 'leafB'], akashobin: ['gajuUp', 'gajuLow'], rurikakesu: ['gajuUp', 'gajuLow', 'leafF'], yanbarukuina: ['leafB', 'leafF'], rokku: ['gajuUp', 'leafB', 'leafF'], shiroharakuina: ['leafB', 'leafF'], konohazuku: ['gajuUp', 'gajuLow'], kanmuriwashi: ['gajuUp', 'gajuLow'],
     sekisei: ['bar', 'sill', 'shelf', 'rugB'], buncho: ['bar', 'sill', 'rugB', 'rugF'], jushimatsu: ['sill', 'shelf', 'rugF'], kinkacho: ['bar', 'sill', 'rugF'], kanaria: ['bar', 'shelf', 'sill'], kozakura: ['bar', 'shelf', 'chest'],
-    okame: ['bar', 'chest', 'rugB'], kyukancho: ['chest', 'shelf', 'rugB'], yomu: ['chest', 'bar', 'rugF'], kibatan: ['chest', 'shelf', 'rugB'], aoitori: ['bar', 'sill', 'chest'],
+    okame: ['bar', 'chest', 'rugB'], kyukancho: ['chest', 'shelf', 'rugB'], haiiroeboshi: ['bar', 'shelf', 'chest'], yomu: ['chest', 'bar', 'rugF'], kibatan: ['chest', 'shelf', 'rugB'], aoitori: ['bar', 'sill', 'chest'],
     oosegro: ['floe', 'cape', 'cragLow', 'cold', 'iceF'], hojirogamo: ['cold'], shinorigamo: ['cold', 'cold', 'cragLow'], himeu: ['crag', 'cragLow', 'cape'], koorigamo: ['cold', 'cold', 'iceF'], keimafuri: ['crag', 'cragLow', 'cold'], umigarasu: ['crag', 'cragLow'], ojirowashi: ['floe', 'cape', 'crag'], furi: ['iceF', 'crag', 'cape'],
     mukudori: ['plazaB', 'plazaF', 'wire', 'wireLow'], hiyodori: ['wire', 'wireLow', 'roof'], jobitaki: ['wireLow', 'plazaB', 'roof'], kawarahiwa: ['wire', 'wireLow', 'plazaF'], wakake: ['wire', 'wireLow'], aobazuku: ['wireLow', 'roof'], chogenbo: ['wire', 'roof'], hayabusa: ['roof', 'wire'], yatagarasu: ['plazaF', 'roof', 'wire'],
     sankocho: [...TREE, 'twig'], ootaka: ['up', 'twig', 'low'],
@@ -153,10 +153,9 @@
       b.move = { kind, to, x: b.x, y: b.y, t: 0, dur: Math.max(kind === 'fly' ? 900 : 400, d / SPEED[kind] / (RUNNER.includes(b.id) ? 2 : 1) * 1000), hops: Math.max(1, Math.round(d / 30)), arc: Math.min(90, 25 + d * 0.15) };
       face(b, to.x < b.x); b.el.classList.add(kind); wet(b, kind === 'swim');
     }
-    let last = 0, off = 0; // off: 見えていない場所は、時刻を止めておく
+    let last = 0, off = 0, raf = 0; // off: 見えていない場所は、時刻を止めておく
     function frame(now) {
       const dt = Math.min(50, now - last); last = now;
-      if (off) { requestAnimationFrame(frame); return; }
       for (const b of birds.values()) {
         if (b.held) continue;
         const m = b.move;
@@ -168,14 +167,15 @@
         if (m.t >= 1) { b.el.classList.remove(m.kind); b.zone = m.to.zone; wet(b, true); b.lift = 0; b.move = null; b.next = now + rest(); }
         place(b);
       }
-      requestAnimationFrame(frame);
+      raf = requestAnimationFrame(frame);
     }
-    requestAnimationFrame((t) => { last = t; frame(t); });
+    const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame((t) => { last = t; frame(t); }); };
+    run();
     return {
       sync,
       sleep(on) {
-        if (on && !off) off = performance.now();
-        else if (!on && off) { const d = performance.now() - off; off = 0; for (const b of birds.values()) b.next += d; }
+        if (on && !off) { off = performance.now(); cancelAnimationFrame(raf); }
+        else if (!on && off) { const d = performance.now() - off; off = 0; for (const b of birds.values()) b.next += d; run(); }
       },
       hold(id, on) { const b = birds.get(id); if (b) b.held = on; },
       at(id) { const b = birds.get(id); return b && { x: b.x / 8, y: (b.y - b.lift) / 6, w: b.w }; },

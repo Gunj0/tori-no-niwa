@@ -66,7 +66,7 @@ main { max-width: 1240px; margin: 0 auto; }
 .perch, .nest, .visitor { position: absolute; background: none; border: 0; padding: 0; }
 .perch { transform: translate(-50%, -97%); touch-action: pan-y pinch-zoom; -webkit-touch-callout: none; }
 .scene { touch-action: pan-y pinch-zoom; }
-.world { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.45, 0, .2, 1); } .land { position: absolute; inset: 0; overflow: hidden; } .land { right: auto; width: 100%; } .land.away { visibility: hidden; }
+.world { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.45, 0, .2, 1); } .land { position: absolute; inset: 0; overflow: hidden; } .land { right: auto; width: 100%; } .land.away { display: none; } /* 描かず、動かさず、色の移りかわりも計算しない */
 /* 上の端に、左どなり・いまの場所・右どなりをならべる */
 .place, .go-area { position: absolute; top: 8px; z-index: 4; height: 28px; line-height: 28px; white-space: nowrap; font-weight: 700; background: rgba(255, 255, 255, .9); box-shadow: 0 1px 5px rgba(12, 32, 26, .3); }
 .place { left: 50%; transform: translateX(-50%); padding: 0 14px; border: 0; border-radius: 14px; font-size: .9rem; color: inherit; } .place:disabled { pointer-events: none; opacity: 1; color: var(--ink); }
