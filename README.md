@@ -26,25 +26,25 @@ GitHub Pages では Settings → Pages で「Deploy from a branch」、`main` / 
 
 | ファイル | 役割 |
 | --- | --- |
-| `areas/` | 場所ごとのデータ。たまご、景色、曲、鳥（絵・3D・声） |
-| `core.js` | ゲームの計算とバランスの数値 |
-| `birds.js` | 鳥・たまご・庭の絵（SVG）の共通部分 |
-| `flock.js` | 庭の鳥の動き |
-| `pet.js` | 長押しで開く、鳥をなでる画面（WebGL） |
-| `models.js` | 3Dの鳥を組み立てる部品と、シマエナガ |
-| `species.js` | 3Dの鳥の共通の体つき（小鳥、水鳥、インコ、フクロウなど） |
-| `play.js` | ミニゲームの画面と、木の実キャッチ・空の旅の計算 |
-| `puff.js` | おしくらことりの計算と絵 |
-| `voice.js` | 鳥の鳴き声の合成 |
-| `music.js` | BGMの合成と、ミニゲームの曲 |
-| `party.js` | 場所の鳥がすべてそろったお祝い |
-| `hatch.js` | たまごからうまれる場面（レア度ごとの演出） |
-| `store.js` | 進みぐあいの保存と控え |
-| `dom.js` | 知らせの窓など、画面まわりの小物 |
-| `sound.js` | 音をならす（鳥の声、BGM、知らせ） |
-| `world.js` | 景色と、場所の行き来（はらう、長押し） |
-| `menu.js` | メニュー（そだてる・たまご・にわ・ずかん・あそぶ） |
-| `ui.js` | 全体をつなぐところ。ボタンの動き、保存、時間 |
+| `js/areas/` | 場所ごとのデータ。たまご、景色、曲、鳥（絵・3D・声） |
+| `js/core.js` | ゲームの計算とバランスの数値 |
+| `js/birds.js` | 鳥・たまご・庭の絵（SVG）の共通部分 |
+| `js/flock.js` | 庭の鳥の動き |
+| `js/pet.js` | 長押しで開く、鳥をなでる画面（WebGL） |
+| `js/models.js` | 3Dの鳥を組み立てる部品と、シマエナガ |
+| `js/species.js` | 3Dの鳥の共通の体つき（小鳥、水鳥、インコ、フクロウなど） |
+| `js/play.js` | ミニゲームの画面と、木の実キャッチ・空の旅の計算 |
+| `js/puff.js` | おしくらことりの計算と絵 |
+| `js/voice.js` | 鳥の鳴き声の合成 |
+| `js/music.js` | BGMの合成と、ミニゲームの曲 |
+| `js/party.js` | 場所の鳥がすべてそろったお祝い |
+| `js/hatch.js` | たまごからうまれる場面（レア度ごとの演出） |
+| `js/store.js` | 進みぐあいの保存と控え |
+| `js/dom.js` | 知らせの窓など、画面まわりの小物 |
+| `js/sound.js` | 音をならす（鳥の声、BGM、知らせ） |
+| `js/world.js` | 景色と、場所の行き来（はらう、長押し） |
+| `js/menu.js` | メニュー（そだてる・たまご・にわ・ずかん・あそぶ） |
+| `js/ui.js` | 全体をつなぐところ。ボタンの動き、保存、時間 |
 | `tools/version.js` | 読みこむファイルに版番号をつける |
 | `tools/screen.js` | Chrome で実際に動かして、画面を確かめる |
 | `tools/snapshot.js` | コードを整理した前後で、中身が同じか比べる |
@@ -52,7 +52,7 @@ GitHub Pages では Settings → Pages で「Deploy from a branch」、`main` / 
 
 ## 鳥を足す
 
-その場所のファイル（`areas/kotori.js` など）の `birds` に、1種ぶんを書き足すだけです。
+その場所のファイル（`js/areas/kotori.js` など）の `birds` に、1種ぶんを書き足すだけです。
 
 | 項目 | 意味 |
 | --- | --- |
@@ -61,11 +61,11 @@ GitHub Pages では Settings → Pages で「Deploy from a branch」、`main` / 
 | `at` | はじめの足もとの位置と大きさ `[x, y, 幅%]`（景色は 800×600） |
 | `chick` `flap` | ひなの `[体, おなか]` の色、飛ぶときの翼の `[色, x, y]` |
 | `spread` | 正面向きの鳥（フクロウ）が広げる翼の `[濃い色, うすい色]` |
-| `art` | 2Dの絵。使う部品（`song` など）は `birds.js` の `KIT` から受けとる |
-| `model` | 3Dの鳥。部品は `species.js` の `kit` から受けとる |
-| `voice` | `call`（短い声）を2つ以上、`song`（さえずり）を1つ以上。部品は `voice.js` にある |
+| `art` | 2Dの絵。使う部品（`song` など）は `js/birds.js` の `KIT` から受けとる |
+| `model` | 3Dの鳥。部品は `js/species.js` の `kit` から受けとる |
+| `voice` | `call`（短い声）を2つ以上、`song`（さえずり）を1つ以上。部品は `js/voice.js` にある |
 
-場所を足すときは、`areas/` にファイルを作り、`index.html` に `<script>` を1行足します（並び順が場所の順番）。時間帯で変わる色は `style.css` にあります。
+場所を足すときは、`js/areas/` にファイルを作り、`index.html` に `<script>` を1行足します（並び順が場所の順番）。時間帯で変わる色は `style.css` にあります。
 
 ## 変更したら
 

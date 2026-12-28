@@ -1,9 +1,9 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path');
-const LIST = require('../areas/index.js'), DIR = path.join(__dirname, '..', 'areas');
+const LIST = require('../js/areas/index.js'), DIR = path.join(__dirname, '..', 'js', 'areas');
 
-test('areas/ のファイルは、すべて index.html から読みこまれる', () => {
-  const html = fs.readFileSync(path.join(DIR, '..', 'index.html'), 'utf8'), at = (f) => html.indexOf(`<script src="${f}`);
-  for (const f of fs.readdirSync(DIR)) if (f !== 'index.js') assert.ok(at('areas/' + f) > 0 && at('areas/' + f) < at('core.js'), f);
+test('js/areas/ のファイルは、すべて index.html から読みこまれる', () => {
+  const html = fs.readFileSync(path.join(DIR, '..', '..', 'index.html'), 'utf8'), at = (f) => html.indexOf(`<script src="${f}`);
+  for (const f of fs.readdirSync(DIR)) if (f !== 'index.js') assert.ok(at('js/areas/' + f) > 0 && at('js/areas/' + f) < at('js/core.js'), f);
 });
 test('どの鳥にも、ひととおりの項目がある', () => {
   const ids = new Set();

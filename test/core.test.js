@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const C = require('../core.js');
+const C = require('../js/core.js');
 
 test('最初のたまごがかえり、木の実が集まる', () => {
   const s = C.newState(0); assert.equal(C.hatch(s, 0), null);

@@ -1,4 +1,4 @@
-const test = require('node:test'), assert = require('node:assert'), P = require('../party.js');
+const test = require('node:test'), assert = require('node:assert'), P = require('../js/party.js');
 
 test('紙ふぶきは、画面の内がわへ高く上がり、さいごは下へ落ちる', () => {
   for (const side of [0, 1]) for (let i = 0; i < 50; i++) {

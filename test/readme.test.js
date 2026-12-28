@@ -1,4 +1,4 @@
-const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path'), C = require('../core.js');
+const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path'), C = require('../js/core.js');
 const ROOT = path.join(__dirname, '..'), text = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
 
 test('README の種数と場所が、いまのゲームと合っている', () => {
@@ -8,5 +8,5 @@ test('README の種数と場所が、いまのゲームと合っている', () =
   for (const a of C.AREAS.slice(1)) assert.ok(text.includes(`「${a}」`), a);
 });
 test('README の「中身」に、すべてのファイルがのっている', () => {
-  for (const f of fs.readdirSync(ROOT)) if (f.endsWith('.js')) assert.ok(text.includes(`| \`${f}\` |`), f);
+  for (const f of fs.readdirSync(path.join(ROOT, 'js'))) if (f.endsWith('.js')) assert.ok(text.includes(`| \`js/${f}\` |`), f);
 });

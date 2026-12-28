@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const F = require('../flock.js'), C = require('../core.js');
+const F = require('../js/flock.js'), C = require('../js/core.js');
 
 test('すべての鳥に行き先がある', () => {
   for (const s of C.SPECIES) { const p = F.pick(s.id, 13, []); assert.ok(p && F.HABITAT[s.id].includes(p.zone), s.id); }

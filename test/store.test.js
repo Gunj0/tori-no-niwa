@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const St = require('../store.js'), C = require('../core.js');
+const St = require('../js/store.js'), C = require('../js/core.js');
 const mem = (o = {}) => ({ o, getItem: (k) => (k in o ? o[k] : null), setItem(k, v) { o[k] = String(v); }, removeItem(k) { delete o[k]; } });
 const clean = (r) => C.sanitize(r, 0), good = (nuts) => JSON.stringify({ ...C.newState(0), nuts });
 

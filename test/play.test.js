@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const P = require('../play.js'), F = require('../puff.js'), C = require('../core.js');
+const P = require('../js/play.js'), F = require('../js/puff.js'), C = require('../js/core.js');
 const random = (r) => () => (r = r * 16807 % 2147483647) / 2147483647;
 
 test('木の実キャッチは30秒で終わり、追いかければ取れる', () => {

@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, '..'), FILE = path.join(ROOT, '.snapshot.json'
 function load() {
   const win = {};
   for (const [, f] of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="([\w./-]+\.js)/g))
-    if (/^areas\/|^(core|birds|flock|models|species|voice|music)\.js$/.test(f)) new Function('window', fs.readFileSync(path.join(ROOT, f), 'utf8') + '\n//# sourceURL=' + f)(win); // module が見えないので、ブラウザと同じ道を通る
+    if (/^js\/(areas\/\w+|core|birds|flock|models|species|voice|music)\.js$/.test(f)) new Function('window', fs.readFileSync(path.join(ROOT, f), 'utf8') + '\n//# sourceURL=' + f)(win); // module が見えないので、ブラウザと同じ道を通る
   return win;
 }
 const seeded = (r) => () => (r = r * 16807 % 2147483647) / 2147483647;

@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const M = require('../species.js'), C = require('../core.js');
+const M = require('../js/species.js'), C = require('../js/core.js');
 
 test('3Dの鳥が正しい形で作れる', () => {
   assert.deepEqual(Object.keys(M.build).sort(), C.SPECIES.map((s) => s.id).sort());

@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const M = require('../music.js'), C = require('../core.js');
+const M = require('../js/music.js'), C = require('../js/core.js');
 
 test('すべての場所とミニゲームに曲があり、楽譜の長さがそろっている', () => {
   assert.deepEqual(Object.values(M.TRACKS).map((t) => t.name), [...C.AREAS, 'ミニゲーム']);

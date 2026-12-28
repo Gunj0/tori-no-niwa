@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const V = require('../voice.js'), C = require('../core.js');
+const V = require('../js/voice.js'), C = require('../js/core.js');
 
 test('すべての鳥に、ちがう鳴き方が3つ以上ある', () => {
   assert.deepEqual(Object.keys(V.VOICES).sort(), C.SPECIES.map((s) => s.id).sort());

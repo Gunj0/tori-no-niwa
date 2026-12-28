@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const H = require('../hatch.js'), C = require('../core.js');
+const H = require('../js/hatch.js'), C = require('../js/core.js');
 
 test('うまれる場面は、レア度が高いほど長く、光の色も多い', () => {
   assert.equal(H.LIGHT.length, C.RARITY.length); assert.equal(new Set(H.LIGHT).size, C.RARITY.length);

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   // 場所のデータが1つでも欠けたまま始めると、その場所の鳥が保存から消えてしまう
-  if ((window.Areas || []).length !== document.querySelectorAll('script[src^="areas/"]').length) {
+  if ((window.Areas || []).length !== document.querySelectorAll('script[src^="js/areas/"]').length) {
     document.body.textContent = '読みこみに失敗しました。通信を確かめて、開きなおしてください。'; throw new Error('areas/ の読みこみに失敗');
   }
   const C = window.Core, A = window.Art, { fmt, fmtTime } = C, { STAGE } = window.Menu;

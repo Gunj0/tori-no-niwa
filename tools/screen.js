@@ -3,7 +3,7 @@
    Chrome の場所がちがうときは、環境変数 CHROME で指定する */
 'use strict';
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), { pathToFileURL } = require('url');
-const C = require('../core.js'), OUT = process.argv[2], IDS = process.argv.slice(3), PAGE = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+const C = require('../js/core.js'), OUT = process.argv[2], IDS = process.argv.slice(3), PAGE = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', KEY = 'tori-no-niwa';
 if (!OUT) { console.error('使い方: node tools/screen.js 出力フォルダ [3Dで見る鳥のid …]'); process.exit(2); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), errors = [];
