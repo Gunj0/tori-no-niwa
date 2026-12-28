@@ -46,6 +46,12 @@ async function main(port, page) {
   }
   for (const t of ['birds', 'eggs', 'garden', 'dex', 'play']) { await run(`document.getElementById('t-${t}').click()`); await wait(300); check('メニュー ' + t, await run('panel.children.length > 0')); await shot('メニュー_' + t); }
 
+  // 開きなおしても、同じ場所とメニューから始まる
+  const spot = `(() => { const s = scene.getBoundingClientRect(), v = [...document.querySelectorAll('.land')].filter((l) => l.offsetParent && Math.abs(l.getBoundingClientRect().x - s.x) < 1); return v.map((l) => l.id) + ' ' + place.textContent + ' ' + document.querySelector('.tabs [aria-selected=true]').dataset.id; })()`;
+  await run('place.click()'); await run('document.querySelector(\'.places [data-id="4"]\').click()'); await run("document.getElementById('t-dex').click()"); await wait(400); // 動いているとちゅうで開きなおす
+  await visit(); check('開きなおしても、同じ場所とメニュー', (await run(spot)) === `land4 ${C.AREAS[4]} dex`, await run(spot)); await shot('開きなおし');
+  await run('go.click()'); await wait(1300); check('そこから、となりへ動ける', (await run(spot)) === `land5 ${C.AREAS[5]} dex`, await run(spot));
+
   // 指ではらって、となりへ
   await run('scrollTo(0, 0)'); await send('Emulation.setTouchEmulationEnabled', { enabled: true });
   const from = await run(here), touch = (type, x) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 200 }] });

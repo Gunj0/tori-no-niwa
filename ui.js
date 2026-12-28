@@ -16,7 +16,9 @@
   const disk = () => { try { return window.localStorage; } catch (e) { return null; } }; // 使えない設定だと、さわるだけで止まる
   const store = window.Store.open(disk(), (raw) => C.sanitize(raw, Date.now()), Date.now().toString(36) + Math.random().toString(36).slice(2));
   S = store.state || C.newState(Date.now());
-  function save() { if (!stopped && !store.save(S)) yieldTab(); }
+  if (TABS.some((t) => t[0] === S.tab)) tab = S.tab; // さいごに見ていたメニューから始める
+  let area = S.area; // いま見ている場所
+  function save() { S.area = area; S.tab = tab; if (!stopped && !store.save(S)) yieldTab(); }
   /* ほかのタブで開かれたら、こちらは止まる。両方で進めると、互いの進みぐあいを消しあってしまう */
   function yieldTab() {
     if (stopped) return; stopped = true;
@@ -112,7 +114,7 @@
   /* 場所は横にならんでいて、すべらせて行き来する。見えていない場所は止めておく。
      さいごの場所のつぎは、はじめの場所にもどる。pos は何画面ぶん動いたかで、場所のほうを行き先の位置へ置きなおす */
   const N = lands.length, turn = (n) => ((n % N) + N) % N;
-  let area = 0, pos = 0, restT = 0;
+  let pos = area, restT = 0;
   const restLands = () => lands.forEach((l, a) => { l.classList.toggle('away', a !== area); flocks[a].sleep(a !== area); });
   const restSoon = () => { clearTimeout(restT); restT = setTimeout(restLands, 900); };
   const peek = () => { clearTimeout(restT); for (const p of [pos - 1, pos + 1]) { const l = lands[turn(p)]; l.style.left = p * 100 + '%'; l.classList.remove('away'); } }; // 両どなりを見えるようにする
@@ -135,7 +137,8 @@
       b.classList.toggle('dot', S.nests.some((n) => n.left <= 0 && C.nestArea(n) !== area && turn((C.nestArea(n) - area) * d) <= N / 2)); // 近いほうの向き
     }
   }
-  lands.forEach((l, i) => { l.inert = i !== 0; }); restLands();
+  lands.forEach((l, i) => { l.inert = i !== area; }); restLands();
+  $('world').style.transition = 'none'; $('world').style.transform = `translateX(${-100 * pos}%)`; // さいごに見ていた場所から始める
   let sceneKey = '';
   function drawScene() {
     const time = C.dayPhase(Date.now()); if ($('scene').dataset.time !== time) $('scene').dataset.time = time;

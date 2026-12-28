@@ -141,3 +141,8 @@ test('場所の鳥がすべてそろうと、1度だけ祝う。鳥がふえて�
   s.dex[of(0)[0].id] = 1; assert.deepEqual(C.cheer(s), [0]); assert.deepEqual(C.cheer(C.sanitize(JSON.parse(JSON.stringify(s)), 0)), []);
   s.cheered[1]--; assert.deepEqual(C.cheer(s), [1]);
 });
+test('さいごに見ていた場所とメニューをおぼえている', () => {
+  const s = C.newState(0), again = () => { const n = C.sanitize(JSON.parse(JSON.stringify(s)), 0); return [n.area, n.tab]; };
+  assert.deepEqual(again(), [0, 'birds']); s.area = 3; s.tab = 'dex'; assert.deepEqual(again(), [0, 'dex'], 'まだ開いていない場所には行かない');
+  s.dex.houou = 1; assert.deepEqual(again(), [3, 'dex']); s.area = 99; s.tab = 5; assert.deepEqual(again(), [0, 'birds']);
+});
