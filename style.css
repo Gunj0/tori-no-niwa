@@ -228,12 +228,19 @@ dialog .acts { display: grid; gap: 8px; margin-top: 16px; }
 .photo:active { cursor: grabbing; } .photo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline-offset: -4px; }
 .say { white-space: pre-line; position: absolute; top: 5%; left: 0; right: 0; font-weight: 700; font-size: 1.2rem; color: #fff; text-shadow: 0 1px 5px #1c332c, 0 0 2px #1c332c; opacity: 0; transition: opacity .25s; pointer-events: none; }
 .say.on, .say:only-child { opacity: 1; }
-.petbar { display: flex; align-items: center; gap: 12px; padding: 10px 14px 4px; } .petbar h2 { font-size: 1.05rem; margin: 0; white-space: nowrap; } .petbar .meter { flex: 1; }
+.petbar { display: flex; align-items: center; gap: 12px; padding: 10px 14px 4px; } .petbar h2 { font-size: 1.05rem; margin: 0; white-space: nowrap; }
+/* ゲージは写真の下端に重ねる。画面が小さくても、鳥が見えていればゲージも見える */
+.photo .meter { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 14px; margin: 0; border: 2px solid #fff; border-radius: 7px; background: rgba(28, 51, 44, .45); box-shadow: 0 1px 5px rgba(12, 32, 26, .45); pointer-events: none; } .photo .meter i { background: #f5b82e; }
+#pet .petbar h2 { flex: 1; min-width: 0; white-space: normal; text-align: left; line-height: 1.3; } #pet .petbar .buy { flex: none; } #pet .bond { padding: 4px 14px 6px; }
 .bond { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 14px 0; font-size: .84rem; font-variant-numeric: tabular-nums; text-align: left; } dialog .bond { margin: 0; }
 .bond .next { color: var(--mute); } .hearts { color: #c93a55; letter-spacing: .1em; }
 .heart { position: absolute; font-size: 1.7rem; color: #e84a68; text-shadow: 0 0 4px #fff; pointer-events: none; animation: heart 1.3s ease-out forwards; }
 @keyframes heart { from { transform: scale(.4); opacity: 0; } 25% { transform: none; opacity: 1; } to { transform: translateY(-90px); opacity: 0; } }
 dialog .credit { font-size: .72rem; color: var(--mute); margin: 0; padding: 0 14px 10px; text-align: left; } .credit a { color: inherit; }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { /* 横向きのスマホでは、鳥の右に説明をならべる */
+  #pet[open] { display: grid; grid-template-columns: auto minmax(0, 1fr); width: min(720px, calc(100vw - 20px)); overflow: hidden; } #pet .photo { width: min(calc(100dvh - 20px), 58vw); } #pet { max-height: calc(100dvh - 20px); }
+  #pet .petinfo { align-self: center; max-height: 100%; overflow: auto; } #pet .petbar { flex-wrap: wrap; } #pet .petbar h2 { flex: 1 1 100%; } #pet .petbar .buy { flex: 1; order: 2; }
+}
 /* ミニゲーム */
 .game, .game:active { cursor: default; }
 .game .card { position: absolute; inset: 0; margin: auto; width: min(330px, 90%); height: fit-content; max-height: 94%; overflow: auto; padding: 16px; border-radius: 14px; background: var(--paper); box-shadow: 0 6px 24px rgba(12, 32, 26, .35); touch-action: auto; }

@@ -122,10 +122,10 @@
      on.sing(強さ): 鳴いて、鳴き声のカナを返す。on.happy(): ごきげんが満ちた。返した文字を画面に出す */
   function open(id, name, on) {
     const dlg = document.getElementById('pet'); if (!build[id] || dlg.open) return;
-    dlg.innerHTML = `<div class="photo"><canvas tabindex="0" role="img" aria-label="${name}。指やマウスでなでる。矢印キーでもなでられる"></canvas><p class="say" aria-live="polite"></p></div>
+    dlg.innerHTML = `<div class="photo"><canvas tabindex="0" role="img" aria-label="${name}。指やマウスでなでる。矢印キーでもなでられる"></canvas><p class="say" aria-live="polite"></p><div class="meter" role="meter" aria-label="ごきげん" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+      <div class="petinfo"><div class="petbar"><h2>${name}</h2><button class="buy">とじる</button></div>
       <p class="bond"><b></b><span class="hearts" aria-hidden="true"></span><span class="next"></span></p>
-      <div class="petbar"><h2>${name}</h2><div class="meter" role="meter" aria-label="ごきげん" aria-valuemin="0" aria-valuemax="100"><i></i></div><button class="buy">とじる</button></div>
-      <p class="credit">体をなでて、ゲージが満ちると1回。まわりを左右に動かすと、向きが変わります</p>`;
+      <p class="credit">体をなでて、ゲージが満ちると1回。まわりを左右に動かすと、向きが変わります</p></div>`;
     const q = (s) => dlg.querySelector(s), cv = q('canvas'), say = q('.say');
     q('button').onclick = () => dlg.close();
     dlg.showModal(); cv.focus({ preventScroll: true });
