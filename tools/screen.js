@@ -23,7 +23,7 @@ async function connect(target) {
 
 /* すべての鳥がいて、あちこちを確かめやすい保存データ */
 function sample() {
-  const s = C.newState(Date.now()); s.nuts = 1e13; s.areaSeen = C.AREAS.length; s.swipeTip = C.TIP_MAX; s.sound = s.bgm = 0; s.nests = []; s.fac = { nest: 2 };
+  const s = C.newState(Date.now()); s.nuts = 1e13; s.areaSeen = C.AREAS.length; s.swipeTip = C.TIP_MAX; s.sound = s.bgm = 0; s.nests = []; s.cheered = C.AREAS.map((_, a) => C.SPECIES.filter((b) => C.areaOf(b) === a).length); s.fac = { nest: 2 };
   for (const b of C.SPECIES) { s.dex[b.id] = 2; s.birds[b.id] = { lv: 40 }; }
   for (const f of C.FACILITIES) if (f.id.startsWith('feeder')) s.fac[f.id] = 12;
   for (const e of C.EGGS) if (!e.legend && e.area) s.nests.push({ egg: e.id, left: 500, total: 1000 });
@@ -51,6 +51,15 @@ async function main(port, page) {
   const from = await run(here), touch = (type, x) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 200 }] });
   await touch('touchStart', 300); for (let x = 280; x >= 120; x -= 20) { await wait(20); await touch('touchMove', x); } await touch('touchEnd'); await wait(1300);
   check('はらうと、となりの場所へ', (await run(here)) === (from + 1) % C.AREAS.length); await closeAll();
+
+  // たまごがかえる場面と、場所の鳥がそろったお祝い。どちらも、どこをタップしても閉じる
+  const dialogs = '[...document.querySelectorAll("dialog[open]")].map((d) => d.id).join()', click = async () => { for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: 30, y: 300, button: 'left', clickCount: 1 }); await wait(700); };
+  await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol === 'file:' && sessionStorage.last) { sessionStorage.removeItem('last'); const s = JSON.parse(localStorage['${KEY}']); for (const id of ['hibari']) { delete s.dex[id]; delete s.birds[id]; } s.cheered[8] = 0; s.nests = [{ egg: 'tsukushi', left: 0, total: 9 }]; localStorage['${KEY}'] = JSON.stringify(s); }` });
+  await run('sessionStorage.last = 1'); await visit(); await run('window.dice = Math.random, Math.random = () => 0.0001'); /* 必ずヒバリがうまれるように */ await run('place.click()'); await run('document.querySelector(\'.places [data-id="8"]\').click()'); await wait(1200);
+  await run('document.querySelector("#land8 .nests button").click()'); await wait(1500); check('うまれた場面', (await run(dialogs)) === 'hatch' && (await run('hatch.innerText')).includes('ヒバリ'), await run('hatch.innerText.split("\\n")[0]')); await shot('うまれた');
+  await run('Math.random = window.dice'); await click(); check('どこをタップしても閉じて、お祝いが出る', (await run(dialogs)) === 'party', (await run('party.innerText')).replace(/\s+/g, ' ')); await wait(900); await shot('お祝い1'); await wait(1300); await shot('お祝い2');
+  await click(); check('お祝いも、タップで閉じる', !(await run(dialogs)));
 
   // 3D
   for (const id of IDS.length ? IDS : ['shimaenaga', 'suzume']) {

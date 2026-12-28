@@ -56,6 +56,7 @@
       keep: 0,              // 自動ごはんが使わずに残しておく、ミニゲームのごほうび
       full: {},             // id -> なでた回数（ごきげんのゲージが満ちた回数）
       swipeTip: 0,          // 「横にはらう」のお手本を見せた回数。一度はらったら TIP_MAX
+      cheered: [],          // 場所ごとに、すべてそろったお祝いをしたときの種数。鳥がふえて、またそろったら、もう一度祝う
       areaSeen: 1,          // 開いた知らせを見た場所の数（1は庭だけ）
       auto: false, sound: VOLUME, bgm: VOLUME, last: now, // sound（鳥の声）と bgm は音量。0〜100
     };
@@ -85,6 +86,7 @@
     const pl = obj(raw.play);
     for (const p of PLAYS) s.play.best[p.id] = int(obj(pl.best)[p.id], 1e9);
     s.keep = num(raw.keep, s.nuts); s.swipeTip = int(raw.swipeTip, TIP_MAX); s.areaSeen = Math.max(1, int(raw.areaSeen, AREAS.length) || (raw.seaSeen === true ? 2 : 1)); s.auto = raw.auto === true; for (const k of ['sound', 'bgm']) s[k] = typeof raw[k] === 'number' ? int(raw[k], 100) : raw[k] === false ? 0 : VOLUME; // 前はオン・オフだけだった
+    s.cheered = AREAS.map((_, a) => int(obj(raw.cheered)[a], 1000));
     s.last = num(raw.last) || now;
     return s;
   }
@@ -158,6 +160,14 @@
     const t = eggTime(s, id); s.nests.push({ egg: id, left: t, total: t }); return true;
   }
   const legendReady = (s, area) => { const all = SPECIES.filter((x) => x.r < 4 && areaOf(x) === area); return all.filter((x) => s.dex[x.id]).length >= (LIST[area].legendNeed || all.length); };
+  /* すべての鳥に出会ったのに、まだ祝っていない場所の番号。返した場所は、祝ったことにする */
+  function cheer(s) {
+    return AREAS.map((_, a) => a).filter((a) => {
+      const all = SPECIES.filter((x) => areaOf(x) === a);
+      if (!areaOpen(s, a) || s.cheered[a] === all.length || !all.every((x) => s.dex[x.id])) return false;
+      s.cheered[a] = all.length; return true;
+    });
+  }
   const oddsOf = (s, eggId) => {
     const o = [...EGG_BY_ID[eggId].odds, EGG_BY_ID[eggId].legend && legendReady(s, areaOf(EGG_BY_ID[eggId])) ? LEGEND_WEIGHT : 0];
     const t = o.reduce((a, b) => a + b, 0); return o.map((x) => x / t);
@@ -230,6 +240,6 @@
 
   const Core = { finder, TIP_MAX, VOLUME, RARITY, AREAS, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
     stars, stage, birdRate, rate, tapValue, petValue, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
-    PLAYS, PLAY_BY_ID, playOpen, playEnd, offlineCap, advance, DAY_SEC, dayPhase, fmt, fmtTime, legendReady };
+    PLAYS, PLAY_BY_ID, playOpen, playEnd, offlineCap, advance, DAY_SEC, dayPhase, fmt, fmtTime, legendReady, cheer };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);

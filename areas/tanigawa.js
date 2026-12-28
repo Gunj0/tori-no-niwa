@@ -130,9 +130,9 @@
         note: '白黒のまだらと、ぼさぼさのかんむり。カワセミよりずっと大きく、川魚をとる。',
         zones: ['buna', 'log', 'crest'], at: [610, 334, 15.5],
         chick: ['#a5adb3', '#f3f5f5'], flap: ['#4b555d'],
-        art: ({ song, pa }) => song({ back: '#6f7a83', belly: '#fdfdfb', edge: '#cfdae2', wing: '#4b555d', bar: '#fff', tail: 'mid', tailC: '#59636b', leg: '#8d8a86',
+        art: ({ song, pa }) => song({ back: '#6f7a83', belly: '#fdfdfb', wing: '#4b555d', bar: '#fff', tail: 'mid', tailC: '#59636b', leg: '#8d8a86',
           under: '<g stroke="#3b444b" stroke-width="6" stroke-linecap="round" fill="none"><path d="M46 28C38 22 34 14 34 6M54 22C48 14 46 6 48 -1M62 19C60 11 62 3 66 -3M42 36C32 32 26 26 22 18"/></g><path d="M37 16l4 -2M49 9l5 -1M62 7l5 1M29 27l4 -3M43 24l4 -3" stroke="#fff" stroke-width="3"/>',
-          inside: pa('M38 38C50 26 66 26 86 32V8H30Z', '#4b555d') + '<path d="M46 29h5M56 21h5M58 28h5M68 20h5M70 27h5M35 55h5M40 49h4" stroke="#fff" stroke-width="3"/><path d="M50 52C60 58 74 58 84 52" stroke="#5d6870" stroke-width="5" stroke-dasharray="4 3" fill="none"/>', over: '<path d="M30 68l6 -4M38 70l7 -5M46 70l7 -6" stroke="#fff" stroke-width="2.6"/>', beakD: 'M78 34L108 42L78 47Z', beak: '#39424a' }),
+          inside: pa('M38 38C50 26 66 26 86 32V8H30Z', '#4b555d') + '<path d="M46 29h5M56 21h5M58 28h5M68 20h5M70 27h5M35 55h5M40 49h4" stroke="#fff" stroke-width="3"/><path d="M50 52C60 58 74 58 84 52" stroke="#5d6870" stroke-width="5" stroke-dasharray="4 3" fill="none"/>', over: '<path d="M44 88.6Q48 89.2 52 89C70 88 80 77 80 62C80 57 80.4 53 80.7 49" stroke="#c3ced6" stroke-width="1.5" fill="none"/><path d="M30 68l6 -4M38 70l7 -5M46 70l7 -6" stroke="#fff" stroke-width="2.6"/>', beakD: 'M78 34L108 42L78 47Z', beak: '#39424a' }),
         model({ hex, song, V, ss, paint, box }) {
           const slate = hex('#46505a'), pale = hex('#f4f5f2');
           return song({

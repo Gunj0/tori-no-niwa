@@ -75,6 +75,17 @@
     else tones([...FANFARE[r].map((n, i) => [i * 0.08, NOTE[n], 0.35 + r * 0.08]), ...(r > 2 ? [0, 2, 3, 4].map((n) => [FANFARE[r].length * 0.08 + 0.06, NOTE[n], 1.1 + (r - 3) * 0.6]) : [])], r > 2 ? 0.032 : 0.04);
   }
 
+  /* クラッカーの「パン」。短い雑音 */
+  function crackle() {
+    if (!S.sound) return;
+    try {
+      audio();
+      const n = ac.sampleRate * 0.16 | 0, buf = ac.createBuffer(1, n, ac.sampleRate), x = buf.getChannelData(0), src = ac.createBufferSource(), g = ac.createGain();
+      for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.exp(-i / n * 9);
+      src.buffer = buf; g.gain.value = 0.12 * S.sound / C.VOLUME; src.connect(g).connect(ac.destination); src.start();
+    } catch (e) { /* 音が出せなくても問題ない */ }
+  }
+
   /* ---- 小物 ---- */
   let toastT;
   function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
@@ -416,7 +427,7 @@
       window.Hatch.open({
         host: $('hatch'), egg, r: s.r, sound: hatchSound, onShow: () => voice(r.id, 'song', 0.06, 0), bird: A.bird(r.id, 0),
         head: `<h2>${s.name}がうまれた！</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b>${r.isNew ? '・はじめての出会い' : ''}</p>${r.isNew ? '<span class="new">NEW</span>' : ''}`,
-        foot: `<p>${r.stars ? `なかよしの印 <span class="stars-t">★${r.stars}</span>${r.stars >= C.STAR_MAX ? '（最大）' : ''} 木の実 +${r.stars * 25}%` : s.note}</p><div class="acts"><button class="buy wide">とじる</button></div>`,
+        foot: `<p>${r.stars ? `なかよしの印 <span class="stars-t">★${r.stars}</span>${r.stars >= C.STAR_MAX ? '（最大）' : ''} 木の実 +${r.stars * 25}%` : s.note}</p>`,
       });
     },
     feed(d) {
@@ -470,15 +481,28 @@
   $('dlg').addEventListener('input', (e) => { const k = e.target.dataset.vol; if (!k) return; S[k] = +e.target.value; e.target.nextElementSibling.textContent = S[k]; if (k === 'bgm') bgm(); });
   $('dlg').addEventListener('change', (e) => { const k = e.target.dataset.vol; if (!k) return; save(); if (k === 'sound') voice(Object.keys(S.birds)[0] || 'suzume', 'call', 0.06, 2); });
 
+  /* ---- 場所の鳥がすべてそろったお祝い ---- */
+  function celebrate() {
+    const done = C.cheer(S); if (!done.length) return; save();
+    const all = C.SPECIES.every((s) => S.dex[s.id]), one = done.length === 1, birds = C.SPECIES.filter((s) => done.includes(C.areaOf(s)) && (one || s.r === 4));
+    let first = true;
+    window.Party.open({
+      host: $('party'), sound: () => { crackle(); if (first) hatchSound('open', 4); first = false; },
+      html: `<h2><small>${one ? C.AREAS[done[0]] : done.length + 'か所'}</small>コンプリート！</h2><div class="p-birds">${birds.map((s) => A.bird(s.id)).join('')}</div>
+        <p>${one ? `${birds.length}種の鳥すべてに出会いました。` : `${done.map((a) => C.AREAS[a]).join('・')}の、すべての鳥に出会いました。`}</p>${all ? `<p><b>これで、${C.SPECIES.length}種の図鑑が完成です！</b></p>` : ''}`,
+    });
+  }
+
   /* ---- 時間 ---- */
   function step() {
     if (stopped) { if ($('dlg').innerHTML && !$('dlg').open) $('dlg').showModal(); return; } // 止まっているあいだは、知らせを閉じても出しなおす
     if (!store.mine()) { yieldTab(); return; }
     const r = C.advance(S, Date.now());
-    if (r.elapsed > 120 && r.gained > 0 && !$('dlg').open && !$('play').open && !$('hatch').open) {
+    if (r.elapsed > 120 && r.gained > 0 && !document.querySelector('dialog[open]')) {
       const over = r.elapsed > C.offlineCap(S);
       dialog(`<h2>おかえりなさい</h2><p>${fmtTime(r.elapsed)}のあいだに、鳥たちが</p><p class="big">${A.NUT}${fmt(r.gained)}</p><p>の木の実を集めました。</p>${over ? `<p>集められるのは${C.offlineCap(S) / 3600}時間ぶんまで。「夜のあかり」でのばせます。</p>` : ''}<div class="acts">${close}</div>`);
     }
+    if (!document.querySelector('dialog[open]')) celebrate();
     if (C.areaOpen(S, 1) && S.areaSeen < C.AREAS.length && !document.querySelector('dialog[open]')) {
       const from = S.areaSeen, names = C.AREAS.slice(from), birds = C.SPECIES.filter((s) => C.areaOf(s) >= from).length; S.areaSeen = C.AREAS.length; save(); chirp(6, 6);
       dialog(`<h2>${names.length > 1 ? names.length + 'つの場所' : names[0]}が開いた！</h2><p>${from > 1 ? '' : 'ほうおうの羽ばたきで、遠くの空までひらけました。'}${names.map((n) => `「${n}」`).join('')}へ行けるようになりました。</p>

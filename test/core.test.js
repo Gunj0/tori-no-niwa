@@ -134,3 +134,10 @@ test('図鑑の検索', () => {
   for (const q of ['', '  ', 'オオルリ', 'おおるり', 'ｵｵﾙﾘ', 'るり', 'たにがわ', 'おおるり　たにがわ']) assert.ok(hit(q, 'オオルリ', 'たにがわ', 'ときどき'), q);
   for (const q of ['スズメ', 'るり まち']) assert.ok(!hit(q, 'オオルリ', 'たにがわ', 'ときどき'), q);
 });
+test('場所の鳥がすべてそろうと、1度だけ祝う。鳥がふえてまたそろえば、もう一度祝う', () => {
+  const s = C.newState(0), of = (a) => C.SPECIES.filter((x) => C.areaOf(x) === a);
+  for (const b of of(1)) s.dex[b.id] = 1; assert.deepEqual(C.cheer(s), [], 'まだ開いていない');
+  for (const b of of(0).slice(1)) s.dex[b.id] = 1; assert.deepEqual(C.cheer(s), [1]);
+  s.dex[of(0)[0].id] = 1; assert.deepEqual(C.cheer(s), [0]); assert.deepEqual(C.cheer(C.sanitize(JSON.parse(JSON.stringify(s)), 0)), []);
+  s.cheered[1]--; assert.deepEqual(C.cheer(s), [1]);
+});

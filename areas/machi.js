@@ -39,17 +39,17 @@
       B: ['44332255', 'b---a-9- 8---6--- a---9-8- 7---5--- 6.9.6.9. b---a-9- 7.9.7.5. 6-7-----'] },
     birds: {
       karasu: {
-        name: 'カラス', r: 0,
-        note: '町でよく見るのは、くちばしの太いハシブトガラス。とてもかしこく、人の顔も見分ける。',
+        name: 'ハシブトガラス', r: 0,
+        note: '「カァカァ」とすんだ声で鳴く、町のカラス。くちばしが太く、おでこが出ている。人の顔も見分ける。',
         zones: ['wire', 'roof', 'plazaF', 'plazaB'], at: [240, 208, 16],
         chick: ['#3d4049', '#6b6f7b'], flap: ['#181a21'],
         art: ({ song }) => song({ back: '#262932', belly: '#2e323d', wing: '#181a21', bar: '#3b4a7a', tail: 'mid', leg: '#1d1f24',
           inside: '<path d="M46 36C52 26 62 22 72 24" stroke="#46527c" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>', beakD: 'M76 30C88 29 97 36 98 47C91 43 85 47 77 48Z', beak: '#15161a',
-          over: '<path d="M80 41C86 40 91 41 96 44" stroke="#4a4e59" stroke-width="1.4" fill="none"/><circle cx="69" cy="37" r="5" fill="#747b8d"/>' }),
+          over: '<path d="M80 41C86 40 91 41 96 44" stroke="#4a4e59" stroke-width="1.4" fill="none"/><path d="M58 18.5C70 13 83 20 82 33L74 31Z" fill="#262932"/><circle cx="69" cy="37" r="5" fill="#747b8d"/>' }),
         model({ hex, bird, paint, box, ss }, { more = {} } = {}) {
           const black = hex('#17181e'), blue = hex('#2c3a66'), violet = hex('#3a2f55');
           return bird({
-            balls: [[0, -0.08, 0, 0.6, 0.43, 0.42], [0.42, 0.42, 0, 0.3, 0.28, 0.27], [0.3, 0.16, 0, 0.27, 0.28, 0.28], [-0.5, -0.16, 0, 0.38, 0.22, 0.22]], fur: [0.07, 0.045], zoom: 0.94, view: [0.06, 0.06],
+            balls: [[0, -0.08, 0, 0.6, 0.43, 0.42], [0.42, 0.42, 0, 0.3, 0.28, 0.27], [0.3, 0.16, 0, 0.27, 0.28, 0.28], [-0.5, -0.16, 0, 0.38, 0.22, 0.22], [0.52, 0.55, 0, 0.17, 0.16, 0.19]], fur: [0.07, 0.045], zoom: 0.94, view: [0.06, 0.06],
             beak: { len: 0.38, r: 0.098, hook: 0.05, curve: 0.05, sharp: 0.5, wide: 0.72, up: 0.02, c: hex('#1b1c20') }, eye: { a: 54, e: 8, r: 0.046, iris: hex('#5a4030') }, lid: hex('#3c3e47'), stand: { c: hex('#1f2024'), r: 0.03, toe: 1.3 },
             wing: { root: [0.12, 0], tip: [-1.02, -0.22], spread: 0.42, flight: [hex('#15161c'), hex('#1b1d26')], edge: hex('#2a3048'), covert: hex('#191b23'), covertEdge: hex('#2b3350') }, tail: { root: [-0.62, -0.16], dir: [-1, -0.2], len: 0.68, width: 0.08, c: () => [hex('#15161c'), hex('#2b3352')] },
             color: (c) => paint(black, [blue, c.B * 0.2], [violet, 0.25 * box(c.t, -0.2, 0.3, 0.15)], [blue, 0.15 * c.H * ss(10, 40, c.e)]),

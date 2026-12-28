@@ -41,9 +41,10 @@
     };
     const show = () => {
       if (state > 1) return; crack(); state = 2; shownAt = performance.now(); timers.forEach(clearTimeout);
-      d.classList.add('show'); q('.h-text').innerHTML = o.head + o.foot; q('.h-text button').focus({ preventScroll: true }); o.onShow();
+      d.classList.add('show'); q('.h-text').innerHTML = o.head + o.foot; q('.h-skip').textContent = 'タップでとじる'; o.onShow();
     };
-    d.onclick = (e) => { if (state < 2) show(); /* いつタップしても、すぐ結果へ */ else if (e.target.closest('button') && performance.now() - shownAt > 400) d.close(); };
+    const tap = () => { if (state < 2) show(); /* いつタップしても、すぐ結果へ */ else if (performance.now() - shownAt > 400) d.close(); /* 結果が出たあとは、どこをタップしても閉じる */ };
+    d.onclick = tap; d.onkeydown = (e) => { if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(); } };
     d.oncancel = (e) => { if (state < 2) { e.preventDefault(); show(); } };
     d.onclose = () => { timers.forEach(clearTimeout); d.innerHTML = ''; };
     d.showModal();
