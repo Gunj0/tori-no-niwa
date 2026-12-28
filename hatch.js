@@ -23,7 +23,7 @@
 
   /* o: { host, egg（絵）, r, head, bird, foot, sound(種類, 段), onShow } */
   function open(o) {
-    const d = o.host, r = o.r, p = plan(r), timers = [], t0 = performance.now(); let state = 0, shownAt = 0;
+    const d = o.host, r = o.r, p = plan(r), timers = []; let state = 0, shownAt = 0;
     d.className = 'hatch'; d.style.setProperty('--light', LIGHT[0]);
     d.innerHTML = `<div class="h-stage" aria-hidden="true"><div class="h-rays"></div><div class="h-pillar"></div><div class="h-glow"></div>
         <div class="h-egg"><div class="h-whole">${o.egg}<svg class="h-crack" viewBox="0 0 100 100">${CRACKS.map((c) => `<path d="${c}"/>`).join('')}</svg></div>
@@ -43,9 +43,8 @@
       if (state > 1) return; crack(); state = 2; shownAt = performance.now(); timers.forEach(clearTimeout);
       d.classList.add('show'); q('.h-text').innerHTML = o.head + o.foot; q('.h-text button').focus({ preventScroll: true }); o.onShow();
     };
-    const skip = () => { if (performance.now() - t0 > 700) show(); }; // 巣を続けてタップした勢いでは、とばさない
-    d.onclick = (e) => { if (state < 2) skip(); else if (e.target.closest('button') && performance.now() - shownAt > 400) d.close(); };
-    d.oncancel = (e) => { if (state < 2) { e.preventDefault(); skip(); } };
+    d.onclick = (e) => { if (state < 2) show(); /* いつタップしても、すぐ結果へ */ else if (e.target.closest('button') && performance.now() - shownAt > 400) d.close(); };
+    d.oncancel = (e) => { if (state < 2) { e.preventDefault(); show(); } };
     d.onclose = () => { timers.forEach(clearTimeout); d.innerHTML = ''; };
     d.showModal();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { show(); return; }
