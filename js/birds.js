@@ -97,7 +97,7 @@
 
   /* areas/ の絵をかくときにわたす部品 */
   const ART = Object.fromEntries(Object.entries(BIRDS).map(([id, b]) => [id, () => b.art(KIT)]));
-  const KIT = { ART, INK, CAP, WING, eye, legs, el, pa, song, owl, duck, acorn, fish, berry, millet, bread, leaf, tuft, wrap, cloud };
+  const KIT = { P: window.Props, ART, INK, CAP, WING, eye, legs, el, pa, song, owl, duck, acorn, fish, berry, millet, bread, leaf, tuft, wrap, cloud };
   const FOODS = LIST.map((a) => a.feeder.food(KIT)), SCENES = LIST.map((a) => a.scene(KIT));
   const SPOTS = Object.fromEntries(Object.entries(BIRDS).map(([id, b]) => [id, b.at])); // 足もとの位置 (800×600) と大きさ (幅%)
 

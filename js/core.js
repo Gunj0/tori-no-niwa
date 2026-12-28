@@ -59,6 +59,7 @@
       nests: [{ egg: 'futsu', left: 5, total: 5 }],
       play: { best: {} },   // ミニゲームの最高点
       keep: 0,              // 自動ごはんが使わずに残しておく、ミニゲームのごほうび
+      own: [],              // 庭に置くもののうち、買ったもの
       yard: [],             // 庭に置いているもの
       scenes: {},           // できごと -> 見た回数
       full: {},             // id -> なでた回数（ごきげんのゲージが満ちた回数）
@@ -93,7 +94,9 @@
       .map((n) => { const total = num(n.total, 3600) || EGG_BY_ID[n.egg].time; return { egg: n.egg, total, left: num(n.left, total) }; });
     const pl = obj(raw.play);
     for (const p of PLAYS) s.play.best[p.id] = int(obj(pl.best)[p.id], 1e9);
-    for (const id of Array.isArray(raw.yard) ? raw.yard : []) if (typeof id === 'string' && has(ITEM_BY_ID, id) && !s.yard.includes(id)) yardToggle(s, id);
+    const known = (l) => [...new Set(Array.isArray(l) ? l : [])].filter((id) => typeof id === 'string' && has(ITEM_BY_ID, id));
+    s.own = known(raw.own || raw.yard); // 買うしくみができる前に置いていたものは、もらったことにする
+    for (const id of known(raw.yard)) yardToggle(s, id);
     for (const c of SCENES) { const n = int(obj(raw.scenes)[c.id], 1e9); if (n) s.scenes[c.id] = n; }
     s.keep = num(raw.keep, s.nuts); s.swipeTip = int(raw.swipeTip, TIP_MAX); s.areaSeen = Math.max(1, int(raw.areaSeen, AREAS.length) || (raw.seaSeen === true ? 2 : 1)); s.auto = raw.auto === true; for (const k of ['sound', 'bgm']) s[k] = typeof raw[k] === 'number' ? int(raw[k], 100) : raw[k] === false ? 0 : VOLUME; // 前はオン・オフだけだった
     const at = int(raw.area); if (at < AREAS.length && (!at || s.dex.houou)) s.area = at;
@@ -207,8 +210,12 @@
     s.nuts -= c; s.fac[id] = facLv(s, id) + 1; return true;
   }
 
+  /* 庭に置くものは、最初に1回だけ買う。どれも同じ値段で、1つ買うたびに、つぎが高くなる。さとやまと、ほかの場所ぜんぶで、べつべつに数える */
+  function itemCost(s, id) { const far = ITEM_BY_ID[id].area > 0, n = s.own.filter((i) => ITEM_BY_ID[i].area > 0 === far).length; return far ? 1e10 * 1.5 ** n : 300 * 5 ** n; }
+  function buyItem(s, id) { const c = itemCost(s, id); if (s.own.includes(id) || c > s.nuts || !areaOpen(s, ITEM_BY_ID[id].area)) return false; s.nuts -= c; s.own.push(id); return true; }
   /* 庭に置く、または片づける。場所ごとに YARD_MAX まで */
   function yardToggle(s, id) {
+    if (!s.own.includes(id)) return 'buy';
     if (s.yard.includes(id)) { s.yard = s.yard.filter((i) => i !== id); return 'off'; }
     if (s.yard.filter((i) => ITEM_BY_ID[i].area === ITEM_BY_ID[id].area).length >= YARD_MAX) return 'full';
     s.yard.push(id); return 'on';
@@ -259,7 +266,7 @@
     return h ? `${h}時間${m}分` : m ? `${m}分${s}秒` : `${s}秒`;
   }
 
-  const Core = { YARD_MAX, ITEMS, ITEM_BY_ID, SCENES, SCENE_BY_ID, yardToggle, sceneReady, DAY_NAME, finder, TIP_MAX, VOLUME, RARITY, AREAS, SHORT, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
+  const Core = { YARD_MAX, ITEMS, ITEM_BY_ID, SCENES, SCENE_BY_ID, itemCost, buyItem, yardToggle, sceneReady, DAY_NAME, finder, TIP_MAX, VOLUME, RARITY, AREAS, SHORT, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
     stars, stage, birdRate, rate, tapValue, petValue, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
     PLAYS, PLAY_BY_ID, playOpen, playEnd, offlineCap, advance, DAY_SEC, dayPhase, fmt, fmtTime, legendReady, cheer };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;

@@ -45,7 +45,8 @@
     if (far && far.left === far.all.length) return `「${C.EGGS.find((e) => C.areaOf(e) === far.a).name}」をかえして、${far.n}に鳥をよぼう`;
     if (far && far.left === 1 && C.legendReady(S, far.a)) return `「${C.EGGS.find((e) => e.legend && C.areaOf(e) === far.a).name}」から、${far.n}の伝説の鳥が生まれるかもしれない`;
     if (far) return `${far.n}の、まだ見ぬ鳥はあと${far.left}種`;
-    return 'すべての鳥と出会った！ ★をふやして、もっとにぎやかな庭に';
+    const more = C.SCENES.filter((s) => !S.scenes[s.id]).length; if (more) return `すべての鳥と出会った！ まだ見ていないできごとは、あと${more}`;
+    return 'すべての鳥とできごとに出会った！ ★をふやして、もっとにぎやかな庭に';
   }
 
   $('nuts').innerHTML = A.NUT + ' ';

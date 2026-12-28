@@ -32,6 +32,9 @@
     if (from.zone === to.zone && d < 130) return 'hop';
     return 'fly';
   }
+  /* できごとの場面で、その位置が水の上か。水なら、泳ぐゾーンの名前 */
+  const WET = LIST.filter((a) => a.yard && a.yard.water).map((a) => a.yard.water);
+  const wetAt = (id, x, y) => (WET.find(([z, l, t, r, b]) => HABITAT[id].includes(z) && x >= l && x <= r && y >= t && y <= b) || [''])[0];
   const SPEED = { fly: 260, hop: 90, walk: 60, swim: 28 };
 
   /* host: 鳥を並べる要素。make(id, stage): 鳥の絵のHTML。size(id): 幅% */
@@ -74,7 +77,7 @@
       host.classList.add('show'); // 主役のほかは、うすくする
       for (const b of birds.values()) if (!b.role && stars.some((o) => crowded(b.move ? b.move.to.x : b.x, b.move ? b.move.to.y : b.y, b.w, { x: o.role.x, y: o.role.y, w: o.w })) && !b.move) b.next = now; // 場所をあける
       for (const b of stars) {
-        const to = { zone: WATER.find((z) => HABITAT[b.id].includes(z) && b.role.y > 520 && b.role.x < 240) || '', x: b.role.x, y: b.role.y };
+        const to = { zone: wetAt(b.id, b.role.x, b.role.y), x: b.role.x, y: b.role.y };
         if (Math.hypot(to.x - b.x, to.y - b.y) < 4 && !b.move) { arrive(b); continue; }
         start(b, now, to);
       }
@@ -89,7 +92,7 @@
       if (b.move) b.el.classList.remove(b.move.kind);
       if (!to) return;
       if (still.matches) { b.move = null; b.lift = 0; Object.assign(b, to); place(b); wet(b, true); if (go) arrive(b); return; }
-      const d = Math.hypot(to.x - b.x, to.y - b.y), kind = go ? (b.zone && b.zone === to.zone ? 'swim' : d < 140 && Math.abs(to.y - b.y) < 20 ? 'walk' : 'fly') : moveKind(b, to, b.id);
+      const d = Math.hypot(to.x - b.x, to.y - b.y), kind = go ? (b.zone && b.zone === to.zone ? 'swim' : BIRDS[b.id].runs || d < 140 && Math.abs(to.y - b.y) < 20 ? 'walk' : 'fly') : moveKind(b, to, b.id);
       b.move = { kind, to, x: b.x, y: b.y, t: 0, dur: Math.max(kind === 'fly' ? 900 : 400, d / SPEED[kind] / (BIRDS[b.id].runs ? 2 : 1) * 1000), hops: Math.max(1, Math.round(d / 30)), arc: Math.min(90, 25 + d * 0.15) };
       face(b, to.x < b.x); b.el.classList.add(kind); wet(b, kind === 'swim');
     }
@@ -122,6 +125,6 @@
     };
   }
 
-  const Flock = { create, pick, crowded, moveKind, HABITAT, ZONES };
+  const Flock = { wetAt, create, pick, crowded, moveKind, HABITAT, ZONES };
   if (typeof module !== 'undefined' && module.exports) module.exports = Flock; else root.Flock = Flock;
 })(typeof window !== 'undefined' ? window : globalThis);

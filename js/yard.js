@@ -54,17 +54,23 @@
     }
 
     function toggle(id) {
-      const r = C.yardToggle(S, id), t = C.ITEM_BY_ID[id]; if (r === 'full') { toast(`置けるのは${C.YARD_MAX}つまで。どれかを片づけると置けます`); return; }
+      const t = C.ITEM_BY_ID[id];
+      if (!S.own.includes(id)) {
+        if (!C.buyItem(S, id)) { toast('木の実が足りません'); return; }
+        if (C.yardToggle(S, id) === 'on') { idle = 0; draw(); }
+        save(); toast(S.yard.includes(id) ? `${t.name}を買って、庭に置いた` : `${t.name}を買った。どれかを片づけると置けます`); return;
+      }
+      const r = C.yardToggle(S, id); if (r === 'full') { toast(`置けるのは${C.YARD_MAX}つまで。どれかを片づけると置けます`); return; }
       idle = 0; if (now && now.items.includes(id)) stop(); draw(); save();
       toast(r === 'on' ? `${t.name}を庭に置いた` : `${t.name}を片づけた`);
     }
 
     /* メニュー「にわ」の上に出すところ */
     const seen = (area) => C.SCENES.filter((s) => s.area === area && S.scenes[s.id]).length;
-    const panel = (area) => (!YARDS[area] ? '' : `<section class="yard"><h3>庭づくり<small></small></h3><p class="lead">置いたもの、時間帯、庭にいる鳥しだいで、いろいろなできごとが起きます。いつでも、ただで置きかえられます。</p>
-      <div class="items">${C.ITEMS.filter((t) => t.area === area).map((t) => `<button data-act="item" data-id="${t.id}" data-key="item${t.id}" aria-pressed="${S.yard.includes(t.id)}">${icon(t.id)}<b>${t.name}</b><small>${t.note}</small></button>`).join('')}</div>
+    const panel = (area) => (!YARDS[area] ? '' : `<section class="yard"><h3>庭づくり<small></small></h3><p class="lead">置いたもの、時間帯、庭にいる鳥しだいで、いろいろなできごとが起きます。買うのは最初の1回だけで、あとはいつでも置きかえられます。1つ買うと、つぎは少し高くなります。</p>
+      <div class="items">${C.ITEMS.filter((t) => t.area === area).map((t) => `<button data-act="item" data-id="${t.id}" data-key="item${t.id}" ${S.own.includes(t.id) ? `aria-pressed="${S.yard.includes(t.id)}"` : 'class="shop"'}>${icon(t.id)}<b>${t.name}</b><small>${t.note}</small>${S.own.includes(t.id) ? '' : `<em>${A.NUT}${C.fmt(Math.ceil(C.itemCost(S, t.id)))}</em>`}</button>`).join('')}</div>
       <button class="plain book" data-act="book" data-key="book">できごと帖<b>${seen(area)} / ${C.SCENES.filter((s) => s.area === area).length}</b></button></section>`);
-    const live = (p, area) => { const e = p.querySelector('.yard h3 small'); if (e) set(e, `${S.yard.filter((i) => C.ITEM_BY_ID[i].area === area).length} / ${C.YARD_MAX}　いまは${C.DAY_NAME[C.dayPhase(Date.now())]}`); };
+    const live = (p, area) => { const e = p.querySelector('.yard h3 small'); if (e) set(e, `${S.yard.filter((i) => C.ITEM_BY_ID[i].area === area).length} / ${C.YARD_MAX}　いまは${C.DAY_NAME[C.dayPhase(Date.now())]}`); p.querySelectorAll('.items .shop').forEach((b) => b.classList.toggle('poor', C.itemCost(S, b.dataset.id) > S.nuts)); };
 
     /* できごと帖。まだ見ていないものは、ヒントだけ */
     function book(area) {
@@ -77,10 +83,10 @@
     }
     function page(id) {
       const s = C.SCENE_BY_ID[id];
-      dialog(`<h2>${s.name}</h2><div class="scene mini" data-time="${s.time[0]}">${A.SCENES[s.area]}<div class="flock">${props(s.items)}${Object.entries(s.cast).map(([i, [[x, y, , left]]]) => `<div class="perch${left ? ' left' : ''}" style="${at([x, y])};width:${A.SPOTS[i][2]}%;z-index:${y}"><span class="face">${A.bird(i)}</span></div>`).join('')}</div></div>
+      dialog(`<h2>${s.name}</h2><div class="scene mini" data-time="${s.time[0]}">${A.SCENES[s.area]}<div class="flock">${props(s.items)}${Object.entries(s.cast).map(([i, [[x, y, , left]]]) => `<div class="perch${left ? ' left' : ''}" data-zone="${window.Flock.wetAt(i, x, y)}" style="${at([x, y])};width:${A.SPOTS[i][2]}%;z-index:${y}"><span class="face">${A.bird(i)}</span></div>`).join('')}</div></div>
         <p>${s.text}</p><p class="when">${s.items.map((i) => C.ITEM_BY_ID[i].name).join('・')}／${s.time.map((t) => C.DAY_NAME[t]).join('・')}／${S.scenes[id]}回</p><div class="acts"><button class="plain" data-act="book">帖にもどる</button>${close}</div>`);
     }
-    return { tick, toggle, panel, live, book, page, caption: () => (now && now.on ? `<b>できごと</b>${now.name}。${now.text.split('。')[0]}。` : ''), get key() { return S.yard.join() + '|' + Object.keys(S.scenes).length; } };
+    return { tick, toggle, panel, live, book, page, caption: () => (now && now.on ? `<b>できごと</b>${now.name}。${now.text.split('。')[0]}。` : ''), get key() { return S.own.length + S.yard.join() + '|' + Object.keys(S.scenes).length; } };
   }
   window.Yard = { create };
 })();
