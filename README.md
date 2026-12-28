@@ -34,6 +34,7 @@ GitHub Pages では Settings → Pages で「Deploy from a branch」、`main` / 
 | `puff.js` | おしくらことりの計算と絵 |
 | `voice.js` | 鳥の鳴き声（音の合成） |
 | `music.js` | BGM（楽譜と音の合成） |
+| `hatch.js` | たまごからうまれる場面（レア度ごとの演出） |
 | `ui.js` | 画面、操作、保存、音 |
 | `tools/version.js` | 読みこむファイルに版番号をつける |
 | `test/` | 計算部分のテスト（`node --test`） |

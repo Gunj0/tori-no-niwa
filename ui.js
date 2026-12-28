@@ -49,6 +49,26 @@
     } catch (e) { /* 音が出せなくても問題ない */ }
   }
 
+  /* たまごがかえる場面の音。ひびのたびに高くなり、割れるとレア度に応じた和音が鳴る */
+  function tones(list, vol) { // [何秒後, 高さHz, 長さ秒, すべらせる先Hz]
+    if (!S.sound) return; vol *= S.sound / C.VOLUME;
+    try {
+      audio();
+      for (const [at, f, len, to] of list) {
+        const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle';
+        o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + 0.02);
+      }
+    } catch (e) { /* 音が出せなくても問題ない */ }
+  }
+  const NOTE = [523, 659, 784, 1047, 1319, 1568, 2093], FANFARE = [[0, 2], [0, 1, 2], [0, 1, 2, 3], [0, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6]];
+  function hatchSound(kind, r) {
+    if (kind === 'beat') tones([[0, NOTE[r], 0.16], [0.07, NOTE[r + 1], 0.22]], 0.045);
+    else if (kind === 'hold') tones([[0, 196, r === 4 ? 1.1 : 0.8, r === 4 ? 1047 : 784]], 0.035);
+    else tones([...FANFARE[r].map((n, i) => [i * 0.08, NOTE[n], 0.35 + r * 0.08]), ...(r > 2 ? [0, 2, 3, 4].map((n) => [FANFARE[r].length * 0.08 + 0.06, NOTE[n], 1.1 + (r - 3) * 0.6]) : [])], r > 2 ? 0.032 : 0.04);
+  }
+
   /* ---- 小物 ---- */
   let toastT;
   function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
@@ -326,9 +346,12 @@
     nest(d) {
       const n = S.nests[d.i]; if (!n) return;
       if (n.left > 0) { n.left = Math.max(0, n.left - 1); chirp(2, 1, 0.02); return; }
-      const r = C.hatch(S, +d.i), s = C.BY_ID[r.id]; voice(r.id, 'song', 0.06, 0); save();
-      dialog(`<h2>${s.name}がうまれた！</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b>${r.isNew ? '・はじめての出会い' : ''}</p><div class="pop">${r.isNew ? '<span class="new">NEW</span>' : ''}${A.bird(r.id, 0)}</div>
-        <p>${r.stars ? `なかよしの印 <span class="stars-t">★${r.stars}</span>${r.stars >= C.STAR_MAX ? '（最大）' : ''} 木の実 +${r.stars * 25}%` : s.note}</p><div class="acts">${close}</div>`);
+      const egg = A.egg(C.EGG_BY_ID[n.egg]), r = C.hatch(S, +d.i), s = C.BY_ID[r.id]; save(); // 先に保存するので、場面のとちゅうで閉じても鳥はなくならない
+      window.Hatch.open({
+        host: $('hatch'), egg, r: s.r, sound: hatchSound, onShow: () => voice(r.id, 'song', 0.06, 0), bird: A.bird(r.id, 0),
+        head: `<h2>${s.name}がうまれた！</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b>${r.isNew ? '・はじめての出会い' : ''}</p>${r.isNew ? '<span class="new">NEW</span>' : ''}`,
+        foot: `<p>${r.stars ? `なかよしの印 <span class="stars-t">★${r.stars}</span>${r.stars >= C.STAR_MAX ? '（最大）' : ''} 木の実 +${r.stars * 25}%` : s.note}</p><div class="acts"><button class="buy wide">とじる</button></div>`,
+      });
     },
     feed(d) {
       const b = S.birds[d.id], a = b && C.stage(b.lv); if (!C.feed(S, d.id, want)) return;
@@ -378,7 +401,7 @@
   /* ---- 時間 ---- */
   function step() {
     const r = C.advance(S, Date.now());
-    if (r.elapsed > 120 && r.gained > 0 && !$('dlg').open && !$('play').open) {
+    if (r.elapsed > 120 && r.gained > 0 && !$('dlg').open && !$('play').open && !$('hatch').open) {
       const over = r.elapsed > C.offlineCap(S);
       dialog(`<h2>おかえりなさい</h2><p>${fmtTime(r.elapsed)}のあいだに、鳥たちが</p><p class="big">${A.NUT}${fmt(r.gained)}</p><p>の木の実を集めました。</p>${over ? `<p>集められるのは${C.offlineCap(S) / 3600}時間ぶんまで。「夜のあかり」でのばせます。</p>` : ''}<div class="acts">${close}</div>`);
     }
