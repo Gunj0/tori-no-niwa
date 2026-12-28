@@ -69,15 +69,16 @@
   const barSec = (id) => TRACKS[id].grid * 30 / TRACKS[id].bpm;
   function playBar(ac, out, id, n, t) { const e = 30 / TRACKS[id].bpm; for (const q of bar(id, n)) note(ac, out, q, t + q[1] * e, q[2] * e); }
 
-  /* 流す曲を決める。null なら止める。何度よんでもよく、よばれるたびに少し先の音まで用意する */
+  /* 流す曲を決める。null なら止める。何度よんでもよく、よばれるたびに少し先の音まで用意する。vol は音量の倍率 */
   const VOL = 0.055;
   let now = null;
-  function set(ac, id) {
+  function set(ac, id, vol = 1) {
     if (now && (now.id !== id || now.ac !== ac)) { // 前の曲は小さくして止める
       const { out, ac: a } = now, t = a.currentTime; out.gain.cancelScheduledValues(t); out.gain.setTargetAtTime(0, t, id === null ? 0.12 : 0.3); setTimeout(() => out.disconnect(), 2500); now = null;
     }
     if (id === null || !ac || ac.state !== 'running') return;
-    if (!now) { const out = ac.createGain(); out.gain.value = VOL; out.connect(ac.destination); now = { ac, id, out, n: 0, t: ac.currentTime + 0.5 }; }
+    if (!now) { const out = ac.createGain(); out.gain.value = VOL * vol; out.connect(ac.destination); now = { ac, id, out, vol, n: 0, t: ac.currentTime + 0.5 }; }
+    if (now.vol !== vol) { now.vol = vol; now.out.gain.setTargetAtTime(VOL * vol, ac.currentTime, 0.05); }
     if (now.t < ac.currentTime) now.t = ac.currentTime + 0.1; // 画面が止まっていて遅れたとき
     while (now.t < ac.currentTime + 1.5) { playBar(ac, now.out, now.id, now.n, now.t); now.t += barSec(now.id); now.n = (now.n + 1) % BARS; }
   }

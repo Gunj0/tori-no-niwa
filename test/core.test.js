@@ -105,3 +105,8 @@ test('庭以外はたまごが2つずつ。どの場所にも伝説の鳥が1種
 test('トキは庭の鳥。庭以外のえさ台は、どこも同じ値段', () => {
   assert.equal(C.areaOf(C.BY_ID.toki), 0); const s = C.newState(0); assert.equal(new Set(['feeder2', 'feeder3', 'feeder4', 'feeder5', 'feeder6'].map((f) => C.facCost(s, f))).size, 1);
 });
+test('音量は0〜100。オン・オフだけだったころの設定も引きつぐ', () => {
+  const load = (o) => { const s = C.sanitize({ v: 1, ...o }, 0); return [s.sound, s.bgm]; };
+  assert.deepEqual(load({}), [50, 50]); assert.deepEqual(load({ sound: false, bgm: true }), [0, 50]);
+  assert.deepEqual(load({ sound: 0, bgm: 73 }), [0, 73]); assert.deepEqual(load({ sound: 999, bgm: -5 }), [100, 0]);
+});

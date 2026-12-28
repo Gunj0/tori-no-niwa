@@ -131,6 +131,7 @@
 
   const YOUNG = 5, ADULT = 15, STAR_MAX = 20;
 
+  const VOLUME = 50; // 音量のはじめの値
   function newState(now) {
     return {
       v: 1, nuts: 0, totalEarned: 0,
@@ -144,7 +145,7 @@
       keep: 0,              // 自動ごはんが使わずに残しておく、ミニゲームのごほうび
       full: {},             // id -> なでた回数（ごきげんのゲージが満ちた回数）
       areaSeen: 1,          // 開いた知らせを見た場所の数（1は庭だけ）
-      auto: false, sound: true, bgm: true, last: now,
+      auto: false, sound: VOLUME, bgm: VOLUME, last: now, // sound（鳥の声）と bgm は音量。0〜100
     };
   }
 
@@ -171,7 +172,7 @@
       .map((n) => { const total = num(n.total, 3600) || EGG_BY_ID[n.egg].time; return { egg: n.egg, total, left: num(n.left, total) }; });
     const pl = obj(raw.play);
     for (const p of PLAYS) s.play.best[p.id] = int(obj(pl.best)[p.id], 1e9);
-    s.keep = num(raw.keep, s.nuts); s.areaSeen = Math.max(1, int(raw.areaSeen, AREAS.length) || (raw.seaSeen === true ? 2 : 1)); s.auto = raw.auto === true; s.sound = raw.sound !== false; s.bgm = raw.bgm !== false;
+    s.keep = num(raw.keep, s.nuts); s.areaSeen = Math.max(1, int(raw.areaSeen, AREAS.length) || (raw.seaSeen === true ? 2 : 1)); s.auto = raw.auto === true; for (const k of ['sound', 'bgm']) s[k] = typeof raw[k] === 'number' ? int(raw[k], 100) : raw[k] === false ? 0 : VOLUME; // 前はオン・オフだけだった
     s.last = num(raw.last) || now;
     return s;
   }
@@ -311,7 +312,7 @@
     return h ? `${h}時間${m}分` : m ? `${m}分${s}秒` : `${s}秒`;
   }
 
-  const Core = { RARITY, AREAS, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
+  const Core = { VOLUME, RARITY, AREAS, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
     stars, stage, birdRate, rate, tapValue, petValue, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
     PLAYS, PLAY_BY_ID, playOpen, playEnd, offlineCap, advance, DAY_SEC, dayPhase, fmt, fmtTime, legendReady };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;

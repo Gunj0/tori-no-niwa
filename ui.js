@@ -24,7 +24,7 @@
   /* 鳥の声。mood: call（短い声） song（さえずり） chip（ひと声）。鳴き声のカナを返す */
   function voice(id, mood = 'call', vol = 0.06, stage = S.birds[id] ? C.stage(S.birds[id].lv) : 2) {
     const v = window.Voice.pick(id, mood, stage);
-    if (S.sound) try { window.Voice.play(audio(), v, vol); } catch (e) { /* 音が出せなくても問題ない */ }
+    if (S.sound) try { window.Voice.play(audio(), v, vol * S.sound / C.VOLUME); } catch (e) { /* 音が出せなくても問題ない */ }
     return v.name;
   }
   /* BGM。ブラウザの決まりで、画面に一度さわるまでは音を出せない */
@@ -32,12 +32,12 @@
   function bgm() {
     if (!woke) return;
     const on = S.bgm && !document.hidden;
-    try { if (on) audio(); window.Music.set(ac, on ? ($('play').open ? 'play' : String(area)) : null); } catch (e) { /* 音が出せなくても問題ない */ }
+    try { if (on) audio(); window.Music.set(ac, on ? ($('play').open ? 'play' : String(area)) : null, S.bgm / C.VOLUME); } catch (e) { /* 音が出せなくても問題ない */ }
   }
   for (const t of ['pointerup', 'keydown']) document.addEventListener(t, () => { if (!woke) { woke = true; bgm(); } }, true);
   /* 知らせの音 */
   function chirp(seed, n = 2, vol = 0.05) {
-    if (!S.sound) return;
+    if (!S.sound) return; vol *= S.sound / C.VOLUME;
     try {
       audio();
       for (let i = 0; i < n; i++) {
@@ -250,7 +250,7 @@
   /* ---- 設定・ずかん ---- */
   function settings() {
     dialog(`<h2>設定</h2><p>進みぐあいは、このブラウザに自動で保存されます。</p>
-      <div class="acts"><button class="plain" data-act="bgm">BGM：${S.bgm ? 'オン' : 'オフ'}</button><button class="plain" data-act="sound">鳴き声：${S.sound ? 'オン' : 'オフ'}</button></div>
+      ${[['bgm', 'BGM'], ['sound', '鳥の声']].map(([k, n]) => `<label class="vol"><span>${n}</span><input type="range" min="0" max="100" step="1" value="${S[k]}" data-vol="${k}"><output>${S[k]}</output></label>`).join('')}
       <label>ほかの端末へうつすときは、このコードを貼りつけて読みこみます<textarea id="code" spellcheck="false"></textarea></label>
       <div class="acts"><button class="plain" data-act="copy">いまのデータをコピー</button><button class="plain" data-act="import">貼りつけたデータを読みこむ</button>
       <button class="plain danger" data-act="reset">最初からやりなおす</button>${close}</div>`);
@@ -339,12 +339,10 @@
     },
     listen(d, b) { // 短い声とさえずりを、順番に全部きける
       const V = window.Voice.VOICES[d.id], all = [...V.call, ...V.song], i = (+b.dataset.i || 0) % all.length; b.dataset.i = i + 1;
-      b.textContent = `♪ ${all[i][0]}（${i + 1}/${all.length}）${S.sound ? '' : '　※鳴き声がオフです'}`;
-      if (S.sound) try { window.Voice.play(audio(), { notes: all[i][1], tone: 1 }, 0.08); } catch (e) { /* 音が出せなくても問題ない */ }
+      b.textContent = `♪ ${all[i][0]}（${i + 1}/${all.length}）${S.sound ? '' : '　※鳥の声の音量が0です'}`;
+      if (S.sound) try { window.Voice.play(audio(), { notes: all[i][1], tone: 1 }, 0.08 * S.sound / C.VOLUME); } catch (e) { /* 音が出せなくても問題ない */ }
     },
     settings,
-    bgm(d, b) { S.bgm = !S.bgm; b.textContent = `BGM：${S.bgm ? 'オン' : 'オフ'}`; bgm(); save(); },
-    sound(d, b) { S.sound = !S.sound; b.textContent = `鳴き声：${S.sound ? 'オン' : 'オフ'}`; chirp(1); },
     copy() {
       const t = $('code'); t.value = btoa(JSON.stringify(S)); t.select();
       (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast('コピーしました'), () => toast('コードを選択しました。手動でコピーしてください'));
@@ -363,6 +361,10 @@
     const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     ACT[b.dataset.act](b.dataset, b); render();
   });
+
+  /* 音量のバー。動かしているあいだもBGMの大きさが変わり、鳥の声は指をはなすと試しに鳴く */
+  $('dlg').addEventListener('input', (e) => { const k = e.target.dataset.vol; if (!k) return; S[k] = +e.target.value; e.target.nextElementSibling.textContent = S[k]; if (k === 'bgm') bgm(); });
+  $('dlg').addEventListener('change', (e) => { const k = e.target.dataset.vol; if (!k) return; save(); if (k === 'sound') voice(Object.keys(S.birds)[0] || 'suzume', 'call', 0.06, 2); });
 
   /* ---- 時間 ---- */
   function step() {
