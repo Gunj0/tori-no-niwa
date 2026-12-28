@@ -91,7 +91,7 @@ test('ゲーム内の1日は6分で、朝・昼・夕・夜がめぐる', () => 
 });
 test('庭以外の場所の、はじめのたまごは同じ値段', () => {
   const s = C.newState(0);
-  for (const n of [0, 5]) { const c = ['shio', 'numa', 'yuki', 'minami'].map((id) => { s.bought[id] = n; return C.eggCost(s, id); }); assert.equal(new Set(c).size, 1); }
+  for (const n of [0, 5]) { const c = ['shio', 'numa', 'yuki', 'minami', 'watage'].map((id) => { s.bought[id] = n; return C.eggCost(s, id); }); assert.equal(new Set(c).size, 1); }
 });
 test('庭以外はたまごが2つずつ。どの場所にも伝説の鳥が1種いて、その場所の鳥がそろうと生まれる', () => {
   C.AREAS.forEach((x, a) => {
@@ -103,5 +103,5 @@ test('庭以外はたまごが2つずつ。どの場所にも伝説の鳥が1種
   });
 });
 test('トキは庭の鳥。庭以外のえさ台は、どこも同じ値段', () => {
-  assert.equal(C.areaOf(C.BY_ID.toki), 0); const s = C.newState(0); assert.equal(new Set(['feeder2', 'feeder3', 'feeder4', 'feeder5'].map((f) => C.facCost(s, f))).size, 1);
+  assert.equal(C.areaOf(C.BY_ID.toki), 0); const s = C.newState(0); assert.equal(new Set(['feeder2', 'feeder3', 'feeder4', 'feeder5', 'feeder6'].map((f) => C.facCost(s, f))).size, 1);
 });

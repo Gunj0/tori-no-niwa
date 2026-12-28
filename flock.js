@@ -40,8 +40,15 @@
     gajuLow: (r) => [between(r, 370, 620), 346],
     leafB: (r) => [between(r, 90, 560), between(r, 490, 506)],
     leafF: (r) => [between(r, 80, 480), between(r, 560, 588)],
+    // ことりのへや
+    bar: (r) => [between(r, 110, 400), 212],
+    sill: (r) => [between(r, 110, 400), 350],
+    shelf: (r) => [between(r, 540, 725), 230],
+    chest: (r) => [between(r, 580, 750), 356],
+    rugB: (r) => [between(r, 90, 560), between(r, 490, 506)],
+    rugF: (r) => [between(r, 80, 480), between(r, 560, 588)],
   };
-  const TREE = ['up', 'low'], GROUND = ['back', 'front', 'shore', 'sand', 'plank', 'bank', 'snowB', 'snowF', 'leafB', 'leafF'], WATER = ['pond', 'wave', 'lake'];
+  const TREE = ['up', 'low'], GROUND = ['back', 'front', 'shore', 'sand', 'plank', 'bank', 'snowB', 'snowF', 'leafB', 'leafF', 'rugB', 'rugF'], WATER = ['pond', 'wave', 'lake'];
   const HABITAT = {
     suzume: [...TREE, ...GROUND], mejiro: TREE, shijukara: [...TREE, 'back'], tsubame: [...TREE, 'twig'], uguisu: TREE,
     yamagara: [...TREE, 'back'], sekirei: GROUND, ruribitaki: [...TREE, 'back'], kawasemi: ['low'], shimaenaga: TREE,
@@ -51,6 +58,8 @@
     magamo: ['lake', 'lake', 'bank'], kaitsuburi: ['lake'], yoshikiri: ['reed', 'snag'], ooban: ['lake', 'bank'], ohakucho: ['lake', 'lake', 'bank'], kounotori: ['plank', 'bank'], aosagibi: ['lake', 'bank', 'plank'], tageri: ['bank', 'plank'], seitakashigi: ['lake', 'bank'], manazuru: ['plank', 'bank', 'lake'],
     uso: ['firUp', 'firLow', 'snowB'], hoshigarasu: ['firUp', 'ridge', 'snowB'], kikuitadaki: ['firUp', 'firLow'], ginzanmashiko: ['firLow', 'ridge', 'snowF'], kumagera: ['firUp', 'firLow'], shirofukuro: ['ridge', 'snowF'], kankucho: ['firUp', 'firLow', 'snowB'], iwahibari: ['ridge', 'snowB', 'snowF'], benihiwa: ['firLow', 'firUp', 'snowF'], oowashi: ['ridge', 'firUp'],
     shirogashira: ['gajuUp', 'gajuLow', 'leafB'], kinbato: ['leafB', 'leafF', 'gajuLow'], akahige: ['gajuLow', 'leafB'], akashobin: ['gajuUp', 'gajuLow'], rurikakesu: ['gajuUp', 'gajuLow', 'leafF'], yanbarukuina: ['leafB', 'leafF'], rokku: ['gajuUp', 'leafB', 'leafF'], shiroharakuina: ['leafB', 'leafF'], sankocho: ['gajuUp', 'gajuLow'], kanmuriwashi: ['gajuUp', 'gajuLow'],
+    sekisei: ['bar', 'sill', 'shelf', 'rugB'], buncho: ['bar', 'sill', 'rugB', 'rugF'], jushimatsu: ['sill', 'shelf', 'rugF'], kinkacho: ['bar', 'sill', 'rugF'], kanaria: ['bar', 'shelf', 'sill'], kozakura: ['bar', 'shelf', 'chest'],
+    okame: ['bar', 'chest', 'rugB'], kyukancho: ['chest', 'shelf', 'rugB'], yomu: ['chest', 'bar', 'rugF'], kibatan: ['chest', 'shelf', 'rugB'], aoitori: ['bar', 'sill', 'chest'],
   };
 
   /* 幅は庭の幅に対する%。横に4割ほど重なるまでは許す */

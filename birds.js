@@ -189,6 +189,31 @@
       under: `${pa('M60 22C50 10 38 8 28 14C36 16 42 22 48 34Z', INK)}<path d="M36 14l8 8M44 12l6 9" stroke="#fff" stroke-width="2.4"/>`, inside: [[54, 66], [64, 62], [74, 66], [58, 76], [69, 75], [80, 76], [52, 86], [64, 86], [75, 86]].map(([x, y]) => el(x, y, 2.3, 2.3, '#fff')).join(''),
       over: `${pa('M74 32C80 30 86 32 89 35L86 45L76 46Z', '#f2c535')}<path d="M58 30L74 33" stroke="#33281f" stroke-width="3.4" stroke-linecap="round"/>`, beakD: 'M78 33C89 32 96 39 92 50C88 45 84 46 78 46Z', beak: '#3a3d40' }),
 
+    /* ことりのへや。インコはくちばしが丸くまがる */
+    sekisei: () => song({ back: '#6fc043', belly: '#7fce4e', wing: '#d9cf3e', tail: 'long', tailC: '#2b5f9e', leg: '#9aa3b5',
+      inside: pa('M30 8H90V52C74 60 58 56 48 46Z', '#f7e04a') + '<path d="M40 40Q48 34 52 24M36 48Q48 42 56 30M36 56Q46 52 52 44" stroke="#3a3c2c" stroke-width="2.6" fill="none"/>' + el(72, 53, 4.6, 3.6, '#5a5fc0') + el(80, 56, 2, 2, INK) + el(64, 56, 2, 2, INK),
+      over: `<path d="M50 59L44 64M42 62L36 69M54 65L46 71M40 71L30 72" stroke="#3a3c2c" stroke-width="3" stroke-linecap="round"/>${el(79, 34, 3.6, 2.8, '#4a7fd0')}`, beakD: 'M77 35C86 33 90 40 85 49C83 45 81 46 77 46Z', beak: '#e6b84a' }),
+    buncho: () => song({ back: '#8b98a6', belly: '#d9a9a2', wing: '#78858f', tail: 'mid', tailC: INK, leg: '#eba199',
+      inside: el(70, 60, 20, 8, '#8b98a6') + pa('M34 44C44 48 62 58 86 52V8H30Z', INK) + el(66, 47, 12, 7.5, '#fff'), over: '<circle cx="69" cy="37" r="5.4" fill="#e2574c"/>', beakD: 'M77 31C88 32 95 38 97 43C90 47 84 48 77 48Z', beak: '#ea6a62' }),
+    jushimatsu: () => song({ back: '#fbf6ec', belly: '#fffdf8', wing: '#8a5f43', tail: 'mid', tailC: '#6b4632', leg: '#d9a08f',
+      inside: pa('M40 34C48 16 70 12 84 26L80 34C68 32 56 38 48 50Z', '#8a5f43') + el(46, 60, 12, 10, '#a87a59') + el(74, 58, 9, 6, '#b98d6c'), over: `<path d="${BODY}" fill="none" stroke="#e4d8c4" stroke-width="1.4"/>`, beakD: 'M78 33C87 34 92 39 93 43C88 46 83 47 78 46Z', beak: '#c9bcc0' }),
+    kinkacho: () => song({ back: '#98a0a6', belly: '#fbf8f0', wing: '#7d7772', tail: 'mid', tailC: INK, leg: '#e8894a',
+      inside: el(70, 58, 18, 9, '#c3c8cb') + '<path d="M56 54Q70 60 86 54M56 59Q70 65 86 59" stroke="#3a4144" stroke-width="1.8" fill="none"/>' + pa('M56 66Q70 72 86 65V60Q70 66 56 61Z', INK) + el(60, 45, 8.5, 7, '#e8812e') + pa('M72 40L77 40L77 54L73 53Z', '#fff') + '<path d="M72 40V53M77.5 42V54" stroke="#26312f" stroke-width="2"/>' + el(46, 82, 14, 8, '#b0592c') + [[38, 80], [45, 84], [52, 80], [54, 87]].map(([x, y]) => el(x, y, 1.8, 1.8, '#fff')).join(''),
+      over: '<path d="M22 65L25 73M15 68L18 76M8 71L11 78" stroke="#fff" stroke-width="2.6"/>', beakD: 'M78 32C87 33 93 38 95 43C89 46 84 47 78 47Z', beak: '#e5482f' }),
+    kanaria: () => song({ back: '#f6cf2e', belly: '#fbe36a', wing: '#e6b51f', bar: '#fff3b8', tail: 'fork', tailC: '#e0ad1c', leg: '#e0a090', beakD: 'M79 35L91 41L79 46Z', beak: '#efc3a4' }),
+    kozakura: () => song({ back: '#5fb445', belly: '#8acb55', wing: '#3f9a3e', tail: 'short', tailC: '#3a8fc0', leg: '#a3a6a8',
+      inside: pa('M60 12C76 12 88 24 88 44V58C74 64 60 58 58 46C58 34 56 24 60 12Z', '#f08a74') + pa('M58 14C72 12 84 20 88 32C76 26 66 26 58 30Z', '#e4452f') + el(34, 66, 10, 8, '#4aa8d8'), over: '<circle cx="69" cy="37" r="5.4" fill="#fbeee4"/>', beakD: 'M77 32C88 30 94 38 89 51C86 46 83 47 77 47Z', beak: '#ecdcb0' }),
+    okame: () => song({ back: '#a3a8ab', belly: '#b6babc', wing: '#868c90', bar: '#fff', tail: 'long', tailC: '#73797d', leg: '#7a7472',
+      under: '<g fill="none" stroke="#f3dc55" stroke-width="4.6" stroke-linecap="round"><path d="M64 20C60 8 52 0 42 -4"/><path d="M58 21C54 11 46 5 36 3"/><path d="M53 24C48 16 42 12 34 11"/></g>',
+      inside: pa('M50 8H90V50C76 56 62 54 54 44C50 34 48 20 50 8Z', '#f7e673') + el(63, 48, 7.4, 6.4, '#ee7a35'), beakD: 'M77 34C86 32 90 40 86 49C83 45 81 46 77 46Z', beak: '#8e8f92' }),
+    kyukancho: () => song({ back: '#25233a', belly: '#2d2b47', wing: '#1c1b2c', bar: '#fff', tail: 'short', tailC: '#1c1b2c', leg: '#f0b52c',
+      inside: '<path d="M52 24C56 30 58 38 56 46" stroke="#5a4f8f" stroke-width="4" fill="none"/>', over: '<circle cx="69" cy="37" r="5.4" fill="#8478b8"/><path d="M71 45C62 50 54 46 47 36" stroke="#f5c431" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M57 48C55 53 51 54 48 51" stroke="#f5c431" stroke-width="5" stroke-linecap="round" fill="none"/>', beakD: 'M77 33C88 33 97 38 101 44C94 47 86 48 77 47Z', beak: '#f08a2c' }),
+    yomu: () => song({ back: '#8c949b', belly: '#aab1b6', wing: '#6d757c', tail: 'mid', tailC: '#d8322b', leg: '#6d7276',
+      inside: el(72, 38, 13, 11, '#f0f1f0') + '<path d="M54 60q5 5 10 0t10 0t10 0M46 68q5 5 10 0t10 0t10 0t10 0M50 76q5 5 10 0t10 0t10 0M46 30q4 5 8 0M42 40q5 5 10 0M40 50q5 5 10 0t10 2" stroke="#dfe3e5" stroke-width="2.2" fill="none"/>', over: '<circle cx="69" cy="37" r="5.4" fill="#f3e39a"/>', beakD: 'M77 30C88 30 97 38 92 54C86 46 83 47 77 47Z', beak: '#2b2e31' }),
+    kibatan: () => song({ back: '#fff', belly: '#fff', wing: '#eef1f2', tail: 'short', tailC: '#f6efc0', leg: '#6d7276',
+      under: '<g fill="none" stroke="#f6cf2e" stroke-width="6" stroke-linecap="round"><path d="M66 20C62 6 52 -4 38 -8"/><path d="M60 21C54 10 44 3 31 1"/><path d="M54 24C48 16 40 11 29 11"/></g>',
+      inside: el(60, 48, 8, 6, '#fbf0b0'), over: `<path d="${BODY}" fill="none" stroke="#cfdae2" stroke-width="1.5"/>`, beakD: 'M77 29C92 27 99 38 93 55C88 47 84 48 77 48Z', beak: '#34383b' }),
+
     /* 伝説の鳥 */
     seiei: () => song({ back: '#2f5d86', belly: '#dfeef2', wing: '#1f8f97', bar: '#ffe9a8', tail: 'mid', tailC: '#1c6f86', leg: '#e0432f',
       under: '<g fill="none" stroke-linecap="round" stroke-width="5"><path d="M30 70C12 66 2 56 -8 56" stroke="#1f8f97"/><path d="M30 74C12 80 0 78 -12 74" stroke="#2f5d86"/></g><path d="M-8 50C-2 54 -2 60 -8 62C-16 60 -16 52 -8 50ZM-12 68C-6 71 -6 77 -12 80C-20 77 -20 71 -12 68Z" fill="#ffd257"/>',
@@ -201,6 +226,10 @@
       under: '<g fill="none" stroke-linecap="round" stroke-width="5"><path d="M30 68C10 66 0 58 -10 48" stroke="#b9dcf5"/><path d="M30 74C12 84 0 90 -12 92" stroke="#9a9be0"/></g>',
       inside: el(66, 46, 16, 9, '#f4fbff') + '<path d="M66 62v16M59 66l14 8M73 66l-14 8" stroke="#8fbfe8" stroke-width="2.6" stroke-linecap="round"/>',
       over: `${pa('M54 21L40 4L60 14L58 -4L68 13L76 0L74 20Z', '#d5efff')}<path d="M48 11L57 19M59 3L63 18M74 7L70 19" stroke="#8fbfe8" stroke-width="1.6"/>${pa('M-10 41L-4 48L-10 55L-16 48ZM-12 85L-6 92L-12 99L-18 92Z', '#e9f8ff')}`, beakD: 'M79 36L91 41L79 45Z', beak: '#4c5f94' }),
+    aoitori: () => `<circle cx="54" cy="54" r="50" fill="#a9d8ff" fill-opacity=".2"/>` + song({ back: '#2f7fe0', belly: '#bfe3ff', wing: '#1f5fc4', bar: '#fff3b0', tail: 'mid', tailC: '#1f5fc4', leg: '#7a86b0',
+      under: '<g fill="none" stroke-linecap="round" stroke-width="5"><path d="M30 68C12 66 -2 56 -8 42C-10 34 0 32 1 40" stroke="#5aa8f5"/><path d="M30 74C12 82 -4 80 -12 70C-16 62 -6 58 -3 66" stroke="#2f7fe0"/></g>',
+      inside: el(74, 50, 9, 6, '#dff1ff') + '<path d="M56 68q5 5 10 0t10 0t10 0M54 78q5 5 10 0t10 0t10 0" stroke="#7dbdf5" stroke-width="2.4" fill="none"/>',
+      over: '<g fill="none" stroke-width="4" stroke-linecap="round"><path d="M60 19C56 8 48 4 42 8" stroke="#5aa8f5"/><path d="M66 18C66 6 58 -2 50 0" stroke="#2f7fe0"/></g><path d="M94 14l3 7l7 3l-7 3l-3 7l-3 -7l-7 -3l7 -3ZM12 22l2 5l5 2l-5 2l-2 5l-2 -5l-5 -2l5 -2ZM98 70l2 5l5 2l-5 2l-2 5l-2 -5l-5 -2l5 -2Z" fill="#ffe27a"/>', beakD: 'M79 36L91 41L79 45Z', beak: '#f2b63c' }),
     rokku: () => song({ back: '#8f3f2a', belly: '#e0a052', wing: '#5f2a22', bar: '#f4c452', tail: 'mid', tailC: '#5f2a22', leg: '#f0b72f',
       inside: pa('M34 48C38 28 50 14 66 14C58 30 56 46 44 60Z', '#f0b840') + '<path d="M52 62q5 5 10 0t10 0t10 0M48 71q5 5 10 0t10 0t10 0t10 0M50 80q5 5 10 0t10 0t10 0" stroke="#b56a2e" stroke-width="2.6" fill="none"/>', beakD: 'M77 31C92 28 101 38 97 53C92 46 86 46 77 46Z', beak: '#3d3431',
       over: `${pa('M77 31C82 29 87 30 90 33L87 45L77 46Z', '#f4c03a')}<path d="M58 29L76 33" stroke="#4a1f18" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke-width="5" stroke-linecap="round"><path d="M54 21C46 14 40 13 33 15" stroke="#c9502f"/><path d="M58 19C52 9 46 6 38 5" stroke="#f0b840"/><path d="M64 18C61 8 57 3 50 -1" stroke="#c9502f"/></g>` }),
@@ -218,7 +247,9 @@
     shirogashira: ['#a2a68c', '#f1efe2'], kinbato: ['#9a7a66', '#dcc4b0'], akahige: ['#c08a62', '#f0dcc4'], akashobin: ['#d08a64', '#f6d2a8'], rurikakesu: ['#6f6a90', '#c99a88'], yanbarukuina: ['#33343a', '#6d6e74'],
     seiei: ['#7fb3c4', '#eef6f4'], aosagibi: ['#9fdcf2', '#f0fcff'], kankucho: ['#b9d6f0', '#fff'], rokku: ['#c98a5a', '#f6dca8'],
     yurikamome: ['#c4b497', '#f3ead8'], koajisashi: ['#d2c09c', '#fbf6ea'], ahoudori: ['#6b5d54', '#a09084'], tageri: ['#a58a5e', '#fff'], seitakashigi: ['#c0ab88', '#fff'], manazuru: ['#c79a68', '#f0dcb8'],
-    iwahibari: ['#9a8a7c', '#d8c4b0'], benihiwa: ['#b39c86', '#f0e2d4'], oowashi: ['#cfc9c2', '#eeebe6'], shiroharakuina: ['#2e3234', '#5a5f62'], sankocho: ['#7d6470', '#f0e8e4'], kanmuriwashi: ['#d8cbb8', '#fbf5ea'] };
+    iwahibari: ['#9a8a7c', '#d8c4b0'], benihiwa: ['#b39c86', '#f0e2d4'], oowashi: ['#cfc9c2', '#eeebe6'], shiroharakuina: ['#2e3234', '#5a5f62'], sankocho: ['#7d6470', '#f0e8e4'], kanmuriwashi: ['#d8cbb8', '#fbf5ea'],
+    sekisei: ['#a5cf6a', '#f0eca0'], buncho: ['#a59c98', '#ecdcd4'], jushimatsu: ['#c9a88c', '#fbf4e8'], kinkacho: ['#a8a39c', '#f2ece0'], kanaria: ['#f2d766', '#fdf3bc'], kozakura: ['#8fc070', '#f2c8a8'],
+    okame: ['#d6d3b4', '#f7efa8'], kyukancho: ['#4c4a5c', '#86849a'], yomu: ['#b3b8bc', '#e6e8e9'], kibatan: ['#f2ecc8', '#fffdf0'], aoitori: ['#8fc4f5', '#eaf6ff'] };
   function chick(id) {
     const [a, b] = CHICK[id];
     return `${legs('#d99a4a', 88)}${pa('M26 72L14 70L20 80Z', a)}
@@ -238,7 +269,8 @@
     shirogashira: ['#8f9a4c'], kinbato: ['#1f8a52'], akahige: ['#a94d1f'], akashobin: ['#b8402a'], rurikakesu: ['#26409a'], yanbarukuina: ['#5f5a3a'],
     seiei: ['#1f8f97'], aosagibi: ['#4aa9e0', -8, 0], kankucho: ['#5b8fd0'], rokku: ['#5f2a22'],
     yurikamome: ['#b4c0cb'], koajisashi: ['#a3b1bd'], ahoudori: ['#33383d'], tageri: ['#27594a'], seitakashigi: ['#26312f', -8, -8], manazuru: ['#7d8996', -6, 2],
-    iwahibari: ['#6b4a35'], benihiwa: ['#6d5a4b'], oowashi: ['#2b2320'], shiroharakuina: ['#3e474d'], sankocho: ['#4b2f3a'], kanmuriwashi: ['#4b382c'] };
+    iwahibari: ['#6b4a35'], benihiwa: ['#6d5a4b'], oowashi: ['#2b2320'], shiroharakuina: ['#3e474d'], sankocho: ['#4b2f3a'], kanmuriwashi: ['#4b382c'],
+    sekisei: ['#d9cf3e'], buncho: ['#78858f'], jushimatsu: ['#8a5f43'], kinkacho: ['#7d7772'], kanaria: ['#e6b51f'], kozakura: ['#3f9a3e'], okame: ['#868c90'], kyukancho: ['#1c1b2c'], yomu: ['#6d757c'], kibatan: ['#eef1f2'], aoitori: ['#1f5fc4'] };
   const flap = (id) => { const [c, x = 0, y = 0] = FLAP[id]; return `<g transform="translate(${x} ${y})"><path class="flap" d="M60 56C58 32 42 8 12 -2C6 18 14 46 38 62Z" fill="${c}"/></g>`; };
 
   // フクロウは正面向きなので、体の後ろに左右の翼を広げる
@@ -266,8 +298,9 @@
   const acorn = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${pa('M-4 0C-4 5 -1 8 0 8.5C1 8 4 5 4 0Z', '#c67a35')}${pa('M-5 0C-5 -4 -3 -5 0 -5S5 -4 5 0Z', '#6f4a2a')}</g>`;
   const fish = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${pa('M-9 0C-5 -6 4 -6 8 0C4 6 -5 6 -9 0Z', '#7fa9c4')}${pa('M6 0L13 -5V5Z', '#5f8ba8')}<circle cx="-5" cy="-1" r="1.1" fill="${INK}"/></g>`;
   const berry = (c) => (x, y, s = 1) => `<circle cx="${x}" cy="${y}" r="${4.6 * s}" fill="${c}"/><circle cx="${x - 1.4 * s}" cy="${y - 1.4 * s}" r="${1.3 * s}" fill="#fff" fill-opacity=".7"/>`;
+  const millet = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s}) rotate(28)">${[[0, -7], [-2.6, -3], [2.6, -3], [-2.8, 1.4], [2.8, 1.4], [0, 5], [0, -1]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.9" fill="#e9bf55" stroke="#c4933a" stroke-width=".7"/>`).join('')}</g>`;
   /* 場所ごとに、屋根の色とのせる物がちがう */
-  const FEEDER = [['#a8483a', '#c25b48', acorn], ['#2c668f', '#4a90bf', fish], ['#4f7040', '#6f9455', fish], ['#cddbe6', '#f3f8fc', berry('#cf3f3a')], ['#c9742c', '#eda03f', berry('#f0a02c')]];
+  const FEEDER = [['#a8483a', '#c25b48', acorn], ['#2c668f', '#4a90bf', fish], ['#4f7040', '#6f9455', fish], ['#cddbe6', '#f3f8fc', berry('#cf3f3a')], ['#c9742c', '#eda03f', berry('#f0a02c')], ['#cf7f8f', '#efaab5', millet]];
   function feeder(st, area = 0) {
     const [r1, r2, food] = FEEDER[area], sea = food === fish;
     const roof = `${pa('M20 45H25V84H20ZM75 45H80V84H75Z', '#8d6238')}${pa('M50 14L98 44L92 50H8L2 44Z', r1)}${pa('M50 14L98 44H2Z', r2)}
@@ -357,6 +390,23 @@
     <path class="crack" d="M690 200C684 300 700 420 684 560M730 220C740 330 726 440 748 580"/>${leaf(560, 100, 66, 'l1')}${leaf(650, 60, 92, 'l1')}${leaf(760, 80, 90, 'l1')}${leaf(470, 132, 46, 'l1')}${leaf(610, 130, 46, 'l2')}${leaf(710, 130, 54, 'l2')}${leaf(520, 80, 40, 'l2')}${leaf(326, 206, 20, 'l2')}${leaf(364, 340, 18, 'l2')}
     ${[[40, 560], [300, 470], [520, 566]].map(([x, y]) => `<path d="M${x} ${y}q-34 -34 -62 -26q30 4 62 26ZM${x} ${y}q-10 -44 -34 -58q22 24 34 58ZM${x} ${y}q14 -44 38 -54q-24 22 -38 54ZM${x} ${y}q34 -30 60 -18q-32 0 -60 18Z" class="l1"/>`).join('')}${hibiscus(26, 536)}${hibiscus(330, 462)}${hibiscus(508, 590)}`);
 
+  const bulbs = Array.from({ length: 11 }, (_, i) => { const x = 40 + i * 72, t = (x % 260) / 260; return [x, 84 + 64 * t * (1 - t)]; });
+  /* ことりのへや：窓の外に空が見える。窓は壁の絵にあけた穴 */
+  const ROOM = wrap(`${cloud(120, 150, 0.7)}${cloud(300, 200, 0.5)}<path class="hill1" d="M90 300C170 262 260 268 420 290V350H90Z"/><path class="hill2" d="M90 322C200 300 320 306 420 316V350H90Z"/>${leaf(130, 316, 26, 'l1')}${leaf(388, 318, 30, 'l2')}
+    <path class="wall" fill-rule="evenodd" d="M0 0H800V450H0ZM110 104V336H400V104Z"/>
+    <g class="wall-dot">${Array.from({ length: 40 }, (_, i) => [440 + (i % 8) * 48 + (i >> 3) % 2 * 24, 90 + (i >> 3) * 72]).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4"/>`).join('')}</g>
+    <path d="M110 104H400V336H110ZM255 104V336M110 220H400" class="frame"/>
+    <path class="cloth" d="M66 92H142C146 190 128 270 92 330C84 338 70 338 62 332ZM444 92H368C364 190 382 270 418 330C426 338 440 338 448 332Z"/><path class="crack" d="M84 100C86 190 82 260 76 326M112 100C112 180 104 250 88 316M426 100C424 190 428 260 434 326M398 100C398 180 406 250 422 316"/>
+    <path class="wood2" d="M50 84H460V94H50Z"/><path class="wood1" d="M76 346H434V360H76Z"/><path class="wood2" d="M76 356H434V362H76Z"/>
+    <path d="M84 0V210M426 0V210" stroke="#b99a6a" stroke-width="4"/><path class="wood1" d="M66 208H444V219H66Z"/><path class="wood2" d="M66 215H444V219H66Z"/>
+    <path class="wood2" d="M530 238L530 266L548 238ZM744 238V266L726 238Z"/><path class="wood1" d="M500 226H790V238H500Z"/>
+    <path d="M758 190H790L784 226H764Z" fill="#c9744f"/><path class="stem" d="M774 192C750 176 744 196 746 240M776 190C790 170 800 200 796 262"/>${[[746, 200], [745, 222], [747, 246], [796, 214], [798, 240], [795, 266], [768, 178], [784, 174]].map(([x, y], i) => leaf(x, y, 9, i % 2 ? 'l1' : 'l2')).join('')}
+    <path class="floor" d="M0 440H800V600H0Z"/><path class="crack" d="M0 478H800M0 522H800M0 568H800M150 440V478M420 440V478M690 440V478M60 478V522M560 478V522M250 522V568M720 522V568"/><path class="frame-fill" d="M0 428H800V442H0Z"/>
+    <path class="wood2" d="M566 466H586V482H566ZM756 466H776V482H756Z"/><path class="wood1" d="M556 356H786V468H556Z"/><path class="wood2" d="M546 350H796V362H546Z"/><path class="crack" d="M568 372H774V410H568ZM568 418H774V458H568Z"/><circle cx="671" cy="391" r="6" fill="#f0d9a0"/><circle cx="671" cy="438" r="6" fill="#f0d9a0"/>
+    <ellipse class="cloth" cx="290" cy="540" rx="270" ry="52"/><ellipse cx="290" cy="540" rx="244" ry="42" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-dasharray="14 10"/>
+    <g transform="translate(40 560)"><circle r="20" fill="#f2b33d"/><path d="M-20 0C-8 -8 8 -8 20 0M0 -20C-8 -8 -8 8 0 20" stroke="#fff" stroke-width="4" fill="none"/></g>
+    <path d="M0 84${[0, 1, 2, 3].map((k) => `Q${k * 260 + 130} 116 ${k * 260 + 260} 84`).join('')}" stroke="#7d6a58" stroke-width="2.5" fill="none"/>${bulbs.map(([x, y]) => `<circle class="glow" cx="${x}" cy="${y + 7}" r="24"/><circle cx="${x}" cy="${y + 7}" r="6.5" fill="#ffe9a3"/>`).join('')}`);
+
   // 足もとの位置 (800×600) と大きさ (幅%)
   const SPOTS = { inuwashi: [100, 196, 18], fukuro: [222, 212, 16], shimaenaga: [342, 220, 12], ruribitaki: [450, 228, 13], tsubame: [560, 238, 13],
     kawasemi: [92, 345, 13], uguisu: [206, 353, 13], mejiro: [322, 359, 12], shijukara: [436, 363, 13], yamagara: [552, 370, 13],
@@ -367,8 +417,9 @@
     shirogashira: [360, 216, 12], kinbato: [200, 500, 13], akahige: [420, 346, 11.5], akashobin: [480, 216, 13.5], rurikakesu: [560, 346, 15], yanbarukuina: [330, 580, 15],
     seiei: [560, 336, 15], aosagibi: [360, 580, 21], kankucho: [160, 346, 14], rokku: [250, 500, 25],
     yurikamome: [300, 384, 13], koajisashi: [420, 570, 11], ahoudori: [740, 212, 19], tageri: [500, 446, 13], seitakashigi: [320, 500, 16.5], manazuru: [680, 446, 20],
-    iwahibari: [300, 500, 12], benihiwa: [260, 346, 10.5], oowashi: [600, 336, 19], shiroharakuina: [420, 580, 13.5], sankocho: [560, 216, 12.5], kanmuriwashi: [400, 216, 16.5] };
+    iwahibari: [300, 500, 12], benihiwa: [260, 346, 10.5], oowashi: [600, 336, 19], shiroharakuina: [420, 580, 13.5], sankocho: [560, 216, 12.5], kanmuriwashi: [400, 216, 16.5],
+    sekisei: [160, 212, 12], buncho: [260, 350, 11.5], jushimatsu: [330, 580, 11], kinkacho: [180, 350, 10.5], kanaria: [340, 212, 11.5], kozakura: [600, 230, 12.5], okame: [240, 212, 15], kyukancho: [700, 356, 15], yomu: [620, 356, 17], kibatan: [700, 230, 18.5], aoitori: [380, 212, 14] };
   const NESTS = [[556, 590], [656, 590], [752, 590]];
 
-  window.Art = { bird, feeder, feederStage, egg, nest, NUT, SCENES: [SCENE, SEA, MARSH, SNOW, ISLE], SPOTS, NESTS };
+  window.Art = { bird, feeder, feederStage, egg, nest, NUT, SCENES: [SCENE, SEA, MARSH, SNOW, ISLE, ROOM], SPOTS, NESTS };
 })();

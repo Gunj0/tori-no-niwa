@@ -366,9 +366,9 @@
     }
     if (C.areaOpen(S, 1) && S.areaSeen < C.AREAS.length && !document.querySelector('dialog[open]')) {
       const from = S.areaSeen, names = C.AREAS.slice(from), birds = C.SPECIES.filter((s) => C.areaOf(s) >= from).length; S.areaSeen = C.AREAS.length; save(); chirp(6, 6);
-      dialog(`<h2>${names.length}つの場所が開いた！</h2><p>ほうおうの羽ばたきで、遠くの空までひらけました。庭の先に${names.map((n) => `「${n}」`).join('')}が広がっています。</p>
+      dialog(`<h2>${names.length > 1 ? names.length + 'つの場所' : names[0]}が開いた！</h2><p>${from > 1 ? '' : 'ほうおうの羽ばたきで、遠くの空までひらけました。'}${names.map((n) => `「${n}」`).join('')}へ行けるようになりました。</p>
         <div class="pop pair">${names.map((n, i) => A.bird(C.SPECIES.find((s) => C.areaOf(s) === from + i).id)).join('')}</div>
-        <p>それぞれの場所のたまごから、あわせて${birds}種の鳥が新しくうまれます。</p><div class="acts"><button class="buy wide" data-act="visit" data-id="${from}">${names[0]}へ行く</button><button class="plain" data-act="close">あとで</button></div>`);
+        <p>${names.length > 1 ? 'それぞれの場所のたまごから、あわせて' : 'この場所のたまごから、'}${birds}種の鳥が新しくうまれます。</p><div class="acts"><button class="buy wide" data-act="visit" data-id="${from}">${names[0]}へ行く</button><button class="plain" data-act="close">あとで</button></div>`);
     }
     visitor(Math.min(r.elapsed, 1)); render();
   }

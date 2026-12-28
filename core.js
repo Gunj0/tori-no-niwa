@@ -74,8 +74,20 @@
     { id: 'sankocho', name: 'サンコウチョウ', r: 2, area: 4, note: '「ツキヒホシ、ホイホイホイ」と鳴くので「三光鳥」。オスは尾がとても長い。' },
     { id: 'kanmuriwashi', name: 'カンムリワシ', r: 3, area: 4, note: '石垣島と西表島にすむワシ。興奮すると、頭の羽がかんむりのように開く。' },
     { id: 'rokku', name: 'ロックちょう', r: 4, area: 4, note: '「千夜一夜物語」に出てくる、とても大きな鳥。ゾウをつかんで飛ぶという。' },
+    // ことりのへや
+    { id: 'sekisei', name: 'セキセイインコ', r: 0, area: 5, note: 'ふるさとはオーストラリアの草原。大きな群れでくらす。人の言葉をまねる鳥もいる。' },
+    { id: 'buncho', name: 'ブンチョウ', r: 0, area: 5, note: 'ふるさとはインドネシアの島。日本では江戸時代から飼われ、「手のり文鳥」でおなじみ。' },
+    { id: 'jushimatsu', name: 'ジュウシマツ', r: 0, area: 5, note: '人に飼われるなかで生まれた鳥で、野生にはいない。仲よく寄りそってねむる。' },
+    { id: 'kinkacho', name: 'キンカチョウ', r: 1, area: 5, note: 'ほおのオレンジ色はオスのしるし。若いオスは、父親の歌を手本にして歌をおぼえる。' },
+    { id: 'kanaria', name: 'カナリア', r: 1, area: 5, note: '歌の名手。名前は、先祖の鳥がすむ大西洋のカナリア諸島から。' },
+    { id: 'kozakura', name: 'コザクラインコ', r: 1, area: 5, note: 'ふるさとはアフリカ南西部。メスは、巣の材料を腰の羽にはさんで運ぶ。' },
+    { id: 'okame', name: 'オカメインコ', r: 2, area: 5, note: '名前はインコでも、オウムのなかま。冠羽の立て方で、気持ちがわかる。' },
+    { id: 'kyukancho', name: 'キュウカンチョウ', r: 2, area: 5, note: '人の声まねがとてもじょうず。目の下から後ろ頭へ、黄色いひだがある。' },
+    { id: 'yomu', name: 'ヨウム', r: 3, area: 5, note: 'アフリカの森にすむ、かしこい鳥。色や数を言葉で答えた「アレックス」が有名。' },
+    { id: 'kibatan', name: 'キバタン', r: 3, area: 5, note: 'オーストラリアなどにすむ大きなオウム。黄色い冠羽を、おうぎのように広げる。' },
+    { id: 'aoitori', name: 'あおいとり', r: 4, area: 5, note: '遠くまでさがしに行った幸せの青い鳥は、家の中にいた。メーテルリンクの劇のお話。' },
   ];
-  const AREAS = ['にわ', 'うみべ', 'しつげん', 'ゆきやま', 'みなみのしま'], AREA_BASE = [1, 40, 80, 150, 280], areaOf = (x) => x.area || 0;
+  const AREAS = ['にわ', 'うみべ', 'しつげん', 'ゆきやま', 'みなみのしま', 'ことりのへや'], AREA_BASE = [1, 40, 80, 150, 280, 480], areaOf = (x) => x.area || 0;
   const baseOf = (id) => RARITY[BY_ID[id].r].base * AREA_BASE[areaOf(BY_ID[id])];
   const BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
 
@@ -92,6 +104,8 @@
     { id: 'aurora', name: 'オーロラのたまご', legend: true, area: 3, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#7fd6c2', spot: '#b08be0' },
     { id: 'minami', name: 'たいようのたまご', area: 4, cost: 1e9, grow: 1.18, time: 3000, odds: [34, 34, 24, 8], color: '#ffd9a0', spot: '#e2703a' },
     { id: 'sango', name: 'サンゴのたまご', legend: true, area: 4, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#f58f86', spot: '#fff0e2' },
+    { id: 'watage', name: 'わたげのたまご', area: 5, cost: 1e9, grow: 1.18, time: 3300, odds: [40, 34, 19, 7], color: '#fbeecb', spot: '#8cc06a' },
+    { id: 'shiawase', name: 'しあわせのたまご', legend: true, area: 5, cost: 5e9, grow: 1.22, time: 3600, odds: [0, 24, 46, 30], color: '#7db8f0', spot: '#fff3b0' },
   ];
   const EGG_BY_ID = Object.fromEntries(EGGS.map((e) => [e.id, e]));
   const LEGEND_WEIGHT = 20;
