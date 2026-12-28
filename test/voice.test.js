@@ -17,13 +17,3 @@ test('同じ鳴き方は続かない', () => {
   let last = ''; for (let i = 0; i < 50; i++) { const v = V.pick('uguisu', 'song'); assert.notEqual(v.name, last); last = v.name; }
   assert.equal(V.pick('uguisu', 'call', 0).name.startsWith('ピ'), true);
 });
-test('録音がある鳥は、音のファイルと出典がそろっている', () => {
-  const fs = require('node:fs'), path = require('node:path'), dir = path.join(__dirname, '../voices'), readme = fs.readFileSync(path.join(__dirname, '../README.md'), 'utf8');
-  assert.deepEqual(fs.readdirSync(dir).sort(), Object.keys(V.RECS).map((i) => i + '.js').sort());
-  for (const [id, r] of Object.entries(V.RECS)) {
-    let got; new Function('Voice', fs.readFileSync(path.join(dir, id + '.js'), 'utf8'))({ add: (i, c) => { got = [i, c]; } });
-    assert.equal(got[0], id); for (const k of ['call', 'song']) assert.equal(got[1][k].length, r[k].length, id + k);
-    for (const [by, , lic, url] of r.files) assert.ok(by && V.LICENSE[lic] && readme.includes(url), id);
-  }
-  assert.ok(V.pick('suzume', 'call').rec); assert.equal(V.pick('suzume', 'call', 0).rec, null); assert.equal(V.pick('mejiro', 'call').rec, null);
-});

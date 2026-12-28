@@ -1,4 +1,4 @@
-/* 鳥の鳴き声。録音がある鳥（RECS）は録音を、ない鳥は音の高さ・長さ・ふるえを並べて合成した声を使う */
+/* 鳥の鳴き声。録音は使わず、音の高さ・長さ・ふるえを並べて合成する */
 (function (root) {
   'use strict';
   /* 1音 = [長さ(秒), つぎまでの間(秒), 高さの道すじ(kHz), 音色]
@@ -199,61 +199,21 @@
     song: [['ピヨピヨピィ', [...rep(2, [0.09, 0.06, [3.4, 4.3, 3]]), [0.2, 0, [3.6, 4.4, 3.9]]]]] };
   const IDS = Object.keys(VOICES), before = {};
 
-  /* 録音がある鳥。音は voices/<id>.js にあり、はじめて鳴くときに読みこむ。v は音を作りなおしたら増やす。chip はひと声だけのときに鳴らしはじめる位置（秒）。
-     files: 録音ごとの出典 [録音した人, 場所, 利用条件, 元のページ] */
-  const INAT = 'https://www.inaturalist.org/observations/', BY4 = 'CC BY 4.0';
-  const RECS = {
-    suzume: { v: 1, call: ['チュン'], song: ['チュン チュン チュン'], files: [['Aurelijus Narbutas', 'リトアニア', BY4, INAT + '369574028']] },
-    uguisu: { v: 1, chip: 0.3, call: ['ホーホケキョ（横浜）'], song: ['ホーホケキョ（岐阜）'], files: [['W Rao', '神奈川県横浜市', BY4, INAT + '228581320'], ['Jnn', '岐阜県 谷汲山華厳寺', 'CC BY 2.1 JP', 'https://commons.wikimedia.org/wiki/File:Uguisu5740_cu.ogg']] },
-    fukuro: { v: 1, call: ['ホー'], song: ['ホッ ホー'], files: [['Antti Latikka', 'フィンランド', BY4, INAT + '134322641']] },
-    magamo: { v: 1, call: ['グワッグワッ'], song: ['グワッグワッグワッ'], files: [['Pavel Borodin', 'フランス', BY4, INAT + '185026410']] },
-    kibatan: { v: 1, call: ['ギャー'], song: ['ギャーッ ギャーッ'], files: [['insiderelic', 'オーストラリア', 'CC0', INAT + '261822181']] },
-  };
-  const LICENSE = { [BY4]: 'https://creativecommons.org/licenses/by/4.0/deed.ja', 'CC BY 2.1 JP': 'https://creativecommons.org/licenses/by/2.1/jp/', CC0: 'https://creativecommons.org/publicdomain/zero/1.0/deed.ja' };
-  const loads = {}, sounds = {};
-  function add(id, clips) { sounds[id] = clips; } // voices/<id>.js からよばれる
-  function load(id) { // file:// でも動くよう、script として読みこむ
-    return loads[id] || (loads[id] = new Promise((ok, ng) => {
-      const s = document.createElement('script'); s.src = `voices/${id}.js?v=${RECS[id].v}`; s.onload = () => (sounds[id] ? ok(sounds[id]) : ng()); s.onerror = ng; document.head.append(s);
-    }).catch((e) => { delete loads[id]; throw e; }));
-  }
-  const decoded = {};
-  function clip(ac, id, kind, i) {
-    const key = id + kind + i;
-    return decoded[key] || (decoded[key] = load(id).then((c) => ac.decodeAudioData(Uint8Array.from(atob(c[kind][i]), (x) => x.charCodeAt(0)).buffer)).catch((e) => { delete decoded[key]; throw e; }));
-  }
-
   /* 鳴き方を1つ選ぶ。同じ鳴き方が続かないようにする。mood: call | song | chip（ひと声だけ） */
   function pick(id, mood, stage = 2, rnd = Math.random) {
     const V = stage ? VOICES[id] : CHICK, list = V[mood === 'song' ? 'song' : 'call'], key = id + mood + !stage;
     let i = Math.floor(rnd() * list.length); if (list.length > 1 && i === before[key]) i = (i + 1) % list.length; before[key] = i;
     const [name, notes] = list[i], tone = (stage ? 1 : 0.88 + (IDS.indexOf(id) % 7) * 0.05) * (stage === 1 ? 1.1 : 1) * (0.97 + rnd() * 0.06);
-    return { name, tone, notes: mood === 'chip' ? notes.slice(0, 1) : notes, rec: stage && RECS[id] ? recOf(id, mood, stage, rnd) : null };
-  }
-  function recOf(id, mood, stage, rnd) {
-    const kind = mood === 'song' ? 'song' : 'call', n = RECS[id][kind].length;
-    return { id, kind, i: Math.floor(rnd() * n), rate: (stage === 1 ? 1.08 : 1) * (0.98 + rnd() * 0.04), from: (mood === 'chip' && RECS[id].chip) || 0, max: mood === 'chip' ? 0.4 : 0 };
+    return { name, tone, notes: mood === 'chip' ? notes.slice(0, 1) : notes };
   }
   const length = (notes) => notes.reduce((a, n) => a + n[0] + n[1], 0);
 
   /* 音をならす。前の声が残っていれば止める */
   let live = null;
-  const REC_VOL = 2.4; // 録音と合成の大きさをそろえる
-  function play(ac, { notes, tone, rec }, vol = 0.06) {
+  function play(ac, { notes, tone }, vol = 0.06) {
     const out = ac.createGain(); out.gain.value = vol; out.connect(ac.destination);
     if (live && live.ac === ac) { const g = live.out.gain; g.cancelScheduledValues(ac.currentTime); g.setTargetAtTime(0, ac.currentTime, 0.012); }
-    const me = live = { ac, out };
-    if (rec) {
-      return clip(ac, rec.id, rec.kind, rec.i).then((buf) => {
-        if (live !== me) return; // 読みこむあいだに、別の声が鳴った
-        const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime; s.buffer = buf; s.playbackRate.value = rec.rate; g.gain.value = REC_VOL;
-        s.connect(g).connect(out); s.start(t, rec.from || 0);
-        if (rec.max) { g.gain.setValueAtTime(REC_VOL, t + rec.max - 0.1); g.gain.linearRampToValueAtTime(0, t + rec.max); s.stop(t + rec.max); }
-              }, () => { if (live === me) synth(ac, out, notes, tone); }); // 読みこめなければ合成した声で
-    }
-    synth(ac, out, notes, tone);
-  }
-  function synth(ac, out, notes, tone) {
+    live = { ac, out };
     let t = ac.currentTime + 0.01;
     for (const [d, gap, path, o = {}] of notes) {
       const osc = ac.createOscillator(), g = ac.createGain(), hz = path.map((k) => k * 1000 * tone), top = Math.max(...hz), end = t + d + 0.03;
@@ -270,6 +230,6 @@
     }
   }
 
-  const Voice = { VOICES, CHICK, RECS, LICENSE, add, pick, play, length };
+  const Voice = { VOICES, CHICK, pick, play, length };
   if (typeof module !== 'undefined' && module.exports) module.exports = Voice; else root.Voice = Voice;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -262,7 +262,6 @@
       ${[['bgm', 'BGM'], ['sound', '鳥の声']].map(([k, n]) => `<label class="vol"><span>${n}</span><input type="range" min="0" max="100" step="1" value="${S[k]}" data-vol="${k}"><output>${S[k]}</output></label>`).join('')}
       <label>ほかの端末へうつすときは、このコードを貼りつけて読みこみます<textarea id="code" spellcheck="false"></textarea></label>
       <div class="acts"><button class="plain" data-act="copy">いまのデータをコピー</button><button class="plain" data-act="import">貼りつけたデータを読みこむ</button>
-      <button class="plain" data-act="credits">鳥の声の出典</button>
       <button class="plain danger" data-act="reset">最初からやりなおす</button>${close}</div>`);
   }
   const ask = (title, text, yes, act) => dialog(`<h2>${title}</h2><p>${text}</p><div class="acts"><button class="buy wide" data-act="${act}">${yes}</button><button class="plain" data-act="close">やめる</button></div>`);
@@ -340,7 +339,7 @@
     fac(d) { C.buyFac(S, d.id); },
     dex(d) {
       const s = C.BY_ID[d.id], n = S.dex[d.id];
-      dialog(n ? `<h2>${s.name}</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b></p>${A.bird(d.id)}<p>${s.note}</p><p>かえした回数 ${n}回 ${starText(C.stars(S, d.id))}</p><p>なでた回数 ${fmt(C.bond(S, d.id).n)}回（${C.bond(S, d.id).name}）</p><div class="acts"><button class="plain" data-act="listen" data-id="${d.id}">鳴き声を聞く${window.Voice.RECS[d.id] ? '（録音）' : ''}</button>${window.Voice.RECS[d.id] ? `<button class="plain" data-act="listen" data-id="${d.id}" data-old="1">これまでの声を聞く（合成）</button>` : ''}${S.birds[d.id] && window.Pet.has(d.id) ? `<button class="plain" data-act="nade" data-id="${d.id}">じっくりなでる</button>` : ''}${close}</div>`
+      dialog(n ? `<h2>${s.name}</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b></p>${A.bird(d.id)}<p>${s.note}</p><p>かえした回数 ${n}回 ${starText(C.stars(S, d.id))}</p><p>なでた回数 ${fmt(C.bond(S, d.id).n)}回（${C.bond(S, d.id).name}）</p><div class="acts"><button class="plain" data-act="listen" data-id="${d.id}">鳴き声を聞く</button>${S.birds[d.id] && window.Pet.has(d.id) ? `<button class="plain" data-act="nade" data-id="${d.id}">じっくりなでる</button>` : ''}${close}</div>`
         : `<h2>？？？</h2><p>${s.r === 4 ? s.note : `「${C.RARITY[s.r].name}」の鳥。まだ出会っていません。`}</p><div class="acts">${close}</div>`);
     },
     visitor(d, b) {
@@ -348,17 +347,11 @@
       toast(`旅の鳥が木の実を${fmt(v)}こ落としていった！`);
     },
     listen(d, b) { // 短い声とさえずりを、順番に全部きける
-      const R = !d.old && window.Voice.RECS[d.id], V = R || window.Voice.VOICES[d.id];
-      const all = R ? ['call', 'song'].flatMap((kind) => R[kind].map((name, i) => [name, [], { id: d.id, kind, i, rate: 1 }])) : [...V.call, ...V.song], i = (+b.dataset.i || 0) % all.length; b.dataset.i = i + 1;
-      b.textContent = `♪ ${R ? '録音 ' : d.old ? '合成 ' : ''}${all[i][0]}（${i + 1}/${all.length}）${S.sound ? '' : '　※鳥の声の音量が0です'}`;
-      if (S.sound) try { window.Voice.play(audio(), { notes: all[i][1], tone: 1, rec: all[i][2] }, 0.08 * S.sound / C.VOLUME); } catch (e) { /* 音が出せなくても問題ない */ }
+      const V = window.Voice.VOICES[d.id], all = [...V.call, ...V.song], i = (+b.dataset.i || 0) % all.length; b.dataset.i = i + 1;
+      b.textContent = `♪ ${all[i][0]}（${i + 1}/${all.length}）${S.sound ? '' : '　※鳥の声の音量が0です'}`;
+      if (S.sound) try { window.Voice.play(audio(), { notes: all[i][1], tone: 1 }, 0.08 * S.sound / C.VOLUME); } catch (e) { /* 音が出せなくても問題ない */ }
     },
     settings,
-    credits() {
-      const V = window.Voice, link = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
-      dialog(`<h2>鳥の声の出典</h2><p>次の鳥の声は、公開されている録音を短く切り、雑音をへらし、音量をととのえて使っています。ほかの鳥の声は合成です。</p>
-        <ul class="credits">${Object.entries(V.RECS).map(([id, r]) => r.files.map(([by, at, lic, url]) => `<li><b>${C.BY_ID[id].name}</b> ${by}（${at}）<br>${link(url, '元の録音')}・${link(V.LICENSE[lic], lic)}</li>`).join('')).join('')}</ul><div class="acts">${close}</div>`);
-    },
     copy() {
       const t = $('code'); t.value = btoa(JSON.stringify(S)); t.select();
       (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast('コピーしました'), () => toast('コードを選択しました。手動でコピーしてください'));
