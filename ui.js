@@ -141,7 +141,7 @@
     });
   }
   const eggs = () => C.EGGS.filter((e) => C.areaOf(e) === area); // いま見ている場所におけるたまごだけ
-  const mine = () => C.SPECIES.map((s) => s.id).filter((i) => S.birds[i] && areaOf(i) === area); // いま見ている場所の鳥だけ
+  const mine = () => C.SPECIES.filter((s) => S.birds[s.id] && C.areaOf(s) === area).sort((x, y) => x.r - y.r).map((s) => s.id); // いま見ている場所の鳥だけ。レア度順
   const facs = () => C.FACILITIES.filter((f) => C.areaOpen(S, C.areaOf(f)));
   const PANELS = {
     birds: {
