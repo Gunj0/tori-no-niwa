@@ -23,7 +23,8 @@
 
   /* ---- 音・景色・メニュー ---- */
   const { voice, chirp, hatchSound, crackle, listen, bgm: playBgm } = window.Sound.create(S, () => bgm());
-  const world = window.World.create(S, { save, onHold: petOpen, onMove: () => render() }), menu = window.Menu.create(S, () => render());
+  const world = window.World.create(S, { save, onHold: petOpen, onMove: () => render() });
+  const yard = window.Yard.create(S, { world, voice, save }), menu = window.Menu.create(S, () => render(), yard);
   const bgm = () => playBgm(document.hidden || stopped ? null : $('play').open ? 'play' : String(world.area));
 
   /* ---- めあて ---- */
@@ -35,6 +36,7 @@
     if (birds.length === 1 && top < 3) return '鳥をなでて木の実をあつめ、「そだてる」でごはんをあげよう';
     if (birds.length < 3) return '「たまご」で新しいたまごをむかえよう';
     if (!C.facLv(S, 'feeder')) return '「にわ」でえさ台をつくろう';
+    if (!Object.keys(S.scenes).length && C.SCENES.some((s) => Object.keys(s.cast).every((i) => S.birds[i]))) return `${C.areaOpen(S, 1) ? 'さとやまの' : ''}「にわ」で庭づくり。できごと帖のヒントを手がかりに、なにか置いてみよう`;
     if (top < C.ADULT) return `Lv.${C.ADULT}まで育てて、成鳥にしよう`;
     const left = C.SPECIES.filter((s) => s.r < 4 && !C.areaOf(s) && !S.dex[s.id]).length;
     const far = C.AREAS.map((n, a) => ({ n, a, all: C.SPECIES.filter((s) => C.areaOf(s) === a) })).map((g) => ({ ...g, left: g.all.filter((s) => !S.dex[s.id]).length })).find((g) => g.a && g.left);
@@ -50,7 +52,7 @@
   function render() {
     menu.draw(world.area); world.draw();
     $('nuts').lastChild.data = fmt(S.nuts); set($('rate'), `毎秒 ${fmt(C.rate(S))}`);
-    const g = goal(); if ($('goal').dataset.t !== g) { $('goal').dataset.t = g; $('goal').innerHTML = `<b>めあて</b>${g}`; }
+    const now = yard.caption(), g = now || `<b>めあて</b>${goal()}`; if ($('goal').dataset.t !== g) { $('goal').dataset.t = g; $('goal').innerHTML = g; $('goal').classList.toggle('now', !!now); }
   }
 
   /* ---- 旅の鳥（ときどき飛んでくるごほうび） ---- */
@@ -135,6 +137,9 @@
     },
     egg(d) { if (C.buyEgg(S, d.id)) toast(`${C.EGG_BY_ID[d.id].name}を${C.areaOpen(S, 1) ? C.AREAS[C.areaOf(C.EGG_BY_ID[d.id])] + 'の' : ''}巣においた`); },
     fac(d) { C.buyFac(S, d.id); },
+    item(d) { yard.toggle(d.id); },
+    book() { yard.book(world.area); },
+    scene(d) { yard.page(d.id); },
     dex(d) {
       const s = C.BY_ID[d.id], n = S.dex[d.id];
       dialog(n ? `<h2>${s.name}</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b></p>${A.bird(d.id)}<p>${s.note}</p><p>かえした回数 ${n}回 ${starText(C.stars(S, d.id))}</p><p>なでた回数 ${fmt(C.bond(S, d.id).n)}回（${C.bond(S, d.id).name}）</p><div class="acts"><button class="plain" data-act="listen" data-id="${d.id}">鳴き声を聞く</button>${S.birds[d.id] && window.Pet.has(d.id) ? `<button class="plain" data-act="nade" data-id="${d.id}">じっくりなでる</button>` : ''}${close}</div>`
@@ -206,7 +211,7 @@
         <div class="pop pair">${names.map((n, i) => A.bird(C.SPECIES.find((s) => C.areaOf(s) === from + i).id)).join('')}</div>
         <p>${names.length > 1 ? 'それぞれの場所のたまごから、あわせて' : 'この場所のたまごから、'}${birds}種の鳥が新しくうまれます。</p><div class="acts"><button class="buy wide" data-act="visit" data-id="${from}">${names[0]}へ行く</button><button class="plain" data-act="close">あとで</button></div>`);
     }
-    visitor(Math.min(r.elapsed, 1)); render(); bgm(); world.tip();
+    visitor(Math.min(r.elapsed, 1)); yard.tick(Math.min(r.elapsed, 1)); render(); bgm(); world.tip();
   }
   if (store.broken) dialog(`<h2>保存データを読めませんでした</h2><p>${store.from === 'old' ? '1つ前の控えから続けます。少し前の進みぐあいに戻っています。' : '控えもなかったので、はじめから始まります。'}</p><p>読めなかったデータは、消さずに残してあります。</p><textarea id="broken" readonly aria-label="読めなかったデータ"></textarea><div class="acts"><button class="plain" data-act="copyBroken">読めなかったデータをコピー</button>${close}</div>`);
   if (store.broken) $('broken').value = store.brokenText();

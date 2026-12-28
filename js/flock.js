@@ -61,12 +61,35 @@
         if (b.stage !== stage) { b.stage = stage; b.el.innerHTML = `<span class="face">${make(id, stage)}</span>`; }
       }
     }
-    function start(b, now) {
-      const to = pick(b.id, b.w, others(b.id));
+    /* できごとの場面。cast: 鳥 -> [x, y, しぐさ, 左を向くか]。全員が着いたら onReady を呼ぶ */
+    let ready = null;
+    const pose = (b, on) => { b.el.classList.forEach((c) => { if (c.startsWith('do-')) b.el.classList.remove(c); }); if (on) b.el.classList.add('do-' + on); };
+    function arrive(b) {
+      b.role.here = true; b.next = Infinity; face(b, !!b.role.left); pose(b, b.role.pose);
+      if (ready && [...birds.values()].every((o) => !o.role || o.role.here)) { const f = ready; ready = null; f(); }
+    }
+    function direct(cast, onReady) {
+      const now = performance.now(); ready = onReady;
+      const stars = Object.entries(cast).map(([id, [x, y, act, left]]) => { const b = birds.get(id); pose(b); b.role = { x, y, pose: act, left, here: false }; b.el.classList.add('star'); return b; });
+      host.classList.add('show'); // 主役のほかは、うすくする
+      for (const b of birds.values()) if (!b.role && stars.some((o) => crowded(b.move ? b.move.to.x : b.x, b.move ? b.move.to.y : b.y, b.w, { x: o.role.x, y: o.role.y, w: o.w })) && !b.move) b.next = now; // 場所をあける
+      for (const b of stars) {
+        const to = { zone: WATER.find((z) => HABITAT[b.id].includes(z) && b.role.y > 520 && b.role.x < 240) || '', x: b.role.x, y: b.role.y };
+        if (Math.hypot(to.x - b.x, to.y - b.y) < 4 && !b.move) { arrive(b); continue; }
+        start(b, now, to);
+      }
+    }
+    function release() {
+      ready = null; const now = performance.now(); host.classList.remove('show');
+      for (const b of birds.values()) if (b.role) { b.role = null; b.el.classList.remove('star'); pose(b); b.next = now + 800 + Math.random() * 4000; }
+    }
+    function start(b, now, go) {
+      const to = go || pick(b.id, b.w, others(b.id));
       b.next = now + rest();
+      if (b.move) b.el.classList.remove(b.move.kind);
       if (!to) return;
-      if (still.matches) { Object.assign(b, to); place(b); wet(b, true); return; }
-      const kind = moveKind(b, to, b.id), d = Math.hypot(to.x - b.x, to.y - b.y);
+      if (still.matches) { b.move = null; b.lift = 0; Object.assign(b, to); place(b); wet(b, true); if (go) arrive(b); return; }
+      const d = Math.hypot(to.x - b.x, to.y - b.y), kind = go ? (b.zone && b.zone === to.zone ? 'swim' : d < 140 && Math.abs(to.y - b.y) < 20 ? 'walk' : 'fly') : moveKind(b, to, b.id);
       b.move = { kind, to, x: b.x, y: b.y, t: 0, dur: Math.max(kind === 'fly' ? 900 : 400, d / SPEED[kind] / (BIRDS[b.id].runs ? 2 : 1) * 1000), hops: Math.max(1, Math.round(d / 30)), arc: Math.min(90, 25 + d * 0.15) };
       face(b, to.x < b.x); b.el.classList.add(kind); wet(b, kind === 'swim');
     }
@@ -81,7 +104,7 @@
         const e = m.kind === 'fly' ? m.t * m.t * (3 - 2 * m.t) : m.t;
         b.x = m.x + (m.to.x - m.x) * e; b.y = m.y + (m.to.y - m.y) * e;
         b.lift = m.kind === 'fly' ? Math.sin(Math.PI * m.t) * m.arc : m.kind === 'swim' ? 0 : Math.abs(Math.sin(Math.PI * m.t * m.hops)) * (m.kind === 'hop' ? 13 : 4);
-        if (m.t >= 1) { b.el.classList.remove(m.kind); b.zone = m.to.zone; wet(b, true); b.lift = 0; b.move = null; b.next = now + rest(); }
+        if (m.t >= 1) { b.el.classList.remove(m.kind); b.zone = m.to.zone; wet(b, true); b.lift = 0; b.move = null; if (b.role) arrive(b); else b.next = now + rest(); }
         place(b);
       }
       raf = requestAnimationFrame(frame);
@@ -89,7 +112,7 @@
     const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame((t) => { last = t; frame(t); }); };
     run();
     return {
-      sync,
+      sync, direct, release,
       sleep(on) {
         if (on && !off) { off = performance.now(); cancelAnimationFrame(raf); }
         else if (!on && off) { const d = performance.now() - off; off = 0; for (const b of birds.values()) b.next += d; run(); }

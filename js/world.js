@@ -135,6 +135,7 @@
       next(d) { smooth(); toNext(d); },
       go(a) { smooth(); goArea(a); },
       jump(a) { smooth(); const n = turn(a - area); goArea(a, n > N / 2 ? n - N : n); }, // 近いほうの向きにすべって行く
+      stage: (a) => ({ flock: flocks[a], host: part(a, 'flock') }), busy: () => !!drag || !!tipAnim, // 場面を出すところと、いまは出さないほうがよいか
       at: (id) => flockOf(id).at(id),
       list, stray, tip,
     };

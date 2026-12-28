@@ -39,6 +39,11 @@
 
   const FAC_BY_ID = Object.fromEntries(FACILITIES.map((f) => [f.id, f]));
 
+  /* 庭づくり。置けるものと、起きるできごと。データは areas/ の yard にある */
+  const YARD_MAX = 3;
+  const ofYard = (k) => LIST.flatMap((a, i) => Object.entries((a.yard || {})[k] || {}).map(([id, x]) => ({ ...x, id, area: i })));
+  const ITEMS = ofYard('items'), SCENES = ofYard('scenes'), ITEM_BY_ID = Object.fromEntries(ITEMS.map((t) => [t.id, t])), SCENE_BY_ID = Object.fromEntries(SCENES.map((t) => [t.id, t]));
+
   const TIP_MAX = 3;
   const YOUNG = 5, ADULT = 15, STAR_MAX = 20;
 
@@ -54,6 +59,8 @@
       nests: [{ egg: 'futsu', left: 5, total: 5 }],
       play: { best: {} },   // ミニゲームの最高点
       keep: 0,              // 自動ごはんが使わずに残しておく、ミニゲームのごほうび
+      yard: [],             // 庭に置いているもの
+      scenes: {},           // できごと -> 見た回数
       full: {},             // id -> なでた回数（ごきげんのゲージが満ちた回数）
       swipeTip: 0,          // 「横にはらう」のお手本を見せた回数。一度はらったら TIP_MAX
       cheered: [],          // 場所ごとに、すべてそろったお祝いをしたときの種数。鳥がふえて、またそろったら、もう一度祝う
@@ -86,6 +93,8 @@
       .map((n) => { const total = num(n.total, 3600) || EGG_BY_ID[n.egg].time; return { egg: n.egg, total, left: num(n.left, total) }; });
     const pl = obj(raw.play);
     for (const p of PLAYS) s.play.best[p.id] = int(obj(pl.best)[p.id], 1e9);
+    for (const id of Array.isArray(raw.yard) ? raw.yard : []) if (typeof id === 'string' && has(ITEM_BY_ID, id) && !s.yard.includes(id)) yardToggle(s, id);
+    for (const c of SCENES) { const n = int(obj(raw.scenes)[c.id], 1e9); if (n) s.scenes[c.id] = n; }
     s.keep = num(raw.keep, s.nuts); s.swipeTip = int(raw.swipeTip, TIP_MAX); s.areaSeen = Math.max(1, int(raw.areaSeen, AREAS.length) || (raw.seaSeen === true ? 2 : 1)); s.auto = raw.auto === true; for (const k of ['sound', 'bgm']) s[k] = typeof raw[k] === 'number' ? int(raw[k], 100) : raw[k] === false ? 0 : VOLUME; // 前はオン・オフだけだった
     const at = int(raw.area); if (at < AREAS.length && (!at || s.dex.houou)) s.area = at;
     if (typeof raw.tab === 'string') s.tab = raw.tab;
@@ -198,6 +207,15 @@
     s.nuts -= c; s.fac[id] = facLv(s, id) + 1; return true;
   }
 
+  /* 庭に置く、または片づける。場所ごとに YARD_MAX まで */
+  function yardToggle(s, id) {
+    if (s.yard.includes(id)) { s.yard = s.yard.filter((i) => i !== id); return 'off'; }
+    if (s.yard.filter((i) => ITEM_BY_ID[i].area === ITEM_BY_ID[id].area).length >= YARD_MAX) return 'full';
+    s.yard.push(id); return 'on';
+  }
+  /* いま起こりうるできごと */
+  const sceneReady = (s, area, time) => SCENES.filter((c) => c.area === area && c.time.includes(time) && c.items.every((i) => s.yard.includes(i)) && Object.keys(c.cast).every((i) => s.birds[i]));
+
   const offlineCap = (s) => (4 + 2 * facLv(s, 'lantern')) * 3600;
   /* now まで時間を進める。{ elapsed, gained } を返す */
   function advance(s, now) {
@@ -219,7 +237,7 @@
   }
 
   /* ゲーム内の時間帯。1日が6分で、朝から始まる。[呼び名, 秒数] */
-  const DAY = [['asa', 80], ['hiru', 130], ['yu', 60], ['yoru', 90]], DAY_SEC = 360;
+  const DAY = [['asa', 80], ['hiru', 130], ['yu', 60], ['yoru', 90]], DAY_SEC = 360, DAY_NAME = { asa: '朝', hiru: '昼', yu: '夕方', yoru: '夜' };
   function dayPhase(ms) { let t = (ms / 1000) % DAY_SEC, i = 0; while (t >= DAY[i][1]) t -= DAY[i++][1]; return DAY[i][0]; }
 
   /* 図鑑の検索。ひらがなとカタカナ、全角と半角のちがいは気にしない。空白で区切ると、すべてに合うものだけ */
@@ -241,7 +259,7 @@
     return h ? `${h}時間${m}分` : m ? `${m}分${s}秒` : `${s}秒`;
   }
 
-  const Core = { finder, TIP_MAX, VOLUME, RARITY, AREAS, SHORT, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
+  const Core = { YARD_MAX, ITEMS, ITEM_BY_ID, SCENES, SCENE_BY_ID, yardToggle, sceneReady, DAY_NAME, finder, TIP_MAX, VOLUME, RARITY, AREAS, SHORT, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
     stars, stage, birdRate, rate, tapValue, petValue, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
     PLAYS, PLAY_BY_ID, playOpen, playEnd, offlineCap, advance, DAY_SEC, dayPhase, fmt, fmtTime, legendReady, cheer };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;

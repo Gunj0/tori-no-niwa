@@ -103,5 +103,7 @@
 
   const NESTS = [[556, 590], [656, 590], [752, 590]];
 
-  window.Art = { bird, feeder, feederStage, egg, nest, NUT, SCENES, SPOTS, NESTS };
+  const item = (area, id) => LIST[area].yard.items[id].art(KIT); // 庭に置くもの。[viewBox, 絵]
+
+  window.Art = { item, bird, feeder, feederStage, egg, nest, NUT, SCENES, SPOTS, NESTS };
 })();

@@ -6,7 +6,7 @@
   const TABS = [['birds', 'そだてる'], ['eggs', 'たまご'], ['garden', 'にわ'], ['dex', 'ずかん'], ['play', 'あそぶ']];
 
   /* S: 進みぐあい。onTab(): 矢印キーでメニューが変わった */
-  function create(S, onTab) {
+  function create(S, onTab, yard) {
     let tab = TABS.some((t) => t[0] === S.tab) ? S.tab : 'birds', area = 0, want = 1, find = '', live = []; // さいごに見ていたメニューから始める。want: まとめてあげる回数。live: 数字だけを書きかえる関数
 
     const cost = (n) => A.NUT + fmt(Math.ceil(n));
@@ -63,13 +63,14 @@
         },
       },
       garden: {
-        key: () => facs().map((f) => C.facLv(S, f.id)).join(),
+        key: () => area + yard.key + facs().map((f) => C.facLv(S, f.id)).join(),
         draw(p) {
-          p.innerHTML = facs().map((f) => {
+          live.push(() => yard.live(p, area));
+          p.innerHTML = yard.panel(area) + facs().map((f) => {
             const l = C.facLv(S, f.id), max = l >= f.max;
             return `<div class="row noimg"><div><h3>${f.name}<small>Lv.${l}</small></h3><p>いま：${f.text(l)}</p>${max ? '' : `<p>つぎ：${f.text(l + 1)}</p>`}</div>${max ? '<p>完成</p>' : buyBtn('fac', f.id, l ? '手入れする' : 'つくる')}</div>`;
           }).join('');
-          facs().forEach((f) => { const b = p.querySelector(`[data-id="${f.id}"]`); if (b) liveBuy(b, () => { const c = C.facCost(S, f.id); return { ok: c <= S.nuts, label: '', cost: cost(c) }; }); });
+          facs().forEach((f) => { const b = p.querySelector(`[data-act=fac][data-id="${f.id}"]`); if (b) liveBuy(b, () => { const c = C.facCost(S, f.id); return { ok: c <= S.nuts, label: '', cost: cost(c) }; }); });
         },
       },
       play: {
