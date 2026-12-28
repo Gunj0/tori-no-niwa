@@ -51,6 +51,7 @@
   const TREE = ['up', 'low'], GROUND = ['back', 'front', 'shore', 'sand', 'plank', 'bank', 'snowB', 'snowF', 'leafB', 'leafF', 'rugB', 'rugF'], WATER = ['pond', 'wave', 'lake'];
   const HABITAT = {
     suzume: [...TREE, ...GROUND], mejiro: TREE, shijukara: [...TREE, 'back'], tsubame: [...TREE, 'twig'], uguisu: TREE,
+    karasu: [...TREE, 'back', 'front', 'twig'], dobato: ['back', 'front'], kijibato: ['low', 'up', 'back', 'front'], onaga: ['up', 'low', 'twig'],
     yamagara: [...TREE, 'back'], sekirei: GROUND, ruribitaki: [...TREE, 'back'], kawasemi: ['low'], shimaenaga: TREE,
     oshidori: ['pond', 'pond', 'back'], fukuro: ['up'], raicho: GROUND, tancho: ['back', 'pond'], toki: ['back', 'pond'],  inuwashi: ['up', 'twig'], houou: ['twig', 'up'],
     umineko: ['cliff', 'rock', 'wave', 'shore', 'sand'], chidori: ['shore', 'sand'], isohiyo: ['cliff', 'ledge', 'rock'], aosagi: ['shore', 'rock'],

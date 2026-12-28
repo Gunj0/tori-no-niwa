@@ -99,7 +99,7 @@ test('庭以外はたまごが2つずつ。どの場所にも伝説の鳥が1種
     if (a) assert.equal(eggs.length, 2, x); assert.deepEqual([legends.length, egg.length], [1, 1], x);
     const s = C.newState(0); birds.forEach((b) => { if (b.r < 4) s.dex[b.id] = 1; }); assert.ok(C.oddsOf(s, egg[0].id)[4] > 0);
     s.nests = [{ egg: egg[0].id, left: 0, total: 1 }]; assert.equal(C.hatch(s, 0, () => 0.999999).id, legends[0].id);
-    delete s.dex[birds[0].id]; assert.equal(C.oddsOf(s, egg[0].id)[4], 0, x);
+    birds.filter((b) => b.r < 4).slice(a ? -1 : 15).forEach((b) => { delete s.dex[b.id]; }); assert.equal(C.oddsOf(s, egg[0].id)[4], 0, x); // さとやまは16種でよいので、15種まで減らす
   });
 });
 test('トキは庭の鳥。庭以外のえさ台は、どこも同じ値段', () => {

@@ -15,19 +15,23 @@
     { id: 'mejiro', name: 'メジロ', r: 0, note: '花のみつが大好物。目のまわりの白い輪が目じるし。' },
     { id: 'shijukara', name: 'シジュウカラ', r: 0, note: '胸に黒いネクタイ模様。鳴き声を組み合わせて伝え合う。' },
     { id: 'tsubame', name: 'ツバメ', r: 0, note: '春に南の国から渡ってきて、軒先に泥の巣をつくる。' },
+    { id: 'karasu', name: 'カラス', r: 0, note: '町でよく見るのは、くちばしの太いハシブトガラス。とてもかしこく、人の顔も見分ける。' },
+    { id: 'dobato', name: 'ドバト', r: 0, note: '駅や公園でおなじみ。手紙を運んだ伝書鳩と同じ、カワラバトのなかま。' },
     { id: 'uguisu', name: 'ウグイス', r: 1, note: '「ホーホケキョ」で春を告げる。姿はなかなか見せない。' },
     { id: 'yamagara', name: 'ヤマガラ', r: 1, note: '木の実を足でおさえて割る。あちこちに隠してたくわえる。' },
     { id: 'sekirei', name: 'ハクセキレイ', r: 1, note: '長い尾を上下にふりながら、地面をすたすた歩く。' },
     { id: 'ruribitaki', name: 'ルリビタキ', r: 1, note: 'あざやかな青はオスのしるし。青くなるまで数年かかる。' },
+    { id: 'kijibato', name: 'キジバト', r: 1, note: '「デデーポッポー」と鳴く山のハト。首の青と白のしま模様が目じるし。' },
     { id: 'kawasemi', name: 'カワセミ', r: 2, note: '水に飛びこんで魚をとる。漢字では「翡翠」とも書く。' },
     { id: 'shimaenaga', name: 'シマエナガ', r: 2, note: '北海道でくらす。冬は羽をふくらませてまんまるになる。' },
     { id: 'oshidori', name: 'オシドリ', r: 2, note: '水鳥なのに、巣は木のうろの中。はなやかなのはオス。' },
     { id: 'fukuro', name: 'フクロウ', r: 2, note: '音もなく飛ぶ。暗やみでも耳で獲物の場所がわかる。' },
+    { id: 'onaga', name: 'オナガ', r: 2, note: '水色の長い尾をもつカラスのなかま。東日本にすみ、群れで「ゲーイ」と鳴く。' },
     { id: 'raicho', name: 'ライチョウ', r: 3, note: '高い山にすむ。冬は雪にまぎれる真っ白な羽になる。' },
     { id: 'tancho', name: 'タンチョウ', r: 3, note: '頭の赤いところは羽ではなく皮ふ。つがいで舞をおどる。' },
     { id: 'toki', name: 'トキ', r: 3, note: '翼の内側はうすい朱色。この色を「とき色」とよぶ。' },
     { id: 'inuwashi', name: 'イヌワシ', r: 3, note: '翼を広げると約2メートル。山の空の王さま。' },
-    { id: 'houou', name: 'ほうおう', r: 4, note: 'さとやまの鳥16種すべてと出会うと、舞いおりるという。' },
+    { id: 'houou', name: 'ほうおう', r: 4, note: 'さとやまの鳥16種と出会うと、舞いおりるという。' },
     // ここからは、ほうおうに出会うと行ける場所の鳥。うみべ
     { id: 'umineko', name: 'ウミネコ', r: 0, area: 1, note: '「ミャーオ」とネコのような声で鳴く。尾の黒い帯が目じるし。' },
     { id: 'chidori', name: 'コチドリ', r: 0, area: 1, note: '目のまわりに金色の輪。けがをしたふりをして、敵を巣から遠ざける。' },
@@ -244,8 +248,9 @@
     s.nuts -= c; s.bought[id] = (s.bought[id] || 0) + 1;
     const t = eggTime(s, id); s.nests.push({ egg: id, left: t, total: t }); return true;
   }
-  /* その場所の、ほかの鳥すべてに出会うと、伝説の鳥がうまれるようになる */
-  const legendReady = (s, area) => SPECIES.every((x) => x.r === 4 || areaOf(x) !== area || s.dex[x.id]);
+  /* その場所の、ほかの鳥すべてに出会うと、伝説の鳥がうまれるようになる。さとやまは鳥が多いので、どれか16種でよい */
+  const LEGEND_NEED = { 0: 16 };
+  const legendReady = (s, area) => { const all = SPECIES.filter((x) => x.r < 4 && areaOf(x) === area); return all.filter((x) => s.dex[x.id]).length >= (LEGEND_NEED[area] || all.length); };
   const oddsOf = (s, eggId) => {
     const o = [...EGG_BY_ID[eggId].odds, EGG_BY_ID[eggId].legend && legendReady(s, areaOf(EGG_BY_ID[eggId])) ? LEGEND_WEIGHT : 0];
     const t = o.reduce((a, b) => a + b, 0); return o.map((x) => x / t);

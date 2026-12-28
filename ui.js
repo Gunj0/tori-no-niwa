@@ -120,8 +120,8 @@
     if (top < C.ADULT) return `Lv.${C.ADULT}まで育てて、成鳥にしよう`;
     const left = C.SPECIES.filter((s) => s.r < 4 && !C.areaOf(s) && !S.dex[s.id]).length;
     const far = C.AREAS.map((n, a) => ({ n, a, all: C.SPECIES.filter((s) => C.areaOf(s) === a) })).map((g) => ({ ...g, left: g.all.filter((s) => !S.dex[s.id]).length })).find((g) => g.a && g.left);
+    if (!S.dex.houou && C.legendReady(S, 0)) return 'にじのたまごから、伝説の鳥が生まれるかもしれない';
     if (left) return `まだ見ぬ鳥はあと${left}種。いろいろなたまごをかえそう`;
-    if (!S.dex.houou) return 'にじのたまごから、伝説の鳥が生まれるかもしれない';
     if (far && far.left === far.all.length) return `「${C.EGGS.find((e) => C.areaOf(e) === far.a).name}」をかえして、${far.n}に鳥をよぼう`;
     if (far && far.left === 1 && C.legendReady(S, far.a)) return `「${C.EGGS.find((e) => e.legend && C.areaOf(e) === far.a).name}」から、${far.n}の伝説の鳥が生まれるかもしれない`;
     if (far) return `${far.n}の、まだ見ぬ鳥はあと${far.left}種`;

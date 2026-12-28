@@ -39,6 +39,18 @@
       inside: pa(CAP, INK) + pa('M30 40H84V56H30Z', INK) + el(61, 45, 11, 8, '#fff') + pa('M72 52L82 54L74 92L66 92Z', INK) }),
     tsubame: () => song({ back: '#27406f', belly: '#fbf7ef', wing: '#1c3158', tail: 'fork',
       inside: el(80, 48, 13, 10, '#b8452f') + pa('M56 56C66 62 76 60 84 56V62C74 66 64 66 54 61Z', '#27406f'), beakD: 'M80 37L89 41L80 44Z' }),
+    karasu: () => song({ back: '#262932', belly: '#2e323d', wing: '#181a21', bar: '#3b4a7a', tail: 'mid', leg: '#1d1f24',
+      inside: '<path d="M46 36C52 26 62 22 72 24" stroke="#46527c" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>', beakD: 'M76 30C88 29 97 36 98 47C91 43 85 47 77 48Z', beak: '#15161a',
+      over: '<path d="M80 41C86 40 91 41 96 44" stroke="#4a4e59" stroke-width="1.4" fill="none"/><circle cx="69" cy="37" r="5" fill="#747b8d"/>' }),
+    dobato: () => song({ back: '#98a3b2', belly: '#aab4c0', wing: '#bcc6d0', tail: 'mid', tailC: '#5c6778', leg: '#cf5148',
+      inside: el(62, 34, 23, 17, '#64728a') + pa('M34 48C50 56 68 54 84 48V60C68 68 48 66 32 60Z', '#3f8f78') + pa('M34 57C50 65 68 63 84 57V64C68 71 48 69 32 65Z', '#8a5f9c'), beakD: 'M79 38L91 43L79 46Z', beak: '#45484f',
+      over: `${el(80.5, 38.5, 3.2, 2.4, '#f2f3f1')}<path d="M43 56L35 74M35 58L27 73" stroke="#3a4250" stroke-width="3.6" stroke-linecap="round"/><circle cx="69" cy="37" r="5.2" fill="#e8772e"/>` }),
+    kijibato: () => song({ back: '#a38c80', belly: '#c0a296', wing: '#4d4038', tail: 'mid', tailC: '#4b4c55', leg: '#b84c48',
+      inside: el(62, 30, 18, 9, '#a6a3a8') + `<g stroke-width="3" stroke-linecap="round"><path d="M42 44L54 48M40 50L53 54M40 56L52 59" stroke="#2f4a72"/><path d="M41 47L54 51M40 53L52 56.5" stroke="#e3e9ef"/></g>`, beakD: 'M79 38L90 42.5L79 45Z', beak: '#77808c',
+      over: '<path d="M50 59C46 62 44 63 41 63M44 65C40 69 37 70 33 69M53 65C49 69 46 71 42 71M37 61C34 64 32 65 29 65" stroke="#cf8250" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="69" cy="37" r="5" fill="#e0632c"/>' }),
+    onaga: () => song({ back: '#b5b0ab', belly: '#f1eeea', wing: '#6fa3d8', leg: '#33363b', bar: '#a9cbee',
+      under: pa('M30 60L-16 84C-20 88 -17 93 -11 92L36 77Z', '#6fa3d8') + pa('M-16 84C-20 88 -17 93 -11 92L-3 89.5L-7 79.5Z', '#fff'), tailC: '#5a8fc8',
+      inside: el(72, 50, 14, 9, '#fff') + pa('M30 38C44 47 60 42 84 40V8H30Z', INK), beak: '#26282c', beakD: 'M79 35L93 41L79 45Z' }),
     uguisu: () => song({ back: '#8a8a5c', belly: '#e3dfc9', wing: '#6f7046', tail: 'mid',
       inside: '<path d="M56 32C64 29 74 30 82 33" stroke="#ddd8b8" stroke-width="3.4" fill="none"/>', beak: '#8a6b48' }),
     yamagara: () => song({ back: '#7c8ba0', belly: '#c9682f', wing: '#64748b', tail: 'short',
@@ -237,6 +249,7 @@
 
   // ひなの [体, おなか, くちばし]
   const CHICK = { suzume: ['#b98a63', '#eddcc3'], mejiro: ['#b5c96a', '#f0ecd0'], shijukara: ['#8d9c96', '#f4f1dc'], tsubame: ['#5d6f94', '#f6ece0'],
+    karasu: ['#3d4049', '#6b6f7b'], dobato: ['#c9b36a', '#efe2b0'], kijibato: ['#b08f72', '#e6d2ba'], onaga: ['#8b8f98', '#eeeae4'],
     uguisu: ['#a3a279', '#e8e4cd'], yamagara: ['#8c97a4', '#e2a77e'], sekirei: ['#8a949b', '#f7f7f4'], ruribitaki: ['#8a8f72', '#f0dfc0'],
     kawasemi: ['#4fa9b5', '#f3b07a'], shimaenaga: ['#e9e4e2', '#fff'], oshidori: ['#a07f58', '#f3e3ba'], fukuro: ['#cfc5b8', '#f3eee6'],
     raicho: ['#c9a873', '#f5e8c8'], tancho: ['#c98d55', '#efd3a6'], toki: ['#c9bdb8', '#f7e6df'], inuwashi: ['#e9e6e1', '#fff'], houou: ['#f58a4b', '#ffe08a'],
@@ -260,7 +273,7 @@
   }
 
   // 飛ぶときだけ見える、広げた翼 [色, x, y]
-  const FLAP = { suzume: ['#7d5233'], mejiro: ['#7f9c2c'], shijukara: ['#6f8797'], tsubame: ['#1c3158'], uguisu: ['#6f7046'], yamagara: ['#64748b'],
+  const FLAP = { suzume: ['#7d5233'], mejiro: ['#7f9c2c'], shijukara: ['#6f8797'], tsubame: ['#1c3158'], uguisu: ['#6f7046'], karasu: ['#181a21'], dobato: ['#bcc6d0'], kijibato: ['#5e4c41'], onaga: ['#6fa3d8'], yamagara: ['#64748b'],
     sekirei: ['#39434c'], ruribitaki: ['#1f55a0'], kawasemi: ['#0c7187'], shimaenaga: ['#5c4d4b'], oshidori: ['#6b4a35', -4, 10], fukuro: ['#725a45', 0, -4],
     raicho: ['#dce5ec'], tancho: ['#f4f7f8', -8, -2], toki: ['#f6b8a2', -8, 0], inuwashi: ['#432e22'], houou: ['#f7a21f'],
     umineko: ['#6d7a86'], chidori: ['#8f7352'], isohiyo: ['#28405f'], aosagi: ['#6d7c8a', -8, 0], umiu: ['#1d2a2c', -4, 6], miyakodori: ['#23282b'], misago: ['#3f2f23'], etopirika: ['#1b1e22'],
@@ -409,6 +422,7 @@
 
   // 足もとの位置 (800×600) と大きさ (幅%)
   const SPOTS = { inuwashi: [100, 196, 18], fukuro: [222, 212, 16], shimaenaga: [342, 220, 12], ruribitaki: [450, 228, 13], tsubame: [560, 238, 13],
+    karasu: [280, 216, 16], dobato: [250, 490, 13], kijibato: [500, 366, 13], onaga: [400, 224, 14],
     kawasemi: [92, 345, 13], uguisu: [206, 353, 13], mejiro: [322, 359, 12], shijukara: [436, 363, 13], yamagara: [552, 370, 13],
     tancho: [330, 492, 19], toki: [452, 486, 17], raicho: [572, 488, 13.5], oshidori: [150, 556, 16], suzume: [350, 584, 12.5], sekirei: [456, 580, 13], houou: [742, 206, 15],
     umineko: [330, 384, 14.5], chidori: [180, 500, 10.5], isohiyo: [540, 336, 12], aosagi: [420, 500, 20], umiu: [250, 384, 17], miyakodori: [600, 570, 14], misago: [700, 212, 17], etopirika: [620, 336, 13.5],
