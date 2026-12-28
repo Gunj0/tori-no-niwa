@@ -6,94 +6,12 @@
     let i = 1; while (i < pts.length - 1 && x > pts[i][0]) i++;
     const [a, b] = [pts[i - 1], pts[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
   };
-  const up = lineY([[60, 191], [100, 196], [222, 212], [342, 220], [450, 228], [560, 238], [610, 244]]);
-  const low = lineY([[60, 343], [92, 345], [206, 353], [322, 359], [436, 363], [552, 370], [600, 374]]);
-  const sag = (x) => { const t = (x - 40) / 570; return 72 * t * (1 - t); };
   const between = (r, a, b) => a + (b - a) * r();
-  const ZONES = {
-    up: (r) => { const x = between(r, 70, 600); return [x, up(x)]; },
-    low: (r) => { const x = between(r, 70, 590); return [x, low(x)]; },
-    twig: (r) => [between(r, 735, 750), 206],
-    back: (r) => [between(r, 60, 610), between(r, 480, 498)],
-    front: (r) => [between(r, 345, 480), between(r, 550, 586)],
-    pond: (r) => [between(r, 75, 225), between(r, 540, 560)],
-    // うみべ
-    cliff: (r) => [between(r, 610, 760), 212],
-    ledge: (r) => [between(r, 505, 640), 336],
-    rock: (r) => [between(r, 225, 345), 384],
-    wave: (r) => [between(r, 90, 440), between(r, 428, 446)],
-    shore: (r) => [between(r, 90, 560), between(r, 494, 510)],
-    sand: (r) => [between(r, 80, 480), between(r, 556, 588)],
-    // しつげん
-    snag: (r) => [between(r, 580, 745), 236],
-    reed: (r) => [[76, 372], [128, 344], [184, 376]][Math.floor(r() * 3)],
-    plank: (r) => [between(r, 470, 740), 446],
-    lake: (r) => [between(r, 100, 480), between(r, 490, 524)],
-    bank: (r) => [between(r, 80, 480), between(r, 570, 590)],
-    // ゆきやま
-    firUp: (r) => [between(r, 75, 285), 226],
-    firLow: (r) => [between(r, 70, 330), 346],
-    ridge: (r) => [between(r, 560, 740), 336],
-    snowB: (r) => [between(r, 90, 560), between(r, 486, 504)],
-    snowF: (r) => [between(r, 80, 480), between(r, 560, 588)],
-    // みなみのしま
-    gajuUp: (r) => [between(r, 330, 620), 216],
-    gajuLow: (r) => [between(r, 370, 620), 346],
-    leafB: (r) => [between(r, 90, 560), between(r, 490, 506)],
-    leafF: (r) => [between(r, 80, 480), between(r, 560, 588)],
-    // ことりのへや
-    bar: (r) => [between(r, 110, 400), 212],
-    sill: (r) => [between(r, 110, 400), 350],
-    shelf: (r) => [between(r, 540, 725), 230],
-    chest: (r) => [between(r, 580, 750), 356],
-    rugB: (r) => [between(r, 90, 560), between(r, 490, 506)],
-    rugF: (r) => [between(r, 80, 480), between(r, 560, 588)],
-    // きたのうみ
-    crag: (r) => [between(r, 80, 310), 216],
-    cragLow: (r) => [between(r, 80, 350), 350],
-    cape: (r) => [between(r, 565, 690), 338],
-    floe: (r) => [between(r, 420, 520), 430],
-    cold: (r) => [between(r, 90, 540), between(r, 474, 504)],
-    iceF: (r) => [between(r, 80, 480), between(r, 562, 588)],
-    // まち。電線はまん中がたるむ
-    wire: (r) => { const x = between(r, 90, 560); return [x, 197 + sag(x)]; },
-    wireLow: (r) => { const x = between(r, 90, 560); return [x, 331 + sag(x)]; },
-    roof: (r) => [between(r, 655, 750), 298],
-    plazaB: (r) => [between(r, 80, 560), between(r, 490, 506)],
-    plazaF: (r) => [between(r, 80, 480), between(r, 560, 588)],
-    // のはら
-    nireUp: (r) => { const x = between(r, 530, 690); return [x, 226 + (x - 510) * 0.07]; },
-    nireLow: (r) => { const x = between(r, 590, 700); return [x, 350 + (x - 570) * 0.08]; },
-    mound: (r) => [between(r, 90, 230), 383],
-    fence: (r) => [between(r, 330, 550), 416],
-    grassB: (r) => [between(r, 90, 560), between(r, 490, 506)],
-    grassF: (r) => [between(r, 80, 480), between(r, 560, 588)],
-    // たにがわ
-    buna: (r) => { const x = between(r, 80, 310); return [x, 222 + (330 - x) * 0.04]; },
-    crest: (r) => [between(r, 580, 740), 334],
-    log: (r) => [between(r, 90, 310), 404],
-    stone: (r) => { const [x, y] = [[130, 484], [262, 510], [392, 484], [530, 508]][Math.floor(r() * 4)]; return [x + between(r, -10, 10), y]; },
-    moss: (r) => [between(r, 80, 480), between(r, 572, 590)],
-  };
-  const TREE = ['up', 'low'], GROUND = ['back', 'front', 'shore', 'sand', 'plank', 'bank', 'snowB', 'snowF', 'leafB', 'leafF', 'rugB', 'rugF', 'iceF', 'plazaB', 'plazaF', 'grassB', 'grassF', 'moss'], WATER = ['pond', 'wave', 'lake', 'cold'];
-  const HABITAT = {
-    suzume: [...TREE, 'back', 'front'], mejiro: TREE, shijukara: [...TREE, 'back'], tsubame: [...TREE, 'twig'], uguisu: TREE,
-    karasu: ['wire', 'roof', 'plazaF', 'plazaB'], dobato: ['plazaB', 'plazaF', 'wire'], kijibato: ['low', 'up', 'back', 'front'], onaga: ['up', 'low', 'twig'],
-    yamagara: [...TREE, 'back'], sekirei: ['back', 'front'], ruribitaki: [...TREE, 'back'], kawasemi: ['low'], shimaenaga: ['firUp', 'firLow'],
-    oshidori: ['pond', 'pond', 'back'], fukuro: ['up'], raicho: ['ridge', 'snowB', 'snowF'], tancho: ['bank', 'plank', 'lake'], toki: ['back', 'pond'],  inuwashi: ['ridge', 'firUp'], houou: ['twig', 'up'],
-    umineko: ['cliff', 'rock', 'wave', 'shore', 'sand'], chidori: ['shore', 'sand'], isohiyo: ['cliff', 'ledge', 'rock'], aosagi: ['plank', 'bank'],
-    umiu: ['rock', 'ledge', 'cliff'], miyakodori: ['shore', 'sand'], misago: ['cliff', 'ledge'], etopirika: ['crag', 'cragLow', 'cold'], seiei: ['cliff', 'ledge', 'shore'], yurikamome: ['wave', 'shore', 'rock', 'cliff'], koajisashi: ['shore', 'sand'], ahoudori: ['cliff', 'wave'],
-    magamo: ['lake', 'lake', 'bank'], kaitsuburi: ['lake'], yoshikiri: ['reed', 'snag'], ooban: ['lake', 'bank'], ohakucho: ['lake', 'lake', 'bank'], kounotori: ['plank', 'bank'], aosagibi: ['lake', 'bank', 'plank'], tageri: ['bank', 'plank'], seitakashigi: ['lake', 'bank'], manazuru: ['plank', 'bank', 'lake'],
-    uso: ['firUp', 'firLow', 'snowB'], hoshigarasu: ['firUp', 'ridge', 'snowB'], kikuitadaki: ['firUp', 'firLow'], ginzanmashiko: ['firLow', 'ridge', 'snowF'], kumagera: ['firUp', 'firLow'], shirofukuro: ['ridge', 'snowF'], kankucho: ['firUp', 'firLow', 'snowB'], iwahibari: ['ridge', 'snowB', 'snowF'], benihiwa: ['firLow', 'firUp', 'snowF'], oowashi: ['floe', 'cape', 'crag'],
-    shirogashira: ['gajuUp', 'gajuLow', 'leafB'], kinbato: ['leafB', 'leafF', 'gajuLow'], akahige: ['gajuLow', 'leafB'], akashobin: ['gajuUp', 'gajuLow'], rurikakesu: ['gajuUp', 'gajuLow', 'leafF'], yanbarukuina: ['leafB', 'leafF'], rokku: ['gajuUp', 'leafB', 'leafF'], shiroharakuina: ['leafB', 'leafF'], konohazuku: ['gajuUp', 'gajuLow'], kanmuriwashi: ['gajuUp', 'gajuLow'],
-    sekisei: ['bar', 'sill', 'shelf', 'rugB'], buncho: ['bar', 'sill', 'rugB', 'rugF'], jushimatsu: ['sill', 'shelf', 'rugF'], kinkacho: ['bar', 'sill', 'rugF'], kanaria: ['bar', 'shelf', 'sill'], kozakura: ['bar', 'shelf', 'chest'],
-    okame: ['bar', 'chest', 'rugB'], kyukancho: ['chest', 'shelf', 'rugB'], koganemekishiko: ['bar', 'shelf', 'chest'], shiroharainko: ['sill', 'rugB', 'rugF', 'chest'], haiiroeboshi: ['bar', 'shelf', 'chest'], yomu: ['chest', 'bar', 'rugF'], kibatan: ['chest', 'shelf', 'rugB'], aoitori: ['bar', 'sill', 'chest'],
-    oosegro: ['floe', 'cape', 'cragLow', 'cold', 'iceF'], hojirogamo: ['cold'], shinorigamo: ['cold', 'cold', 'cragLow'], himeu: ['crag', 'cragLow', 'cape'], koorigamo: ['cold', 'cold', 'iceF'], keimafuri: ['crag', 'cragLow', 'cold'], umigarasu: ['crag', 'cragLow'], ojirowashi: ['floe', 'cape', 'crag'], furi: ['iceF', 'crag', 'cape'],
-    mukudori: ['plazaB', 'plazaF', 'wire', 'wireLow'], hiyodori: ['wire', 'wireLow', 'roof'], jobitaki: ['wireLow', 'plazaB', 'roof'], kawarahiwa: ['wire', 'wireLow', 'plazaF'], wakake: ['wire', 'wireLow'], aobazuku: ['wireLow', 'roof'], chogenbo: ['wire', 'roof'], hayabusa: ['roof', 'wire'], yatagarasu: ['plazaF', 'roof', 'wire'],
-    sankocho: [...TREE, 'twig'], ootaka: ['up', 'twig', 'low'],
-    hibari: ['grassB', 'grassF', 'mound', 'fence'], hoojiro: ['fence', 'nireLow', 'nireUp', 'grassB'], mozu: ['nireUp', 'fence', 'nireLow'], tsugumi: ['grassB', 'grassF'], kiji: ['grassB', 'grassF', 'mound'], kakkou: ['nireUp', 'nireLow', 'fence'], komimizuku: ['fence', 'mound', 'nireLow'], shimaaoji: ['fence', 'grassB', 'nireLow'], kinkei: ['mound', 'grassF'],
-    kisekirei: ['stone', 'log', 'moss'], kawagarasu: ['stone'], misosazai: ['log', 'moss', 'stone'], ooruri: ['buna', 'crest'], komadori: ['log', 'moss', 'crest'], yamasemi: ['buna', 'log', 'crest'], kumataka: ['buna', 'crest'], shimafukuro: ['buna', 'crest'], nue: ['buna', 'crest', 'moss'],
-  };
+
+  /* 行き先と、それぞれの鳥が行くところ。データは areas/ にある */
+  const LIST = root.Areas || require('./areas/index.js'), BIRDS = Object.assign({}, ...LIST.map((a) => a.birds));
+  const ZONES = Object.assign({}, ...LIST.map((a) => a.zones({ between, lineY }))), GROUND = LIST.flatMap((a) => a.ground), WATER = LIST.flatMap((a) => a.water);
+  const HABITAT = Object.fromEntries(Object.entries(BIRDS).map(([id, b]) => [id, b.zones]));
 
   /* 幅は庭の幅に対する%。横に4割ほど重なるまでは許す */
   const crowded = (x, y, w, o) => Math.abs(y - o.y) < 75 && Math.abs(x - o.x) < (w + o.w) * 4 * 0.6;
@@ -107,11 +25,10 @@
     }
     return null;
   }
-  const RUNNER = ['yanbarukuina']; // 飛べない鳥
   function moveKind(from, to, id) {
     const d = Math.hypot(to.x - from.x, to.y - from.y), g = (z) => GROUND.includes(z);
     if (from.zone === to.zone && WATER.includes(to.zone)) return 'swim';
-    if (g(from.zone) && g(to.zone) && (d < 230 || RUNNER.includes(id))) return 'walk';
+    if (g(from.zone) && g(to.zone) && (d < 230 || BIRDS[id].runs)) return 'walk';
     if (from.zone === to.zone && d < 130) return 'hop';
     return 'fly';
   }
@@ -150,7 +67,7 @@
       if (!to) return;
       if (still.matches) { Object.assign(b, to); place(b); wet(b, true); return; }
       const kind = moveKind(b, to, b.id), d = Math.hypot(to.x - b.x, to.y - b.y);
-      b.move = { kind, to, x: b.x, y: b.y, t: 0, dur: Math.max(kind === 'fly' ? 900 : 400, d / SPEED[kind] / (RUNNER.includes(b.id) ? 2 : 1) * 1000), hops: Math.max(1, Math.round(d / 30)), arc: Math.min(90, 25 + d * 0.15) };
+      b.move = { kind, to, x: b.x, y: b.y, t: 0, dur: Math.max(kind === 'fly' ? 900 : 400, d / SPEED[kind] / (BIRDS[b.id].runs ? 2 : 1) * 1000), hops: Math.max(1, Math.round(d / 30)), arc: Math.min(90, 25 + d * 0.15) };
       face(b, to.x < b.x); b.el.classList.add(kind); wet(b, kind === 'swim');
     }
     let last = 0, off = 0, raf = 0; // off: 見えていない場所は、時刻を止めておく

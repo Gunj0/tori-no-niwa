@@ -1,0 +1,85 @@
+/* Chrome で実際に動かして、画面と操作を確かめる。鳥や場所を足したとき、画面まわりを直したときに使う。
+   使い方: node tools/screen.js 出力フォルダ [3Dで見る鳥のid …]
+   Chrome の場所がちがうときは、環境変数 CHROME で指定する */
+'use strict';
+const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), { pathToFileURL } = require('url');
+const C = require('../core.js'), OUT = process.argv[2], IDS = process.argv.slice(3), PAGE = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', KEY = 'tori-no-niwa';
+if (!OUT) { console.error('使い方: node tools/screen.js 出力フォルダ [3Dで見る鳥のid …]'); process.exit(2); }
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), errors = [];
+let bad = 0;
+const check = (name, ok, more = '') => { if (!ok) bad++; console.log(ok ? '○' : '×', name, more); };
+
+/* 1つのタブを動かす */
+async function connect(target) {
+  const ws = new WebSocket(target.webSocketDebuggerUrl), wait4 = {}; let n = 0;
+  await new Promise((ok, ng) => { ws.onopen = ok; ws.onerror = ng; });
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) wait4[d.id](d); else if (d.method === 'Runtime.exceptionThrown') { const e = d.params.exceptionDetails; errors.push(e.exception?.description || e.text); } };
+  const send = (method, params = {}) => new Promise((ok, ng) => { wait4[++n] = (d) => (d.error ? ng(new Error(method + ' ' + d.error.message)) : ok(d.result)); ws.send(JSON.stringify({ id: n, method, params })); });
+  const run = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
+  await send('Runtime.enable'); await send('Page.enable');
+  return { send, run, shot: async (name, clip) => fs.writeFileSync(path.join(OUT, name + '.png'), Buffer.from((await send('Page.captureScreenshot', clip ? { clip: { ...clip, scale: 1 } } : {})).data, 'base64')) };
+}
+
+/* すべての鳥がいて、あちこちを確かめやすい保存データ */
+function sample() {
+  const s = C.newState(Date.now()); s.nuts = 1e13; s.areaSeen = C.AREAS.length; s.swipeTip = C.TIP_MAX; s.sound = s.bgm = 0; s.nests = []; s.fac = { nest: 2 };
+  for (const b of C.SPECIES) { s.dex[b.id] = 2; s.birds[b.id] = { lv: 40 }; }
+  for (const f of C.FACILITIES) if (f.id.startsWith('feeder')) s.fac[f.id] = 12;
+  for (const e of C.EGGS) if (!e.legend && e.area) s.nests.push({ egg: e.id, left: 500, total: 1000 });
+  return s;
+}
+
+async function main(port, page) {
+  const { send, run, shot } = page, here = '[...document.querySelectorAll(".land")].findIndex((l) => !l.inert)', open = '[...document.querySelectorAll("dialog[open]")].map((d) => d.innerText).join()';
+  const visit = async (url = PAGE) => { await send('Page.navigate', { url: 'about:blank' }); await send('Page.navigate', { url }); await wait(1500); };
+  const closeAll = () => run('document.querySelectorAll("dialog[open]").forEach((d) => d.close())');
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 780, deviceScaleFactor: 2, mobile: true });
+  // はじめに1度だけ、保存データを入れる
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol === 'file:' && !sessionStorage.ready) { sessionStorage.ready = 1; localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify(sample()))}); }` });
+  await visit(); check('はじめに窓が出ていない', !(await run(open)));
+
+  for (let a = 0; a < C.AREAS.length; a++) {
+    if (a) { await run('place.click()'); await run(`document.querySelector('.places [data-id="${a}"]').click()`); await wait(1200); }
+    const birds = await run(`document.querySelectorAll('#land${a} .perch svg').length`), all = C.SPECIES.filter((b) => C.areaOf(b) === a).length;
+    check(C.AREAS[a], (await run(here)) === a && birds === all, `鳥 ${birds}/${all}`); await shot(`場所${a}_${C.AREAS[a]}`);
+  }
+  for (const t of ['birds', 'eggs', 'garden', 'dex', 'play']) { await run(`document.getElementById('t-${t}').click()`); await wait(300); check('メニュー ' + t, await run('panel.children.length > 0')); await shot('メニュー_' + t); }
+
+  // 指ではらって、となりへ
+  await run('scrollTo(0, 0)'); await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  const from = await run(here), touch = (type, x) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 200 }] });
+  await touch('touchStart', 300); for (let x = 280; x >= 120; x -= 20) { await wait(20); await touch('touchMove', x); } await touch('touchEnd'); await wait(1300);
+  check('はらうと、となりの場所へ', (await run(here)) === (from + 1) % C.AREAS.length); await closeAll();
+
+  // 3D
+  for (const id of IDS.length ? IDS : ['shimaenaga', 'suzume']) {
+    await visit(PAGE + '#pet=' + id); const r = await run('(() => { const c = document.querySelector("#pet canvas"); if (!c) return null; const r = c.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })()');
+    check('3D ' + id, !!r); if (r) await shot('3D_' + id, r); await closeAll();
+  }
+
+  // ほかのタブで開くと止まる
+  await visit(); const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(PAGE)}`, { method: 'PUT' })).json(); await wait(2000);
+  check('ほかのタブで開くと止まる', (await run(open)).includes('ほかのタブで開いています')); await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`);
+  await run('document.querySelector("[data-act=reload]").click()'); await wait(1500); check('「このタブで遊ぶ」で戻る', !(await run(open)));
+
+  // こわれた保存データ
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol === 'file:' && sessionStorage.cut) { sessionStorage.removeItem('cut'); localStorage['${KEY}'] = localStorage['${KEY}'].slice(0, -3); }` });
+  await run('sessionStorage.cut = 1'); await visit(); check('こわれた保存データは、控えから続ける', (await run(open)).includes('控えから続けます')); await closeAll(); await wait(5500);
+  check('控えの鳥がそろっている', (await run(`Object.keys(JSON.parse(localStorage['${KEY}']).birds).length`)) === C.SPECIES.length);
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tori-')), chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
+  chrome.on('error', (e) => { console.error('Chrome を起動できません', e.message); process.exit(2); });
+  try {
+    const file = path.join(dir, 'DevToolsActivePort'); for (let i = 0; i < 75 && !fs.existsSync(file); i++) await wait(200); await wait(300);
+    const port = fs.readFileSync(file, 'utf8').split('\n')[0], list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+    await main(port, await connect(list.find((t) => t.type === 'page')));
+    check('画面のエラーなし', !errors.length, errors.join('\n'));
+  } catch (e) { bad++; console.error(e); } finally {
+    await new Promise((r) => { chrome.once('exit', r); chrome.kill(); }); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  }
+  console.log(bad ? `${bad}件の問題があります` : `すべて問題ありません。画像は ${OUT}`); process.exit(bad ? 1 : 0);
+})();

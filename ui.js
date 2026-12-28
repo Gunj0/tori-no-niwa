@@ -1,6 +1,10 @@
 /* 画面と操作 */
 (function () {
   'use strict';
+  // 場所のデータが1つでも欠けたまま始めると、その場所の鳥が保存から消えてしまう
+  if ((window.Areas || []).length !== document.querySelectorAll('script[src^="areas/"]').length) {
+    document.body.textContent = '読みこみに失敗しました。通信を確かめて、開きなおしてください。'; throw new Error('areas/ の読みこみに失敗');
+  }
   const C = window.Core, A = window.Art;
   const $ = (id) => document.getElementById(id);
   const { fmt, fmtTime } = C;
@@ -86,7 +90,8 @@
   const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 
   /* ---- 庭 ---- */
-  $('world').innerHTML = A.SCENES.map((s, a) => `<div class="land" id="land${a}" style="left:${a * 100}%">${s}<div class="flock"><div class="feeder"></div></div><div class="nests"></div></div>`).join('');
+  const FEEDERS = window.Areas.map((a) => a.feeder.at);
+  $('world').innerHTML = A.SCENES.map((s, a) => `<div class="land" id="land${a}" style="left:${a * 100}%">${s}<div class="flock"><div class="feeder" style="left:${FEEDERS[a][0]}%;top:${FEEDERS[a][1]}%"></div></div><div class="nests"></div></div>`).join('');
   const lands = A.SCENES.map((s, a) => $('land' + a)), part = (a, c) => lands[a].querySelector('.' + c);
   const flocks = lands.map((l, a) => window.Flock.create({
     host: part(a, 'flock'), make: (id, st) => A.bird(id, st, true), size: (id) => A.SPOTS[id][2], name: (id) => C.BY_ID[id].name,
