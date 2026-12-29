@@ -146,3 +146,6 @@ test('さいごに見ていた場所とメニューをおぼえている', () =>
   assert.deepEqual(again(), [0, 'birds']); s.area = 3; s.tab = 'dex'; assert.deepEqual(again(), [0, 'dex'], 'まだ開いていない場所には行かない');
   s.dex.houou = 1; assert.deepEqual(again(), [3, 'dex']); s.area = 99; s.tab = 5; assert.deepEqual(again(), [0, 'birds']);
 });
+test('図鑑の「この場所だけ」を保存から読む。前のデータでは、すべての場所', () => {
+  assert.equal(C.sanitize({ v: 1 }, 0).dexHere, false); assert.equal(C.sanitize({ v: 1, dexHere: true }, 0).dexHere, true); assert.equal(C.sanitize({ v: 1, dexHere: 'x' }, 0).dexHere, false);
+});

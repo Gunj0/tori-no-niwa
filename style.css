@@ -299,3 +299,4 @@ dialog .vol { display: grid; grid-template-columns: 4em 1fr 2.4em; align-items: 
 .perch .face { transition: opacity .5s; } .show .perch:not(.star) .face { opacity: .28; } .goal.now { font-size: .84rem; line-height: 1.55; min-height: calc(.9rem * 3.1 + 18px); }
 .items .shop { border-style: dashed; } .items em { margin-top: 4px; font-style: normal; font-weight: 700; white-space: nowrap; } .items em .nut { width: 14px; height: 14px; margin: 0 2px 0 0; } .items .poor em { color: var(--mute); font-weight: 400; } .items .shop:not(.poor) em { padding: 1px 8px; border-radius: 9px; background: var(--seed); }
 .do-wing .flap { display: block; animation: beat .5s ease-in-out infinite alternate; } .do-wing .spread { display: block; animation: glide .6s ease-in-out infinite alternate; } .do-wing .folded { display: none; } .do-wing .bird { animation: do-wing 1.1s ease-in-out infinite; } @keyframes do-wing { 50% { transform: translateY(-9%); } }
+.find .seg { margin: 8px 0 0; }
