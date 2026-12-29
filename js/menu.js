@@ -86,9 +86,9 @@
       dex: {
         key: () => JSON.stringify([S.dex, S.full, here() && area, C.areaOpen(S, 1) && C.AREAS[area]]),
         draw(p) {
-          p.innerHTML = `<div class="find"><input type="search" data-key="find" value="" placeholder="名前・場所・レア度でさがす" aria-label="図鑑をさがす" autocomplete="off" enterkeyhint="search">${C.areaOpen(S, 1) ? `<div class="seg">${[['', 'すべての場所'], ['1', `${C.AREAS[area]}だけ`]].map(([v, t]) => `<button data-act="dexHere" data-id="${v}" data-key="here${v}" aria-pressed="${here() === !!v}">${t}</button>`).join('')}</div>` : ''}<p role="status"></p></div>` + C.AREAS.map((name, a) => ({ name, list: C.SPECIES.filter((s) => C.areaOf(s) === a).sort((x, y) => x.r - y.r), open: here() ? a === area : C.areaOpen(S, a) })).filter((g) => g.open).map((g) => `<p class="lead">${C.areaOpen(S, 1) ? `<b>${g.name}</b> ` : ''}出会った鳥 ${g.list.filter((s) => S.dex[s.id]).length} / ${g.list.length} 種</p><div class="dex">` + g.list.map((s) =>
+          p.innerHTML = `<div class="find"><input type="search" data-key="find" value="" placeholder="名前・場所・レア度でさがす" aria-label="図鑑をさがす" autocomplete="off" enterkeyhint="search">${C.areaOpen(S, 1) ? `<label><input type="checkbox" data-act="dexHere" data-key="here" ${here() ? 'checked' : ''}>${C.AREAS[area]}の鳥だけ</label>` : ''}<p role="status"></p></div>` + C.AREAS.map((name, a) => ({ name, list: C.SPECIES.filter((s) => C.areaOf(s) === a).sort((x, y) => x.r - y.r), open: here() ? a === area : C.areaOpen(S, a) })).filter((g) => g.open).map((g) => `<p class="lead">${C.areaOpen(S, 1) ? `<b>${g.name}</b> ` : ''}出会った鳥 ${g.list.filter((s) => S.dex[s.id]).length} / ${g.list.length} 種</p><div class="dex">` + g.list.map((s) =>
             `<button class="${S.dex[s.id] ? '' : 'unk'}" data-act="dex" data-id="${s.id}" data-key="d${s.id}">${S.dex[s.id] ? pats(C.bond(S, s.id).n) : ''}${A.bird(s.id)}${S.dex[s.id] ? s.name : '？？？'} ${starText(C.stars(S, s.id))}<small class="r${s.r}">${C.RARITY[s.r].name}</small></button>`).join('') + '</div>').join('');
-          p.querySelector('.find input').value = find; sift();
+          p.querySelector('.find [type=search]').value = find; sift();
         },
       },
     };
@@ -108,7 +108,7 @@
       }
       set(p.querySelector('.find p'), !on ? '' : n ? `${n}種みつかりました` : (here() ? `${C.AREAS[area]}では、` : '') + 'みつかりませんでした。まだ出会っていない鳥は、名前ではさがせません。');
     }
-    $('panel').addEventListener('input', (e) => { if (e.target.closest('.find')) { find = e.target.value; sift(); } });
+    $('panel').addEventListener('input', (e) => { if (e.target.type === 'search') { find = e.target.value; sift(); } });
     $('panel').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.closest('.find')) e.target.blur(); }); // スマホのキーボードをしまう
 
     let panelKey = '', shown = '';

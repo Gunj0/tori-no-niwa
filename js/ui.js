@@ -116,7 +116,7 @@
     visit(d) { $('dlg').close(); world.go(+d.id); menu.tab = 'eggs'; },
     play(d) { playOpen(d.id); },
     want(d) { menu.want = d.id === 'max' ? 'max' : +d.id; },
-    dexHere(d) { S.dexHere = !!d.id; save(); },
+    dexHere(d, b) { S.dexHere = b.checked; save(); },
     auto() { S.auto = !S.auto; toast(S.auto ? '木の実の1割までを使って、自動でごはんをあげます' : '自動ごはんを止めました'); },
     pet(d, b) {
       const v = C.tapValue(S), { x, y, w } = world.at(d.id); C.earn(S, v); voice(d.id, Math.random() < 0.25 ? 'song' : 'call');
