@@ -79,7 +79,9 @@
   const ask = (title, text, yes, act) => dialog(`<h2>${title}</h2><p>${text}</p><div class="acts"><button class="buy wide" data-act="${act}">${yes}</button><button class="plain" data-act="close">やめる</button></div>`);
 
   /* ---- 長押しでじっくりなでる ---- */
+  const grown = (id) => C.stage(S.birds[id].lv) === 2; // なでる画面の3Dは成鳥の姿なので、成鳥になってから
   function petOpen(id) {
+    if (S.birds[id] && !grown(id)) { toast(`${C.BY_ID[id].name}は、まだ${['ひな', '若鳥'][C.stage(S.birds[id].lv)]}。Lv.${C.ADULT}で成鳥になると、じっくりなでられます`); return; }
     window.Pet.open(id, C.BY_ID[id].name, {
       bond: C.bond(S, id),
       pat: () => (S.birds[id] ? C.pat(S, id) : C.bond(S, id)),
@@ -143,7 +145,7 @@
     scene(d) { yard.page(d.id); },
     dex(d) {
       const s = C.BY_ID[d.id], n = S.dex[d.id];
-      dialog(n ? `<h2>${s.name}</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b></p>${A.bird(d.id)}<p>${s.note}</p><p>かえした回数 ${n}回 ${starText(C.stars(S, d.id))}</p><p>なでた回数 ${fmt(C.bond(S, d.id).n)}回（${C.bond(S, d.id).name}）</p><div class="acts"><button class="plain" data-act="listen" data-id="${d.id}">鳴き声を聞く</button>${S.birds[d.id] && window.Pet.has(d.id) ? `<button class="plain" data-act="nade" data-id="${d.id}">じっくりなでる</button>` : ''}${close}</div>`
+      dialog(n ? `<h2>${s.name}</h2><p class="r${s.r}"><b>${C.RARITY[s.r].name}</b></p>${A.bird(d.id)}<p>${s.note}</p><p>かえした回数 ${n}回 ${starText(C.stars(S, d.id))}</p><p>なでた回数 ${fmt(C.bond(S, d.id).n)}回（${C.bond(S, d.id).name}）</p>${S.birds[d.id] && !grown(d.id) ? `<p class="when">Lv.${C.ADULT}で成鳥になると、じっくりなでられます</p>` : ''}<div class="acts"><button class="plain" data-act="listen" data-id="${d.id}">鳴き声を聞く</button>${S.birds[d.id] && grown(d.id) && window.Pet.has(d.id) ? `<button class="plain" data-act="nade" data-id="${d.id}">じっくりなでる</button>` : ''}${close}</div>`
         : `<h2>？？？</h2><p>${s.r === 4 ? s.note : `「${C.RARITY[s.r].name}」の鳥。まだ出会っていません。`}</p><div class="acts">${close}</div>`);
     },
     visitor(d, b) {
