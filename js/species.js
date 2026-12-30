@@ -16,7 +16,7 @@
     const eyes = [-1, 1].map((s) => { const q = polar(E.a, E.e, hr); return onSurface(f, V.add(hc, [q[0], q[1], q[2] * s]), E.r * 0.05); });
 
     eyes.forEach((q) => {
-      const n = V.norm(V.add(grad(f, q), [E.front ?? 0.25, 0, 0])); m.eye(q, n, E.r, E.iris);
+      const n = V.norm(V.add(grad(f, q), [E.front ?? 0.25, 0, 0])); m.eye(V.add(q, n, -E.r * (E.sink || 0)), n, E.r, E.iris, E.flat);
       if (E.ring) { // 目のまわりの輪
         const x = V.norm(V.cross([0, 1, 0], n)), y = V.cross(n, x);
         for (const k of [1.12, 1.36]) m.tube(Array.from({ length: 25 }, (_, i) => V.add(V.add(V.add(q, x, Math.cos(i / 12 * Math.PI) * E.r * k), y, Math.sin(i / 12 * Math.PI) * E.r * k), n, E.r * 0.34)), () => E.r * 0.2, E.ring, KIND.ring, 1, 6);
@@ -136,14 +136,14 @@
     wing: { root: [0.02, 0.18], tip: [-0.56, -1.02], spread: 0.44, zt: 0.16, ...o.wing }, tail: { root: [-0.38, -0.6], dir: [-0.45, -0.9], width: 0.085, ...o.tail },
   });
 
-  /* フクロウのなかまの共通の体つき。顔は丸い円盤。ear: [色, 長さ, 開き, 根もとの左右の幅]。長さは、羽毛の厚みのぶん 0.2 くらいないと頭にうもれる */
+  /* フクロウのなかまの共通の体つき。顔は丸い円盤。ear: [色, 長さ, 開き] */
   const owl = ({ body, dark, pale, face, rim, iris, ear, streak = 13, horiz = 0, ...o }) => bird({
     balls: [[0, -0.1, 0, 0.46, 0.55, 0.45], [0.08, 0.5, 0, 0.39, 0.34, 0.4], [-0.24, -0.42, 0, 0.29, 0.32, 0.29]], neck: [0.0, 0.29, 0], fur: [0.1, 0.06], yaw: -1.12, zoom: 0.92, view: [0.02, 0.06], lid: body, ...o,
-    beak: { len: 0.1, r: 0.05, hook: 0.08, up: -0.5, sharp: 0.55, c: hex('#4b5157'), e: -12, ...o.beak }, eye: { a: 28, e: 5, r: 0.08, front: 0.6, iris },
+    beak: { len: 0.1, r: 0.05, hook: 0.08, up: -0.5, sharp: 0.55, c: hex('#4b5157'), e: -12, ...o.beak }, eye: { a: 28, e: 5, r: 0.08, front: 0.6, iris, ...o.eye },
     stand: { y: -0.92, hip: [0.02, -0.55], z: 0.16, r: 0.04, toe: 1.25, thigh: 0.05, ...o.stand },
     wing: { root: [0.0, 0.12], tip: [-0.52, -0.98], spread: 0.52, zt: 0.23, flight: [dark, V.mix(dark, body, 0.35)], edge: V.mix(body, pale, 0.35), covert: [body, V.mix(dark, body, 0.5)], covertEdge: V.mix(body, pale, 0.5), bar: 1, barColor: pale }, tail: { root: [-0.37, -0.58], dir: [-0.5, -0.86], len: 0.52, width: 0.09, c: () => [dark, body] },
     extra(m, { hc }) { // 頭の羽角
-      if (ear) for (const s of [-1, 1]) for (let i = 0; i < 5; i++) m.feather((t) => ({ p: V.add(hc, [0.1 - 0.05 * i - 0.06 * t, 0.2 + ear[1] * (1 - i * 0.12) * t, s * ((ear[3] ?? 0.17) + 0.02 * i + ear[2] * t)]), n: V.norm([0.6, 0.2, s * (i - 2) * 0.3]) }), 0.05, ear[0], { c: V.mix(ear[0], pale, 0.4), from: 0.7, both: true }, 1);
+      if (ear) for (const s of [-1, 1]) for (let i = 0; i < 5; i++) m.feather((t) => ({ p: V.add(hc, [0.1 - 0.05 * i - 0.06 * t, 0.2 + ear[1] * (1 - i * 0.12) * t, s * (0.17 + 0.02 * i + ear[2] * t)]), n: V.norm([0.6, 0.2, s * (i - 2) * 0.3]) }), 0.05, ear[0], { c: V.mix(ear[0], pale, 0.4), from: 0.7, both: true }, 1);
     },
     color: (c) => {
       const w = Math.atan2(c.p[2], c.x + 0.1), s = ss(0.35, 0.8, Math.sin(w * streak)) * ss(-0.5, 0.2, Math.sin(c.y * 14 + 1.4 * Math.cos(w * 6.5))), h = horiz * ss(0.6, 0.9, Math.sin(c.y * 44 + Math.sin(w * 8)));

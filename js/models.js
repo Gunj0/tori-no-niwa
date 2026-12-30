@@ -67,9 +67,9 @@
           return { p: V.add(path[i], n, radius(t, u)), n, c: typeof c === 'function' ? c(t, u) : c, uv: [u, t], kind, bone };
         });
       },
-      eye(p, n, r, iris = [0, 0, 0]) {
+      eye(p, n, r, iris = [0, 0, 0], flat = 1) { // flat: 出っぱり。1 で球、小さいほど平たい
         const x = V.norm(V.cross([0, 1, 0], n)), y = V.cross(n, x);
-        grid(20, 16, (u, t) => { const a = u * Math.PI * 2, b = t * Math.PI, m = V.add(V.add(V.add([0, 0, 0], x, Math.cos(a) * Math.sin(b)), y, Math.sin(a) * Math.sin(b)), n, Math.cos(b)); return { p: V.add(p, m, r), n: m, c: iris, uv: [V.dot(m, x), V.dot(m, y)], kind: KIND.eye, bone: 1 }; });
+        grid(20, 16, (u, t) => { const a = u * Math.PI * 2, b = t * Math.PI, m = V.add(V.add(V.add([0, 0, 0], x, Math.cos(a) * Math.sin(b)), y, Math.sin(a) * Math.sin(b)), n, Math.cos(b)); return { p: V.add(V.add(p, m, r), n, V.dot(m, n) * r * (flat - 1)), n: m, c: iris, uv: [V.dot(m, x), V.dot(m, y)], kind: KIND.eye, bone: 1 }; });
       },
       /* 1枚の羽。path(t) が芯の位置と法線を返す */
       feather(path, width, c, edge, bone, tip) {
