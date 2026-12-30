@@ -162,8 +162,17 @@
     return { at, frame };
   }
 
+  /* インコの鼻（ろう膜）。くちばしの付け根の上に、左右ひとつずつのふくらみと鼻の穴をつける */
+  function cere(m, at, c, hole, [w, h] = [0.056, 0.038]) {
+    const ball = (p, r, col) => m.grid(16, 12, (u, t) => { const a = u * Math.PI * 2, b = t * Math.PI, d = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)]; return { p: d.map((q, i) => p[i] + q * r[i] - (i ? 0 : 0.35 * (d[1] * r[1] + p[1] - at[1] - 0.068))), n: V.norm(d.map((q, i) => q / r[i])), c: col, uv: [u, t], kind: KIND.ring, bone: 1 }; });
+    for (const s of [-1, 1]) {
+      const p = V.add(at, [0.004, 0.068, s * w * 0.5]), r = [0.03, h, w], d = V.norm([0.8, 0.1, s * 0.4]);
+      ball(p, r, c); ball(p.map((q, i) => q + d[i] * r[i] * 0.98), [0.004, 0.008, 0.009], hole);
+    }
+  }
+
   /* それぞれの鳥。データは areas/ にある。kit は、組み立てるときにわたす部品 */
-  const kit = { V, ss, hex, onSurface, KIND, DEG, box, near, polar, paint, bird, stand, K, WHITE, song, duck, parrot, auk, falcon, owl, OWL_EYE, serpent, build: M.build };
+  const kit = { V, ss, hex, onSurface, KIND, DEG, box, near, polar, paint, bird, stand, K, WHITE, song, duck, parrot, auk, falcon, owl, OWL_EYE, serpent, cere, build: M.build };
   for (const a of root.Areas || require('./areas/index.js')) for (const [id, b] of Object.entries(a.birds)) if (b.model) M.build[id] = (o) => b.model(kit, o);
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

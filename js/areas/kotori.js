@@ -74,10 +74,11 @@
         art: ({ song, pa, el, INK }) => song({ back: '#6fc043', belly: '#7fce4e', wing: '#d9cf3e', tail: 'long', tailC: '#2b5f9e', leg: '#9aa3b5',
           inside: pa('M30 8H90V52C74 60 58 56 48 46Z', '#f7e04a') + '<path d="M40 40Q48 34 52 24M36 48Q48 42 56 30M36 56Q46 52 52 44" stroke="#3a3c2c" stroke-width="2.6" fill="none"/>' + el(72, 53, 4.6, 3.6, '#5a5fc0') + el(80, 56, 2, 2, INK) + el(64, 56, 2, 2, INK),
           over: `<path d="M50 59L44 64M42 62L36 69M54 65L46 71M40 71L30 72" stroke="#3a3c2c" stroke-width="3" stroke-linecap="round"/>${el(79, 34, 3.6, 2.8, '#4a7fd0')}`, beakD: 'M79 35C87 33 91 40 86 49C84 45 82 46 79 46Q75 40 79 35Z', beak: '#e6b84a' }),
-        model({ hex, parrot, ss, paint, near, K }) {
+        model({ hex, parrot, ss, paint, near, K, cere }) {
           const green = hex('#58b335'), yel = hex('#f3da35'), dark = hex('#33351f');
           return parrot({
-            beak: { c: (t) => (t < 0.22 ? hex('#3f73cc') : hex('#d9b256')) }, stand: { c: hex('#8d98ad') }, lid: hex('#e3d06a'),
+            beak: { c: hex('#d9b256') }, stand: { c: hex('#8d98ad') }, lid: hex('#e3d06a'),
+            extra(m, { beakAt }) { cere(m, beakAt, hex('#4a7fd8'), hex('#1d2f5c')); },
             wing: { flight: [hex('#2f4a2c'), hex('#3a5a33')], edge: hex('#d8d25a'), covert: dark, covertEdge: hex('#e8d948') }, tail: { len: 0.95, width: 0.06, n: 7, c: (a) => (a < 0.4 ? [hex('#1f4c8c'), hex('#2f6aad')] : [hex('#3f8f5a'), hex('#d8d25a')]) },
             color: (c) => { const bars = ss(-0.1, 0.35, Math.sin(c.y * 62 + c.z * 8)); return paint(green, [yel, c.B * ss(1.2, 0.6, c.t) * ss(-0.45, -0.2, c.x)], [dark, c.B * bars * ss(-0.35, -0.1, c.x)], [yel, c.H], [dark, ss(0.05, 0.3, c.t) * bars * ss(82, 104, c.a)], [hex('#4a4fb8'), ss(-0.05, 0.1, c.t) * near((c.a - 44) / 13, (c.e + 34) / 9, 1)], [K, ss(-0.2, 0, c.t) * near((c.a - 20) / 7, (c.e + 47) / 6, 1)]); },
           });
@@ -183,13 +184,13 @@
         chick: ['#d6d3b4', '#f7efa8'], flap: ['#868c90'],
         art: ({ song, pa, el }) => song({ back: '#a3a8ab', belly: '#b6babc', wing: '#868c90', bar: '#fff', tail: 'long', tailC: '#73797d', leg: '#7a7472',
           under: '<g fill="none" stroke="#f3dc55" stroke-width="4.6" stroke-linecap="round"><path d="M64 20C60 8 52 0 42 -4"/><path d="M58 21C54 11 46 5 36 3"/><path d="M53 24C48 16 42 12 34 11"/></g>',
-          inside: pa('M50 8H90V50C76 56 62 54 54 44C50 34 48 20 50 8Z', '#f7e673') + el(63, 48, 7.4, 6.4, '#ee7a35'), beakD: 'M79 33C87 32 91 40 87 49C84 45 82 46 79 46Q74 39 79 33Z', beak: '#8e8f92' }),
-        model({ hex, parrot, WHITE, V, paint, ss, near }) {
+          inside: pa('M50 8H90V50C76 56 62 54 54 44C50 34 48 20 50 8Z', '#f7e673') + el(63, 48, 7.4, 6.4, '#ee7a35'), over: el(79.6, 33, 3.6, 2.9, '#aaa6a8') + el(80.6, 32.8, 0.9, 0.9, '#3c3a3c'), beakD: 'M79 33C87 32 91 40 87 49C84 45 82 46 79 46Q74 39 79 33Z', beak: '#8e8f92' }),
+        model({ hex, parrot, WHITE, V, paint, ss, near, cere }) {
           const grey = hex('#92989c'), yel = hex('#f3df5c');
           return parrot({
             zoom: 0.86, view: [0.12, 0.02], beak: { c: hex('#85868a') }, stand: { c: hex('#77706e') }, lid: hex('#e6dc9a'),
             wing: { flight: [hex('#5d6367'), hex('#686f73')], edge: hex('#8a9195'), covert: [WHITE, hex('#eceeee')], covertEdge: hex('#d3d7d9') }, tail: { len: 1.05, width: 0.065, c: () => [hex('#5f666a'), hex('#8d9498')] },
-            extra(m, { hc }) { for (let i = 0; i < 9; i++) { const k = i / 8, s = (i % 3 - 1) * 0.03; m.feather((t) => ({ p: V.add(hc, [0.16 - 0.26 * k - (0.3 - 0.06 * k) * t * t - 0.05 * t, 0.27 - 0.03 * k + (0.44 - 0.2 * k) * t - 0.04 * t * t, s * (1 + t)]), n: V.norm([-1, 0.3, s * 9]) }), 0.046, yel, { c: hex('#cfc67c'), from: 0.6, both: true }, 1); } },
+            extra(m, { hc, beakAt }) { cere(m, beakAt, hex('#a9a5a6'), hex('#3c3a3c'), [0.048, 0.032]); for (let i = 0; i < 9; i++) { const k = i / 8, s = (i % 3 - 1) * 0.03; m.feather((t) => ({ p: V.add(hc, [0.16 - 0.26 * k - (0.3 - 0.06 * k) * t * t - 0.05 * t, 0.27 - 0.03 * k + (0.44 - 0.2 * k) * t - 0.04 * t * t, s * (1 + t)]), n: V.norm([-1, 0.3, s * 9]) }), 0.046, yel, { c: hex('#cfc67c'), from: 0.6, both: true }, 1); } },
             color: (c) => paint(grey, [hex('#a9aeb1'), ss(0, -0.8, c.by) * 0.5], [yel, ss(0.02, 0.25, c.t) * ss(122, 96, c.a)], [hex('#e8692a'), ss(-0.05, 0.1, c.t) * near((c.a - 76) / 22, (c.e + 16) / 17, 1)]),
           });
         },
