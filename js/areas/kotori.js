@@ -264,15 +264,13 @@
         zones: ['bar', 'shelf', 'chest'], at: [650, 356, 17],
         chick: ['#5d4d44', '#a89c92'], flap: ['#77736f'],
         art: ({ song, pa }) => song({ back: '#8f8b87', belly: '#ece7df', wing: '#77736f', bar: '#aba6a0', tail: 'long', tailC: '#35322f', leg: '#4a4745',
-          under: '<g fill="none" stroke-linecap="round" stroke-width="4"><path d="M58 21C52 14 46 11 39 10M50 25C44 19 38 17 31 18M44 32C38 28 32 27 26 30M40 41C35 38 30 38 25 42" stroke="#4d3b31"/><path d="M54 23C48 16 42 14 35 14M47 28C41 23 35 22 28 24" stroke="#948a80" stroke-width="2.4"/></g>',
           inside: pa('M28 8H90V58C82 64 66 64 56 58C48 54 40 52 34 50Z', '#4d3b31') + '<path d="M44 38l5 -5M46 47l5 -4M54 30l4 -5M55 40l4 -4M54 51l4 -4M63 56l3 -5M72 57l2 -5" stroke="#b3a89c" stroke-width="1.8" stroke-linecap="round"/><path d="M58 67v5M66 68v5M74 67v5M54 76v5M62 77v5M70 77v5M59 85v4M67 85v3" stroke="#6b5649" stroke-width="2.4" stroke-linecap="round"/>', beakD: 'M78 34C87 32 93 38 92 47C88 43 84 45 78 45Z', beak: '#edc23c' }),
-        model({ hex, song, V, ss, paint }) {
+        model({ hex, song, ss, paint }) {
           const grey = hex('#8c8884'), brown = hex('#4a382e'), silver = hex('#b5aa9e'), pale = hex('#ece7dd');
           return song({
             balls: [[0, -0.08, 0, 0.54, 0.4, 0.38], [0.38, 0.5, 0, 0.27, 0.25, 0.25], [0.26, 0.2, 0, 0.27, 0.32, 0.26], [-0.46, -0.16, 0, 0.36, 0.22, 0.21]], neck: [0.26, 0.16, 0], zoom: 0.84, view: [-0.02, 0.12],
             beak: { len: 0.16, r: 0.085, hook: 0.06, curve: 0.03, sharp: 0.45, c: hex('#e9bd36') }, eye: { iris: hex('#3a2f28') }, stand: { c: hex('#3d3b3a'), r: 0.03 }, lid: hex('#6b574a'),
             wing: { flight: [hex('#3b3735'), hex('#45413e')], edge: hex('#7d7772'), covert: [hex('#7f7a76'), hex('#8c8783')], covertEdge: hex('#aca7a1') }, tail: { len: 1.15, width: 0.085, c: () => [hex('#2f2c2a'), hex('#4c4845')] },
-            extra(m, { hc }) { for (let i = 0; i < 28; i++) { const k = (i % 7) / 3 - 1, r = Math.floor(i / 7); m.feather((t) => ({ p: V.add(hc, [-0.02 - 0.07 * r - 0.22 * t, 0.22 - 0.075 * r - 0.05 * k * k + (0.17 - 0.06 * r) * t - 0.08 * t * t, k * (0.11 + 0.02 * r + 0.08 * t)]), n: V.norm([-0.7, 0.7, k]) }), 0.03, brown, { c: silver, from: 0.6, both: true }, 1); } }, // 後ろ頭の、ぼさぼさのかんむり
             color: (c) => {
               const w = Math.atan2(c.p[2], c.x + 0.1), s = ss(0.25, 0.7, Math.sin(w * 22)) * ss(-0.7, 0, Math.sin(c.y * 19 + 1.5 * Math.cos(w * 11))), neck = ss(-0.02, 0.2, c.t);
               return paint(pale, [hex('#6b5649'), s * 0.9], [grey, c.B], [brown, c.B * s * 0.4], [brown, neck], [silver, neck * (1 - c.H * ss(80, 40, c.a)) * ss(0.45, 0.85, Math.sin(c.z * 34 + Math.sin(c.y * 11)) * Math.sin(c.y * 27 + c.x * 12)) * 0.75]);
