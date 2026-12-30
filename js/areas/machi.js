@@ -207,11 +207,11 @@
       <path d="M38 56v7M46 55v8M54 55v8M62 56v7M42 67v7M50 67v8M58 67v7M46 78v6M54 78v6" stroke="#6d4f3c" stroke-width="4" stroke-linecap="round"/>
       ${pa('M22 44C12 58 14 78 27 87C34 74 33 56 27 44Z', '#463429')}${pa('M78 44C88 58 86 78 73 87C66 74 67 56 73 44Z', '#463429')}${el(50, 38, 4, 7, '#d9cbb8')}
       <circle cx="37" cy="34" r="8.6" fill="#f5c92c"/><circle cx="63" cy="34" r="8.6" fill="#f5c92c"/>${eye(37, 34, 5)}${eye(63, 34, 5)}${pa('M46 39Q50 36 54 39L50 49Z', '#4a5560')}`,
-        model({ hex, bird, ss, paint, box }) {
+        model({ hex, bird, OWL_EYE, ss, paint, box }) {
           const brown = hex('#4d392d'), cream = hex('#f1ebdf');
           return bird({
             balls: [[0, -0.1, 0, 0.43, 0.54, 0.41], [0.08, 0.5, 0, 0.35, 0.31, 0.35], [-0.24, -0.4, 0, 0.27, 0.32, 0.26]], neck: [0.0, 0.28, 0], fur: [0.09, 0.055], yaw: -1.12, zoom: 0.95, view: [0.02, 0.04],
-            beak: { len: 0.1, r: 0.045, hook: 0.07, up: -0.5, sharp: 0.55, c: hex('#4b5660'), e: -12 }, eye: { a: 30, e: 5, r: 0.082, front: 0.6, iris: hex('#f3c622') }, lid: hex('#6d5545'),
+            beak: { len: 0.1, r: 0.045, hook: 0.07, up: -0.5, sharp: 0.55, c: hex('#4b5660'), e: -12 }, eye: { a: 30, e: 5, r: 0.079, ...OWL_EYE, iris: hex('#f3c622') }, lid: hex('#6d5545'),
             stand: { y: -0.92, hip: [0.02, -0.55], z: 0.15, r: 0.034, toe: 1.25, c: hex('#e3b83a'), thigh: 0.05 },
             wing: { root: [0.0, 0.12], tip: [-0.52, -0.98], spread: 0.46, zt: 0.2, flight: [hex('#3a2b22'), hex('#463429')], edge: hex('#6b5342'), covert: brown, covertEdge: hex('#6b5342') }, tail: { root: [-0.38, -0.54], dir: [-0.6, -0.8], len: 0.62, width: 0.085, c: () => [hex('#4d392d'), hex('#7b6350')], tip: { c: hex('#2f231b'), from: 0.7, to: 0.86 } },
             color: (c) => { const w = Math.atan2(c.p[2], c.x + 0.1), s = ss(0.0, 0.5, Math.sin(w * 13)) * ss(-0.5, 0.1, Math.sin(c.y * 15 + 1.4 * Math.cos(w * 6.5))); return paint(cream, [hex('#6b4a35'), s * 0.92], [brown, ss(0.02, -0.14, c.x)], [brown, ss(0.12, 0.4, c.t)], [cream, c.H * ss(10, 5, c.a) * box(c.e, -20, 12, 6) * 0.6]); },

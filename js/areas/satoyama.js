@@ -349,12 +349,12 @@
       <g class="folded">${pa('M24 46C18 60 20 76 32 86C36 72 34 56 24 46ZM76 46C82 60 80 76 68 86C64 72 66 56 76 46Z', '#725a45')}</g>
       ${el(39, 34, 16, 17, '#f3ead9')}${el(61, 34, 16, 17, '#f3ead9')}${eye(40, 34, 6)}${eye(60, 34, 6)}
       ${pa('M46 39L54 39L50 50Z', '#dba53a')}<path d="M40 92v5M46 92v5M54 92v5M60 92v5" stroke="#dba53a" stroke-width="3" stroke-linecap="round"/>`,
-        model({ hex, bird, ss, paint, WHITE, box }) {
+        model({ hex, bird, OWL_EYE, ss, paint, WHITE, box }) {
           const pale = hex('#e6dfd2'), brown = hex('#6b5643'), dark = hex('#43342a');
           const bars = { c: hex('#c9b79c'), from: 0.55, to: 0.68 };
           return bird({
             balls: [[0, -0.1, 0, 0.47, 0.56, 0.47], [0.08, 0.52, 0, 0.44, 0.39, 0.46], [-0.24, -0.42, 0, 0.3, 0.32, 0.3]], neck: [0.0, 0.3, 0], fur: [0.12, 0.07], yaw: -1.12, zoom: 0.93, view: [0.02, 0.06],
-            beak: { len: 0.1, r: 0.05, hook: 0.07, up: -0.55, sharp: 0.55, c: hex('#d6b04c'), e: -12 }, eye: { a: 27, e: 3, r: 0.082, front: 0.6, iris: hex('#3a2214') }, lid: hex('#d9cdbb'),
+            beak: { len: 0.1, r: 0.05, hook: 0.07, up: -0.55, sharp: 0.55, c: hex('#d6b04c'), e: -12 }, eye: { a: 27, e: 3, r: 0.079, ...OWL_EYE, iris: hex('#3a2214') }, lid: hex('#d9cdbb'),
             stand: { y: -0.92, hip: [0.02, -0.55], z: 0.17, r: 0.04, toe: 1.3, c: hex('#d8cfbe'), thigh: 0.05 },
             wing: { root: [0.0, 0.12], tip: [-0.5, -0.98], spread: 0.56, zt: 0.24, flight: [brown, hex('#5c4938')], edge: hex('#b7a48a'), covert: [brown, hex('#7b6550')], covertEdge: hex('#a8947a'), bar: 2, barColor: pale, flightTip: bars },
             tail: { root: [-0.36, -0.6], dir: [-0.42, -0.9], len: 0.6, width: 0.09, c: () => [brown, hex('#87705a')], tip: bars },

@@ -136,10 +136,11 @@
     wing: { root: [0.02, 0.18], tip: [-0.56, -1.02], spread: 0.44, zt: 0.16, ...o.wing }, tail: { root: [-0.38, -0.6], dir: [-0.45, -0.9], width: 0.085, ...o.tail },
   });
 
+  const OWL_EYE = { flat: 0.4, sink: 0.16, front: 0.3 }; // フクロウの目。玉のまま飛び出さないよう、平たくして羽毛の中へ沈める
   /* フクロウのなかまの共通の体つき。顔は丸い円盤。ear: [色, 長さ, 開き] */
   const owl = ({ body, dark, pale, face, rim, iris, ear, streak = 13, horiz = 0, ...o }) => bird({
     balls: [[0, -0.1, 0, 0.46, 0.55, 0.45], [0.08, 0.5, 0, 0.39, 0.34, 0.4], [-0.24, -0.42, 0, 0.29, 0.32, 0.29]], neck: [0.0, 0.29, 0], fur: [0.1, 0.06], yaw: -1.12, zoom: 0.92, view: [0.02, 0.06], lid: body, ...o,
-    beak: { len: 0.1, r: 0.05, hook: 0.08, up: -0.5, sharp: 0.55, c: hex('#4b5157'), e: -12, ...o.beak }, eye: { a: 28, e: 5, r: 0.08, front: 0.6, iris, ...o.eye },
+    beak: { len: 0.1, r: 0.05, hook: 0.08, up: -0.5, sharp: 0.55, c: hex('#4b5157'), e: -12, ...o.beak }, eye: { a: 28, e: 5, r: 0.077, ...OWL_EYE, iris, ...o.eye },
     stand: { y: -0.92, hip: [0.02, -0.55], z: 0.16, r: 0.04, toe: 1.25, thigh: 0.05, ...o.stand },
     wing: { root: [0.0, 0.12], tip: [-0.52, -0.98], spread: 0.52, zt: 0.23, flight: [dark, V.mix(dark, body, 0.35)], edge: V.mix(body, pale, 0.35), covert: [body, V.mix(dark, body, 0.5)], covertEdge: V.mix(body, pale, 0.5), bar: 1, barColor: pale }, tail: { root: [-0.37, -0.58], dir: [-0.5, -0.86], len: 0.52, width: 0.09, c: () => [dark, body] },
     extra(m, { hc }) { // 頭の羽角
@@ -161,7 +162,7 @@
   }
 
   /* それぞれの鳥。データは areas/ にある。kit は、組み立てるときにわたす部品 */
-  const kit = { V, ss, hex, onSurface, KIND, DEG, box, near, polar, paint, bird, stand, K, WHITE, song, duck, parrot, auk, falcon, owl, serpent, build: M.build };
+  const kit = { V, ss, hex, onSurface, KIND, DEG, box, near, polar, paint, bird, stand, K, WHITE, song, duck, parrot, auk, falcon, owl, OWL_EYE, serpent, build: M.build };
   for (const a of root.Areas || require('./areas/index.js')) for (const [id, b] of Object.entries(a.birds)) if (b.model) M.build[id] = (o) => b.model(kit, o);
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

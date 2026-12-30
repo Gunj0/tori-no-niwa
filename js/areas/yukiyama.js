@@ -220,11 +220,11 @@
         chick: ['#c9ced3', '#f4f6f8'], flap: ['#e2e9ef', 0, -4], spread: ['#e2e9ef', '#f8fafc', '#a9b4bd'],
         art: ({ ART, INK }) => ['#6e5a47:#dfe6ec', '#957b61:#f8fafc', '#eadfc9:#ffffff', '#85694f:#7d848c', '#725a45:#e2e9ef', '#f3ead9:#ffffff', '#dba53a:#4a4f55'].reduce((s, p) => s.replaceAll(...p.split(':')), ART.fukuro())
           .replaceAll(`r="6" fill="${INK}"`, 'r="6" fill="#f2c230"') + `<circle cx="40" cy="34" r="3.4" fill="${INK}"/><circle cx="60" cy="34" r="3.4" fill="${INK}"/><path d="M50 8C74 8 84 28 82 54C81 78 70 92 50 92C30 92 19 78 18 54C16 28 26 8 50 8Z" fill="none" stroke="#c9d5de" stroke-width="1.6"/><path d="M38 16h4M48 13h4M58 16h4M27 58h4M69 58h4M30 70h4M66 70h4" stroke="#7d848c" stroke-width="2.4" stroke-linecap="round"/>`,
-        model({ hex, bird, ss, paint, K }) {
+        model({ hex, bird, OWL_EYE, ss, paint, K }) {
           const snow = hex('#fafbfa'), bar = hex('#7b7f86'), T = { c: bar, from: 0.62, to: 0.72 };
           return bird({
             balls: [[0, -0.1, 0, 0.49, 0.58, 0.48], [0.1, 0.52, 0, 0.4, 0.36, 0.41], [-0.24, -0.42, 0, 0.3, 0.32, 0.3]], neck: [0.0, 0.3, 0], fur: [0.12, 0.07], yaw: -1.12, zoom: 0.93, view: [0.02, 0.06],
-            beak: { len: 0.09, r: 0.048, hook: 0.07, up: -0.55, sharp: 0.55, c: hex('#2d3034'), e: -12 }, eye: { a: 27, e: 5, r: 0.078, front: 0.6, iris: hex('#f0b91e') }, lid: hex('#dfe2e4'),
+            beak: { len: 0.09, r: 0.048, hook: 0.07, up: -0.55, sharp: 0.55, c: hex('#2d3034'), e: -12 }, eye: { a: 27, e: 5, r: 0.075, ...OWL_EYE, iris: hex('#f0b91e') }, lid: hex('#dfe2e4'),
             stand: { on: 'rock', y: -0.92, hip: [0.02, -0.55], z: 0.17, r: 0.055, toe: 1.2, c: hex('#f1f2f0'), thigh: 0.05, rock: hex('#e4ecf2') },
             wing: { root: [0.0, 0.12], tip: [-0.5, -0.98], spread: 0.56, zt: 0.24, flight: [snow, hex('#eff1f1')], edge: hex('#dde1e3'), covert: snow, covertEdge: hex('#e2e6e8'), bar: 1, barColor: hex('#b9bec4'), flightTip: T }, tail: { root: [-0.4, -0.52], dir: [-0.85, -0.42], len: 0.5, width: 0.09, c: () => [snow], tip: T },
             color: (c) => { const w = Math.atan2(c.p[2], c.x + 0.1), s = ss(0.75, 0.92, Math.sin(c.y * 30 + 0.8 * Math.cos(w * 16))) * ss(-0.1, 0.5, Math.sin(w * 16)); return paint(snow, [bar, s * 0.75 * ss(0.5, 0.1, c.t)], [bar, c.H * ss(30, 45, c.e) * ss(0.7, 0.95, Math.sin(c.a * 0.3) * Math.sin(c.e * 0.4)) * 0.7], [K, c.H * ss(0.1, 0.085, c.eye) * 0.8]); },
