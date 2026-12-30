@@ -265,12 +265,12 @@
         chick: ['#a9a59f', '#d9d6d0'], flap: ['#7d8488'],
         art: ({ song, el }) => song({ back: '#959b9e', belly: '#b4b9ba', wing: '#7d8488', bar: '#a6acae', tail: 'long', tailC: '#6c7377', leg: '#4a4d50',
           under: '<g fill="none" stroke-linecap="round"><path d="M50 26C42 18 36 13 28 12M55 22C49 11 43 4 34 0M61 20C57 9 52 0 45 -6M67 20C66 10 62 2 57 -5" stroke="#8b9194" stroke-width="5"/><path d="M53 24C46 14 40 8 31 6M58 21C54 10 48 2 40 -3" stroke="#a9afb1" stroke-width="3.4"/></g>',
-          inside: '<path d="M48 60q5 3 10 0M60 66q5 3 10 0M50 74q5 3 10 0M64 80q5 3 10 0" stroke="#c8cccc" stroke-width="2.4" fill="none" stroke-linecap="round"/>' + el(75, 48, 9, 5, '#a3a99a'), beakD: 'M78 34C87 32 93 38 92 47C88 43 84 45 78 45Z', beak: '#2b2d30' }),
+          inside: '<path d="M48 60q5 3 10 0M60 66q5 3 10 0M50 74q5 3 10 0M64 80q5 3 10 0" stroke="#c8cccc" stroke-width="2.4" fill="none" stroke-linecap="round"/>' + el(75, 48, 9, 5, '#a3a99a'), beakD: 'M78 34C87 32 93 38 92 47C88 43 84 45 78 45Z', beak: '#edc23c' }),
         model({ hex, song, V, ss, paint }) {
           const grey = hex('#8b9194'), dark = hex('#6d7478'), pale = hex('#b3b8b8');
           return song({
             balls: [[0, -0.08, 0, 0.54, 0.4, 0.38], [0.38, 0.5, 0, 0.27, 0.25, 0.25], [0.26, 0.2, 0, 0.27, 0.32, 0.26], [-0.46, -0.16, 0, 0.36, 0.22, 0.21]], neck: [0.26, 0.16, 0], zoom: 0.84, view: [-0.02, 0.12],
-            beak: { len: 0.16, r: 0.075, hook: 0.06, curve: 0.03, sharp: 0.5, c: hex('#232528') }, eye: { iris: hex('#3a2f28') }, stand: { c: hex('#3d4043'), r: 0.03 }, lid: hex('#a5abab'),
+            beak: { len: 0.16, r: 0.075, hook: 0.06, curve: 0.03, sharp: 0.5, c: hex('#e9bd36') }, eye: { iris: hex('#3a2f28') }, stand: { c: hex('#3d4043'), r: 0.03 }, lid: hex('#a5abab'),
             wing: { flight: [hex('#5f666a'), hex('#697074')], edge: hex('#9aa1a3'), covert: hex('#7e8589'), covertEdge: hex('#a8aeb0') }, tail: { len: 1.15, width: 0.085, c: () => [hex('#646b6f'), hex('#899093')] },
             extra(m, { hc }) { for (let i = 0; i < 21; i++) { const k = (i % 7) / 3 - 1, r = Math.floor(i / 7); m.feather((t) => ({ p: V.add(hc, [0.06 - 0.11 * r - 0.26 * t, 0.2 - 0.035 * r - 0.05 * k * k + (0.46 - 0.07 * r) * t - 0.12 * t * t, k * (0.09 + 0.12 * t)]), n: V.norm([-0.7, 0.6, k]) }), 0.042, i % 2 ? grey : dark, { c: pale, from: 0.6, both: true }, 1); } }, // ぼさぼさの長いかんむり
             color: (c) => { const s = ss(0.2, 0.8, Math.sin(c.z * 24) * Math.sin(c.y * 22 + c.x * 9)); return paint(pale, [grey, Math.max(c.B, ss(0.1, 0.35, c.t))], [dark, s * 0.35 * c.B], [hex('#9aa08c'), c.H * ss(-8, -26, c.e) * ss(80, 40, c.a) * 0.6]); },
