@@ -207,7 +207,7 @@
         zones: ['fence', 'mound', 'nireLow'], at: [440, 416, 15],
         chick: ['#cdb48e', '#f1e4ca'], flap: ['#8a6840', 0, -4], spread: ['#8a6840', '#b08a5a'],
         art: ({ owl, el }) => owl({ body: '#b08a5a', belly: '#f3e4c6', face: '#ecd9b6', streak: '#7d5a38', wing: '#8a6840', eye: '#f5cf2f', foot: '#eadcc0', beak: '#3f3b38', ear: ['M38 14L40 3L47 13ZM62 14L60 3L53 13Z', '#8a6840'], rim: el(37, 34, 11, 11, '#6b4e36') + el(63, 34, 11, 11, '#6b4e36') }),
-        model: ({ owl, hex }) => owl({ body: hex('#a98254'), dark: hex('#60452d'), pale: hex('#efdfbf'), face: hex('#e8d4ae'), rim: hex('#3d2c20'), iris: hex('#f3cf2a'), ear: [hex('#7b5a3a'), 0.09, 0.0], streak: 15, stand: { c: hex('#e6d6b6') }, beak: { c: hex('#2f2c2b') } }),
+        model: ({ owl, hex }) => owl({ body: hex('#a98254'), dark: hex('#60452d'), pale: hex('#efdfbf'), face: hex('#e8d4ae'), rim: hex('#3d2c20'), iris: hex('#f3cf2a'), ear: [hex('#5a3f28'), 0.32, 0.03, 0.07], streak: 15, stand: { c: hex('#e6d6b6') }, beak: { c: hex('#2f2c2b') } }),
         voice: ({ raw, rep, soft }) => ({ call: [['ギャッ', [[0.13, 0, [1.9, 1.4], raw({ am: 60 })]]], ['ポッポッ', rep(3, [0.07, 0.07, [0.42, 0.46], soft()])]],
           song: [['ポッポッポッポッ ギャー', [...rep(8, [0.06, 0.06, [0.42, 0.46], soft()]), [0.05, 0.1, [0.44, 0.44], soft()], [0.28, 0, [2, 1.4], raw({ am: 55 })]]]] }),
       },
