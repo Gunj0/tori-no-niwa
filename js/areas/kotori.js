@@ -57,7 +57,7 @@
         ktHanabira: { name: '花びらのおみやげ', items: ['ktHimawari'], time: ['hiru'], hint: '昼、大きな黄色い花のそば。細くちぎって、腰の羽にさしているのは？', text: 'コザクラインコは、巣の材料を細くちぎって、腰の羽にさしてはこぶ。とちゅうで落ちるのも、いつものこと。', cast: { kozakura: [[600, 358, 'peck', 1], [570, 420, 'peck', 1], [600, 358, 'peer']] }, fx: [['leaf', 570, 400]] },
         ktHumu: { name: '夕ぐれのハミング', items: ['ktOrugo'], time: ['yu'], hint: '夕方、箱の曲にあわせて、ほっぺの赤い鳥が口ぶえをふく。', text: 'オカメインコは、口ぶえが得意。気分がいいと、かんむりの羽も少しゆれる。', cast: { okame: [[565, 232, 'sing'], [705, 232, 'sing', 1]] }, fx: [['note', 640, 160]] },
         ktBuranko: { name: '大さわぎのブランコ', items: ['ktWa'], time: ['asa'], hint: '朝、すずが鳴りやまない。太陽みたいな色の鳥が、のっている。', text: 'コガネメキシコインコは、遊ぶのも、さわぐのも全力。すずの音も、すぐにかきけされる。', cast: { koganemekishiko: [[250, 332, 'wing'], [250, 332, 'splash', 1], [250, 332, 'wing']] }, fx: [['note', 250, 260]] },
-        ktAcchi: { name: 'あっちへいって？', items: ['ktHimawari'], time: ['asa'], hint: '朝、黄色い花を見おろして、灰色の鳥がなにか言っている。', text: 'ハイイロエボシドリの声は、英語の「ゴー・アウェイ（あっちへいって）」に聞こえるという。本人に悪気はない。', cast: { haiiroeboshi: [[640, 358, 'sing', 1], [640, 358, 'peer', 1], [640, 358, 'sing', 1]] }, fx: [] },
+        ktAcchi: { name: 'だんだん大きく', items: ['ktHimawari'], time: ['asa'], hint: '朝、黄色い花を見おろして、黄色いくちばしの鳥がさわいでいる。', text: 'ハイイロエボシドリの声は、だんだん速く、だんだん大きくなる。朝いちばんの笑い声みたい。', cast: { haiiroeboshi: [[640, 358, 'sing', 1], [640, 358, 'peer', 1], [640, 358, 'sing', 1]] }, fx: [] },
         ktBaransu: { name: 'つみ木のてっぺん', items: ['ktTsumiki'], time: ['asa'], hint: '朝、いちばん高い四角の上。黒いぼうしの鳥が、ぐらぐら、ぴたり。', text: 'シロハラインコは、ぴょんぴょんはねるおどけもの。あおむけにねころがって遊ぶこともある。', cast: { shiroharainko: [[147, 526, 'splash'], [147, 526, 'peer'], [147, 526, 'wing', 1]] }, fx: [['star', 147, 420]] },
         ktKazu: { name: 'いくつあるかな', items: ['ktTsumiki'], time: ['yu'], hint: '夕方、つみ木をじっと見ている、赤い尾の灰色の鳥。', text: 'ヨウムのなかには、色や形や数を言いあてた鳥もいる。ひとつ、ふたつ、みっつ…。', cast: { yomu: [[265, 592, 'peer', 1], [265, 592, 'peck', 1], [265, 592, 'peer', 1]] }, fx: [] },
         ktYume: { name: '夢の中の歌', items: ['ktOrugo'], time: ['yoru'], hint: '夜、箱の曲がとまったあと。まどべで小さな2羽がねむっている。', text: 'キンカチョウは、ねむっているあいだも、頭の中で歌をおさらいしているらしい。となりのジュウシマツも夢の中。', cast: { kinkacho: [[200, 352, 'sleep'], [200, 352, 'sleep']], jushimatsu: [[270, 352, 'sleep', 1], [270, 352, 'sleep', 1]] }, fx: [['zzz', 240, 270], ['note', 260, 250]] },
@@ -260,24 +260,27 @@
       },
       haiiroeboshi: {
         name: 'ハイイロエボシドリ', r: 2,
-        note: 'アフリカのサバンナの鳥。「グワァーイ」という声が英語の「go away（あっちへ行け）」に聞こえるので、英名は「ゴーアウェイバード」。',
+        note: '西アフリカの林や庭にすむ。黄色いくちばしで、イチジクなどの木の実を食べる。声はだんだん速く、大きくなる。',
         zones: ['bar', 'shelf', 'chest'], at: [650, 356, 17],
-        chick: ['#a9a59f', '#d9d6d0'], flap: ['#7d8488'],
-        art: ({ song, el }) => song({ back: '#959b9e', belly: '#b4b9ba', wing: '#7d8488', bar: '#a6acae', tail: 'long', tailC: '#6c7377', leg: '#4a4d50',
-          under: '<g fill="none" stroke-linecap="round"><path d="M50 26C42 18 36 13 28 12M55 22C49 11 43 4 34 0M61 20C57 9 52 0 45 -6M67 20C66 10 62 2 57 -5" stroke="#8b9194" stroke-width="5"/><path d="M53 24C46 14 40 8 31 6M58 21C54 10 48 2 40 -3" stroke="#a9afb1" stroke-width="3.4"/></g>',
-          inside: '<path d="M48 60q5 3 10 0M60 66q5 3 10 0M50 74q5 3 10 0M64 80q5 3 10 0" stroke="#c8cccc" stroke-width="2.4" fill="none" stroke-linecap="round"/>' + el(75, 48, 9, 5, '#a3a99a'), beakD: 'M78 34C87 32 93 38 92 47C88 43 84 45 78 45Z', beak: '#edc23c' }),
+        chick: ['#5d4d44', '#a89c92'], flap: ['#77736f'],
+        art: ({ song, pa }) => song({ back: '#8f8b87', belly: '#ece7df', wing: '#77736f', bar: '#aba6a0', tail: 'long', tailC: '#35322f', leg: '#4a4745',
+          under: '<g fill="none" stroke-linecap="round" stroke-width="4"><path d="M58 21C52 14 46 11 39 10M50 25C44 19 38 17 31 18M44 32C38 28 32 27 26 30M40 41C35 38 30 38 25 42" stroke="#4d3b31"/><path d="M54 23C48 16 42 14 35 14M47 28C41 23 35 22 28 24" stroke="#948a80" stroke-width="2.4"/></g>',
+          inside: pa('M28 8H90V58C82 64 66 64 56 58C48 54 40 52 34 50Z', '#4d3b31') + '<path d="M44 38l5 -5M46 47l5 -4M54 30l4 -5M55 40l4 -4M54 51l4 -4M63 56l3 -5M72 57l2 -5" stroke="#b3a89c" stroke-width="1.8" stroke-linecap="round"/><path d="M58 67v5M66 68v5M74 67v5M54 76v5M62 77v5M70 77v5M59 85v4M67 85v3" stroke="#6b5649" stroke-width="2.4" stroke-linecap="round"/>', beakD: 'M78 34C87 32 93 38 92 47C88 43 84 45 78 45Z', beak: '#edc23c' }),
         model({ hex, song, V, ss, paint }) {
-          const grey = hex('#8b9194'), dark = hex('#6d7478'), pale = hex('#b3b8b8');
+          const grey = hex('#8c8884'), brown = hex('#4a382e'), silver = hex('#b5aa9e'), pale = hex('#ece7dd');
           return song({
             balls: [[0, -0.08, 0, 0.54, 0.4, 0.38], [0.38, 0.5, 0, 0.27, 0.25, 0.25], [0.26, 0.2, 0, 0.27, 0.32, 0.26], [-0.46, -0.16, 0, 0.36, 0.22, 0.21]], neck: [0.26, 0.16, 0], zoom: 0.84, view: [-0.02, 0.12],
-            beak: { len: 0.16, r: 0.075, hook: 0.06, curve: 0.03, sharp: 0.5, c: hex('#e9bd36') }, eye: { iris: hex('#3a2f28') }, stand: { c: hex('#3d4043'), r: 0.03 }, lid: hex('#a5abab'),
-            wing: { flight: [hex('#5f666a'), hex('#697074')], edge: hex('#9aa1a3'), covert: hex('#7e8589'), covertEdge: hex('#a8aeb0') }, tail: { len: 1.15, width: 0.085, c: () => [hex('#646b6f'), hex('#899093')] },
-            extra(m, { hc }) { for (let i = 0; i < 21; i++) { const k = (i % 7) / 3 - 1, r = Math.floor(i / 7); m.feather((t) => ({ p: V.add(hc, [0.06 - 0.11 * r - 0.26 * t, 0.2 - 0.035 * r - 0.05 * k * k + (0.46 - 0.07 * r) * t - 0.12 * t * t, k * (0.09 + 0.12 * t)]), n: V.norm([-0.7, 0.6, k]) }), 0.042, i % 2 ? grey : dark, { c: pale, from: 0.6, both: true }, 1); } }, // ぼさぼさの長いかんむり
-            color: (c) => { const s = ss(0.2, 0.8, Math.sin(c.z * 24) * Math.sin(c.y * 22 + c.x * 9)); return paint(pale, [grey, Math.max(c.B, ss(0.1, 0.35, c.t))], [dark, s * 0.35 * c.B], [hex('#9aa08c'), c.H * ss(-8, -26, c.e) * ss(80, 40, c.a) * 0.6]); },
+            beak: { len: 0.16, r: 0.085, hook: 0.06, curve: 0.03, sharp: 0.45, c: hex('#e9bd36') }, eye: { iris: hex('#3a2f28') }, stand: { c: hex('#3d3b3a'), r: 0.03 }, lid: hex('#6b574a'),
+            wing: { flight: [hex('#3b3735'), hex('#45413e')], edge: hex('#7d7772'), covert: [hex('#7f7a76'), hex('#8c8783')], covertEdge: hex('#aca7a1') }, tail: { len: 1.15, width: 0.085, c: () => [hex('#2f2c2a'), hex('#4c4845')] },
+            extra(m, { hc }) { for (let i = 0; i < 28; i++) { const k = (i % 7) / 3 - 1, r = Math.floor(i / 7); m.feather((t) => ({ p: V.add(hc, [-0.02 - 0.07 * r - 0.22 * t, 0.22 - 0.075 * r - 0.05 * k * k + (0.17 - 0.06 * r) * t - 0.08 * t * t, k * (0.11 + 0.02 * r + 0.08 * t)]), n: V.norm([-0.7, 0.7, k]) }), 0.03, brown, { c: silver, from: 0.6, both: true }, 1); } }, // 後ろ頭の、ぼさぼさのかんむり
+            color: (c) => {
+              const w = Math.atan2(c.p[2], c.x + 0.1), s = ss(0.25, 0.7, Math.sin(w * 22)) * ss(-0.7, 0, Math.sin(c.y * 19 + 1.5 * Math.cos(w * 11))), neck = ss(-0.02, 0.2, c.t);
+              return paint(pale, [hex('#6b5649'), s * 0.9], [grey, c.B], [brown, c.B * s * 0.4], [brown, neck], [silver, neck * (1 - c.H * ss(80, 40, c.a)) * ss(0.45, 0.85, Math.sin(c.z * 34 + Math.sin(c.y * 11)) * Math.sin(c.y * 27 + c.x * 12)) * 0.75]);
+            },
           });
         },
-        voice: ({ raw }) => ({ call: [['グワァーイ', [[0.5, 0, [0.8, 1.25, 1.05, 0.7], raw({ am: 34 })]]], ['クワッ', [[0.14, 0, [0.9, 1.2, 0.8], raw({ am: 45 })]]]],
-          song: [['グワァーイ グワァーイ', [[0.5, 0.14, [0.8, 1.25, 1.05, 0.7], raw({ am: 34 })], [0.62, 0, [0.85, 1.35, 1.1, 0.62], raw({ am: 30 })]]]] }),
+        voice: ({ raw, rep }) => ({ call: [['コウッ', [[0.16, 0, [0.75, 1.15, 0.8], raw({ am: 40 })]]], ['コウコウッ', rep(2, [0.13, 0.08, [0.8, 1.2, 0.85], raw({ am: 40 })])]],
+          song: [['コウ コウ コウコウコウッ', [0, 1, 2, 3, 4, 5, 6].map((i) => [0.18 - i * 0.012, 0.2 - i * 0.026, [0.72 + i * 0.04, 1.1 + i * 0.06, 0.78 + i * 0.04], raw({ am: 40, v: 0.45 + i * 0.09 })])]] }),
       },
       yomu: {
         name: 'ヨウム', r: 3,
