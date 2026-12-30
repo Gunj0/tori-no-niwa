@@ -108,7 +108,7 @@
             wing: { root: [0.02, 0.22], tip: [-0.56, -1.1], spread: 0.54, zt: 0.2, flight: [dark, hex('#38281e')], edge: hex('#5a4231'), covert: [brown, hex('#5a402d')], covertEdge },
             tail: { root: [-0.4, -0.62], dir: [-0.45, -0.9], len: 0.66, width: 0.1, c: () => [dark, hex('#53402f')] },
             extra(m, { eyes, f, hc }) { // 目の上のひさし
-              eyes.forEach((q, i) => { const s = i ? 1 : -1; m.tube([-3, -2, -1, 0, 1, 2, 3].map((k) => { const p = onSurface(f, V.add(q, [k * 0.024, 0.052 - k * 0.006, -s * k * 0.012]), 0.03); return p; }), (t) => 0.026 * Math.sin(Math.PI * (0.08 + t * 0.84)), hex('#5d3f26'), KIND.ring, 1); });
+              eyes.forEach((q, i) => { const s = i ? 1 : -1; m.tube([-3, -2, -1, 0, 1, 2, 3].map((k) => { const p = onSurface(f, V.add(q, [k * 0.024, 0.052 - k * 0.006, -s * k * 0.012]), 0.004); return p; }), (t) => 0.026 * Math.sin(Math.PI * (0.08 + t * 0.84)), hex('#5d3f26'), KIND.ring, 1); });
               if (crest) crest(m, hc);
             },
             color: (c) => { const s = Math.sin(c.y * 34 + Math.sin(c.z * 26) * 2) * Math.sin(c.z * 30 + c.x * 12); return paint(brown, [dark, 0.6 * ss(0, 0.6, s)], [mid, ss(-0.5, -0.9, c.by) * 0.5], [gold, ss(-0.25, 0.35, c.t) * ss(75, 115, c.a)], [nape, ss(-0.1, 0.4, c.t) * ss(80, 120, c.a) * 0.6 * ss(0, 0.5, s)], [hex('#80572f'), c.H * ss(20, 45, c.e) * 0.7]); },

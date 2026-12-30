@@ -7,19 +7,20 @@
   /* 色を順に塗り重ねる。[色, 濃さ0〜1] の並び */
   const paint = (base, ...layers) => layers.reduce((c, [x, k]) => (k > 0 ? V.mix(c, x, Math.min(1, k)) : c), base);
 
+  const EYE = { flat: 0.4, sink: 0.16, front: 0.12 }; // 目。玉のまま飛び出さないよう、平たくして羽毛の中へ沈める
   function bird(o) {
     const f = M.blobs(o.balls, o.k || 0.28), m = M.solids(), body = o.balls[0], hb = o.balls[o.headBall || 1], hc = hb.slice(0, 3), hr = (hb[3] + hb[4] + hb[5]) / 3;
     const neck = o.neck || [hc[0] - 0.12, hc[1] - 0.24, 0], ax = V.sub(hc, neck), al = V.dot(ax, ax);
     const along = (p) => V.dot(V.sub(p, neck), ax) / al, headOf = (p) => ss(-0.1, 0.6, along(p));
     const [ba, bodyFur, headFur] = [o.beak, ...(o.fur || [0.085, 0.045])];
-    const beakAt = onSurface(f, V.add(hc, polar(0, ba.e ?? -10, hr * 1.1))), E = o.eye;
+    const beakAt = onSurface(f, V.add(hc, polar(0, ba.e ?? -10, hr * 1.1))), E = { ...EYE, ...o.eye };
     const eyes = [-1, 1].map((s) => { const q = polar(E.a, E.e, hr); return onSurface(f, V.add(hc, [q[0], q[1], q[2] * s]), E.r * 0.05); });
 
     eyes.forEach((q) => {
-      const n = V.norm(V.add(grad(f, q), [E.front ?? 0.25, 0, 0])); m.eye(V.add(q, n, -E.r * (E.sink || 0)), n, E.r, E.iris, E.flat);
+      const n = V.norm(V.add(grad(f, q), [E.front, 0, 0])); m.eye(V.add(q, n, -E.r * E.sink), n, E.r, E.iris, E.flat);
       if (E.ring) { // 目のまわりの輪
         const x = V.norm(V.cross([0, 1, 0], n)), y = V.cross(n, x);
-        for (const k of [1.12, 1.36]) m.tube(Array.from({ length: 25 }, (_, i) => V.add(V.add(V.add(q, x, Math.cos(i / 12 * Math.PI) * E.r * k), y, Math.sin(i / 12 * Math.PI) * E.r * k), n, E.r * 0.34)), () => E.r * 0.2, E.ring, KIND.ring, 1, 6);
+        for (const k of [1.12, 1.36]) m.tube(Array.from({ length: 25 }, (_, i) => V.add(V.add(V.add(q, x, Math.cos(i / 12 * Math.PI) * E.r * k), y, Math.sin(i / 12 * Math.PI) * E.r * k), n, E.r * 0.04)), () => E.r * 0.2, E.ring, KIND.ring, 1, 6);
       }
     });
     // くちばし
@@ -136,7 +137,7 @@
     wing: { root: [0.02, 0.18], tip: [-0.56, -1.02], spread: 0.44, zt: 0.16, ...o.wing }, tail: { root: [-0.38, -0.6], dir: [-0.45, -0.9], width: 0.085, ...o.tail },
   });
 
-  const OWL_EYE = { flat: 0.4, sink: 0.16, front: 0.3 }; // フクロウの目。玉のまま飛び出さないよう、平たくして羽毛の中へ沈める
+  const OWL_EYE = { front: 0.3 }; // フクロウの目は、少し前を向く
   /* フクロウのなかまの共通の体つき。顔は丸い円盤。ear: [色, 長さ, 開き] */
   const owl = ({ body, dark, pale, face, rim, iris, ear, streak = 13, horiz = 0, ...o }) => bird({
     balls: [[0, -0.1, 0, 0.46, 0.55, 0.45], [0.08, 0.5, 0, 0.39, 0.34, 0.4], [-0.24, -0.42, 0, 0.29, 0.32, 0.29]], neck: [0.0, 0.29, 0], fur: [0.1, 0.06], yaw: -1.12, zoom: 0.92, view: [0.02, 0.06], lid: body, ...o,

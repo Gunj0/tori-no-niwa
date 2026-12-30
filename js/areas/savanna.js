@@ -272,7 +272,7 @@
             wing: { root: [0.12, 0.14], tip: [-0.74, -0.24], spread: 0.46, flight: [dark, hex('#5b6773')], edge: pale, covert: slate, covertEdge: pale }, tail: { root: [-0.5, -0.12], dir: [-1, -0.55], len: 0.34, width: 0.09, n: 5, c: () => [dark, slate] },
             extra(m, { hc, eyes, f }) { // 後ろ頭の短いかんむりと、目の上のひさし
               for (let i = 0; i < 9; i++) { const k = i / 4 - 1; m.feather((t) => ({ p: V.add(hc, [-0.17 - 0.2 * t, 0.12 + 0.12 * t - 0.05 * Math.abs(k), k * (0.05 + 0.06 * t)]), n: V.norm([-0.4, 1, k]) }), 0.034, slate, { c: pale, from: 0.6, both: true }, 1); }
-              eyes.forEach((q, i) => { const s = i ? 1 : -1; m.tube([-3, -2, -1, 0, 1, 2, 3].map((k) => onSurface(f, V.add(q, [k * 0.022, 0.056 - k * 0.007, -s * k * 0.012]), 0.03)), (t) => 0.024 * Math.sin(Math.PI * (0.08 + t * 0.84)), dark, KIND.ring, 1); });
+              eyes.forEach((q, i) => { const s = i ? 1 : -1; m.tube([-3, -2, -1, 0, 1, 2, 3].map((k) => onSurface(f, V.add(q, [k * 0.022, 0.056 - k * 0.007, -s * k * 0.012]), 0.004)), (t) => 0.024 * Math.sin(Math.PI * (0.08 + t * 0.84)), dark, KIND.ring, 1); });
               for (let i = 0; i < 9; i++) { const k = i / 4 - 1; m.feather((t) => ({ p: [0.42 + 0.03 * t - 0.06 * Math.abs(k), 0.26 - 0.36 * t, k * (0.14 + 0.03 * t)], n: V.norm([1, 0.1, k]) }), 0.03, pale, { c: slate, from: 0.6, both: true }, 0); }
             },
             color: (c) => paint(slate, [pale, ss(0, -0.8, c.by) * 0.5], [hex('#8d99a5'), ss(0.1, 0.5, c.t) * 0.8], [pale, ss(0.4, 0.9, Math.sin(c.y * 30 + Math.sin(c.z * 18))) * 0.25]),

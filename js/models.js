@@ -102,7 +102,7 @@
       return (0.15 - 0.06 * headOf(p)) * (1 - 0.8 * wing) * (0.05 + 0.95 * ss(0.06, 0.16, e)) * (0.12 + 0.88 * ss(0.03, 0.17, b));
     };
     // 目・くちばし
-    eyes.forEach((q) => m.eye(q, V.norm(V.add(grad(f, q), [0.25, 0, 0])), 0.058));
+    eyes.forEach((q) => { const n = V.norm(V.add(grad(f, q), [0.12, 0, 0])); m.eye(V.add(q, n, -0.009), n, 0.058, undefined, 0.4); });
     m.tube(Array.from({ length: 15 }, (_, i) => V.add(beakAt, [-0.05 + i / 14 * 0.165, -0.03 * (i / 14) ** 2, 0])), (t) => 0.043 * (1 - t) ** 0.62 + 0.001, hex('#232327'), KIND.beak, 1, 20);
     // 翼：体の表面にそわせて羽を重ねる
     const lay = (a, b, off) => (t) => { let p = V.mix(a, b, t); p[1] += Math.sin(Math.PI * t) * 0.02; const o = off * (0.25 + 0.75 * ss(0, 0.35, t)); if (f(p) < o) p = onSurface(f, p, o); return { p, n: grad(f, p) }; };
