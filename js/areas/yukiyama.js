@@ -163,13 +163,13 @@
         chick: ['#a8b07a', '#eeebd6'], flap: ['#4d5238'],
         art: ({ song, el }) => song({ back: '#8f9a5a', belly: '#e6e3cf', wing: '#4d5238', bar: '#f3f0dc', tail: 'short', leg: '#8a6f55',
           inside: el(70, 38, 12, 10, '#dcdcc6') + '<path d="M46 27C54 18 66 15 78 22" stroke="#26312f" stroke-width="10" fill="none"/><path d="M46 26C54 18 66 15 77 21" stroke="#f8cf2d" stroke-width="5.5" fill="none"/>', beakD: 'M80 37L90 41L80 43Z' }),
-        model({ hex, song, paint, ss, K }) {
+        model({ hex, song, paint, ss, K, near }) {
           const olive = hex('#8b9454'), pale = hex('#e4e0cd'), yel = hex('#f5c81f');
           return song({
             balls: [[0, -0.05, 0, 0.5, 0.46, 0.45], [0.27, 0.38, 0, 0.38, 0.35, 0.35], [-0.4, -0.14, 0, 0.32, 0.22, 0.22]], fur: [0.12, 0.06], zoom: 1.14,
             beak: { len: 0.13, r: 0.026 }, eye: { a: 52, e: 4, r: 0.06 }, stand: { c: hex('#9a7a5c') }, lid: hex('#c9c7ae'),
             wing: { tip: [-0.82, -0.2], flight: [hex('#3f4330'), hex('#4a4e38')], edge: hex('#a7ae62'), covert: hex('#6d7446'), covertEdge: hex('#98a05c'), bar: 1, barColor: hex('#f3efd8') }, tail: { len: 0.5, c: () => [hex('#4d5238'), hex('#8b9454')] },
-            color: (c) => paint(pale, [olive, c.B], [hex('#a3a886'), c.H * ss(80, 130, c.a)], [olive, c.H * ss(18, 28, c.e)], [K, c.H * ss(150, 130, c.a) * ss(0.23, 0.2, c.z) * ss(26, 36, c.e)], [yel, c.H * ss(145, 125, c.a) * ss(0.14, 0.11, c.z) * ss(30, 40, c.e)]),
+            color: (c) => paint(pale, [olive, c.B], [hex('#a3a886'), c.H * ss(80, 130, c.a)], [olive, c.H * ss(18, 28, c.e)], [hex('#ece9d8'), c.H * near((c.a - 54) / 32, (c.e - 3) / 19, 1) * 0.95], [K, c.H * ss(150, 130, c.a) * ss(0.23, 0.2, c.z) * ss(26, 36, c.e)], [yel, c.H * ss(145, 125, c.a) * ss(0.14, 0.11, c.z) * ss(30, 40, c.e)]),
           });
         },
         voice: ({ rep }) => ({ call: [['ツィー', [[0.16, 0, [7.3, 7.6]]]], ['チリリ', rep(3, [0.05, 0.035, [7.5, 7]])]],

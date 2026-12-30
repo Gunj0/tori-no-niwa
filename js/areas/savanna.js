@@ -136,8 +136,8 @@
         art: ({ pa, el, eye }) => `<path d="M40 86V94M54 86V94M34 96.5H48M48 96.5H62" stroke="#f0a04a" stroke-width="4.4" stroke-linecap="round" fill="none"/>
       ${pa('M10 66L-4 72L4 80L20 80Z', '#fbe3df')}${pa('M8 68C10 48 34 42 52 48C68 54 72 66 66 76C56 90 34 92 22 88C12 84 7 78 8 68Z', '#fcefeb')}
       <path d="M58 60C74 54 66 38 62 28C60 20 64 14 70 14" stroke="#fcefeb" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M62 9C54 10 48 16 46 24" stroke="#f6d3cc" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="70" cy="15" r="9.6" fill="#fcefeb"/>
-      ${pa('M76 18C86 22 108 30 122 34C118 46 100 54 86 46C78 40 74 30 73 22Z', '#f7c24a')}${pa('M76 10L122 31C125 33 124 37 121 37L75 22Z', '#8fb0c4')}${pa('M76 15L121 34L75 22Z', '#f0a0a4')}${pa('M116 28L122 31C126 34 125 39 121 40L118 36Z', '#e2603c')}
-      ${pa('M54 58C40 52 20 60 8 76C26 88 48 82 58 68Z', '#f7d9d4')}${pa('M16 72C12 74 9 76 8 78C20 85 34 84 44 79Z', '#34343a')}<path d="M48 62C38 62 30 66 22 72" stroke="#fff" stroke-width="2.4" fill="none"/>${el(72, 13, 5.4, 4.6, '#f6b9a8')}${eye(72, 13, 2.4)}`,
+      ${pa('M76 18C86 22 108 30 122 34C115 42 100 47 87 39C79 34 75 28 73 22Z', '#f7c24a')}${pa('M76 10L122 31C125 33 124 37 121 37L75 22Z', '#8fb0c4')}${pa('M76 15L121 34L75 22Z', '#f0a0a4')}${pa('M116 28L122 31C126 34 125 39 121 40L118 36Z', '#e2603c')}
+      ${pa('M54 58C40 52 20 60 8 76C26 88 48 82 58 68Z', '#f7d9d4')}${pa('M16 72C12 74 9 76 8 78C20 85 34 84 44 79Z', '#34343a')}<path d="M48 62C38 62 30 66 22 72" stroke="#fff" stroke-width="2.4" fill="none"/>${el(72, 13, 5.4, 4.6, '#f2a27c')}${eye(72, 13, 2.4)}`,
         model({ hex, duck, V, KIND, K, paint, ss, near }) {
           const rose = hex('#f3cfc8'), snow = hex('#fbf1ec'), N = 9;
           const nb = Array.from({ length: N }, (_, i) => { const t = i / (N - 1), r = 0.18 - 0.075 * Math.min(1, t * 1.8); return [0.36 + 0.13 * Math.sin(t * 5), 0.08 + 0.78 * t, 0, r, 0.12, r]; });
@@ -149,7 +149,7 @@
               m.grid(24, 26, (u, t) => { const w = u * Math.PI * 2, x = t * 0.92, h = 0.2 * Math.sin(Math.PI * Math.min(1, t * 1.02)) ** 0.7 * (1 - 0.45 * t) + 0.004, z = 0.075 * Math.sin(Math.PI * (0.08 + t * 0.9)) + 0.002; return { p: V.add(beakAt, [x, -0.3 * x - 0.02 - h * 0.75 + h * Math.sin(w), z * Math.cos(w)]), n: V.norm([0.1, Math.sin(w) * 0.5, Math.cos(w)]), c: V.mix(hex('#f0b632'), hex('#e89a4a'), ss(0.4, 1, Math.sin(t * 26 + Math.sin(w) * 2)) * 0.4), uv: [u, t], kind: KIND.ring, bone: 1 }; });
               for (let i = 0; i < 9; i++) { const k = i / 4 - 1; m.feather((t) => ({ p: V.add(hc, [-0.12 - 0.26 * t, 0.07 - 0.18 * t * t - 0.05 * Math.abs(k), k * (0.05 + 0.08 * t)]), n: V.norm([-0.3, 1, k]) }), 0.026, snow, { c: rose, from: 0.5, both: true }, 1); }
             },
-            color: (c) => paint(snow, [rose, ss(-0.2, -0.8, c.by) * 0.7], [rose, c.B * 0.35], [hex('#f0c884'), near((c.x - 0.44) / 0.14, (c.y - 0.12) / 0.2, 1) * 0.7], [hex('#f3bda8'), ss(0.8, 0.95, c.t) * ss(0.1, 0.06, c.eye)]),
+            color: (c) => paint(snow, [rose, ss(-0.2, -0.8, c.by) * 0.7], [rose, c.B * 0.35], [hex('#f0c884'), near((c.x - 0.44) / 0.14, (c.y - 0.12) / 0.2, 1) * 0.7], [hex('#f0a47c'), ss(0.8, 0.95, c.t) * ss(0.13, 0.09, c.eye)]),
           });
         },
         voice: ({ raw, reed, rep }) => ({ call: [['ブゥ', [[0.26, 0, [0.42, 0.5, 0.4], reed({ am: 26 })]]], ['カポッ', [[0.05, 0, [1.1, 0.6], raw()]]]],
@@ -217,9 +217,9 @@
             extra(m, { hc }) { // 金色の、ほうきのようなかんむり
               for (let i = 0; i < 60; i++) { const w = i * 2.4, q = Math.sqrt((i + 0.5) / 60), a = q * 1.25, d = V.norm([Math.sin(a) * Math.cos(w) - 0.45, Math.cos(a), Math.sin(a) * Math.sin(w)]); m.tube([0, 1, 2, 3, 4].map((j) => { const t = j / 4; return V.add(V.add(hc, [-0.06, 0.07, 0]), d, 0.02 + 0.32 * t); }), (t) => 0.0075 * (1 - 0.35 * t), i % 3 ? gold : hex('#f3cc5e'), KIND.ring, 1, 5); }
               for (const s of [-1, 1]) m.tube([0, 1, 2, 3, 4].map((i) => V.add(hc, [0.08 - 0.004 * i, -0.09 - 0.026 * i, s * 0.035])), (t) => 0.026 * Math.sin(Math.PI * (0.2 + 0.76 * t)) + 0.002, red, KIND.ring, 1, 8);
-              for (let i = 0; i < 9; i++) { const k = i / 4 - 1; m.feather((t) => ({ p: [0.4 + 0.03 * t - 0.05 * Math.abs(k), 0.24 - 0.4 * t, k * (0.1 + 0.03 * t)], n: V.norm([1, 0.1, k]) }), 0.022, pale, { c: grey, from: 0.6, both: true }, 0); }
+              for (let i = 0; i < 9; i++) { const k = i / 4 - 1; m.feather((t) => ({ p: [0.45 + 0.02 * t - 0.05 * Math.abs(k), 0.3 - 0.26 * t, k * (0.1 + 0.03 * t)], n: V.norm([1, 0.1, k]) }), 0.022, pale, { c: grey, from: 0.6, both: true }, 0); }
             },
-            color: (c) => paint(grey, [pale, ss(0.1, 0.8, c.t) * ss(110, 60, c.a) * 0.4], [K, ss(0.84, 0.94, c.t)], [WHITE, ss(0.82, 0.92, c.t) * near((c.a - 74) / 24, (c.e + 4) / 26, 1)], [red, ss(0.82, 0.92, c.t) * near((c.a - 74) / 24, (c.e - 26) / 7, 1)]),
+            color: (c) => paint(grey, [pale, ss(0.1, 0.8, c.t) * ss(110, 60, c.a) * 0.4], [K, ss(0.84, 0.94, c.t)], [WHITE, ss(0.82, 0.92, c.t) * near((c.a - 80) / 34, (c.e + 4) / 32, 1)], [red, ss(0.82, 0.92, c.t) * near((c.a - 74) / 24, (c.e - 26) / 7, 1)]),
           });
         },
         voice: ({ reed, soft, rep }) => ({ call: [['ホーン', [[0.34, 0, [0.62, 0.75, 0.66], reed({ am: 24 })]]], ['クゥ', [[0.2, 0, [0.7, 0.9, 0.75], soft({ am: 26 })]]]],
@@ -267,7 +267,7 @@
           const nb = Array.from({ length: 6 }, (_, i) => { const t = i / 5, r = 0.2 - 0.04 * t; return [0.26 + 0.1 * Math.sin(t * 2.6), 0.24 + 0.4 * t, 0, r, 0.15, r]; });
           return bird({
             balls: [[-0.02, 0.0, 0, 0.48, 0.38, 0.34], [0.36, 0.78, 0, 0.25, 0.22, 0.23], [-0.34, -0.08, 0, 0.28, 0.25, 0.25], ...nb], neck: [0.26, 0.26, 0], k: 0.16, fur: [0.065, 0.045], cell: 0.031, zoom: 0.8, view: [-0.08, 0.06], yaw: -0.74, lid: slate,
-            beak: { len: 0.52, r: 0.16, wide: 1.12, sharp: 0.26, hook: 0.12, curve: 0.08, up: -0.12, e: -14, c: (t, u) => V.mix(V.mix(horn, hex('#b9895a'), ss(0.3, 0.9, Math.sin(t * 30 + u * 40) * Math.sin(u * 60 + t * 9)) * 0.5), hex('#8a6a48'), Math.max(ss(0.9, 0.97, t), ss(0.035, 0.015, Math.min(Math.abs(u - 0.53), Math.abs(u - 0.97))))) }, eye: { a: 46, e: 14, r: 0.052, front: 0.4, iris: hex('#ecd98a') },
+            beak: { len: 0.56, r: 0.205, wide: 1.0, sharp: 0.24, hook: 0.12, curve: 0.08, up: -0.12, e: -14, c: (t, u) => V.mix(V.mix(horn, hex('#b9895a'), ss(0.3, 0.9, Math.sin(t * 30 + u * 40) * Math.sin(u * 60 + t * 9)) * 0.5), hex('#8a6a48'), Math.max(ss(0.9, 0.97, t), ss(0.035, 0.015, Math.min(Math.abs(u - 0.53), Math.abs(u - 0.97))))) }, eye: { a: 46, e: 14, r: 0.052, front: 0.4, iris: hex('#ecd98a') },
             stand: { on: 'rock', y: -1.14, hip: [-0.02, -0.24], z: 0.14, x: 0.03, r: 0.032, toe: 1.9, thigh: 0.05, c: hex('#444a50'), rock: hex('#8d9a62') },
             wing: { root: [0.12, 0.14], tip: [-0.74, -0.24], spread: 0.46, flight: [dark, hex('#5b6773')], edge: pale, covert: slate, covertEdge: pale }, tail: { root: [-0.5, -0.12], dir: [-1, -0.55], len: 0.34, width: 0.09, n: 5, c: () => [dark, slate] },
             extra(m, { hc, eyes, f }) { // 後ろ頭の短いかんむりと、目の上のひさし

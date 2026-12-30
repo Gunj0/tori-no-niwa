@@ -136,7 +136,7 @@
         zones: ['gajuUp', 'gajuLow', 'leafF'], at: [560, 346, 15],
         chick: ['#6f6a90', '#c99a88'], flap: ['#26409a'],
         art: ({ song, pa, el }) => song({ back: '#8e3b2c', belly: '#a34a36', wing: '#26409a', bar: '#f1f3f8', tail: 'long', tailC: '#26409a', leg: '#6d7077',
-          inside: pa('M28 40C44 58 70 62 86 54V8H28Z', '#25357f') + el(78, 48, 8, 6, '#161d45'), beakD: 'M78 33L97 41L78 46Z', beak: '#e6e3d2' }),
+          inside: pa('M28 40C44 58 70 62 86 54V8H28Z', '#25357f') + el(78, 48, 8, 6, '#161d45'), over: pa('M2 76.8L-4 80L0 86L6 84.5Z', '#f1f3f8'), beakD: 'M78 33L97 41L78 46Z', beak: '#e6e3d2' }),
         model({ hex, bird, WHITE, ss, paint, K, box }) {
           const blue = hex('#233a94'), chest = hex('#8d3827');
           return bird({
@@ -154,7 +154,7 @@
         note: '南の島の夜に「コホッ、コホッ」と鳴く、小さなフクロウ。昼は木の葉のかげでねむる。',
         zones: ['gajuUp', 'gajuLow'], at: [560, 216, 12.5],
         chick: ['#d8c2ac', '#f0e2d0'], flap: ['#7f4e2f', 0, -4], spread: ['#7f4e2f', '#a2683f'],
-        art: ({ owl }) => owl({ body: '#a2683f', belly: '#c79064', face: '#bb8156', streak: '#6b4228', wing: '#7f4e2f', eye: '#f5c92c', foot: '#cbb39a', beak: '#5d5148', ear: ['M23 30L24 4L42 16ZM77 30L76 4L58 16Z', '#8d5733'] }),
+        art: ({ owl }) => owl({ body: '#a2683f', belly: '#c79064', face: '#bb8156', streak: '#6b4228', wing: '#7f4e2f', eye: '#f5c92c', foot: '#cbb39a', beak: '#5d5148', ear: ['M25 28L28 7L41 14ZM75 28L72 7L59 14Z', '#8d5733'] }),
         model: ({ owl, hex }) => owl({ body: hex('#955d38'), dark: hex('#5f3b24'), pale: hex('#c9966c'), face: hex('#b67b50'), rim: hex('#6b442b'), iris: hex('#f3c622'), ear: [hex('#82502f'), 0.22, 0.09], horiz: 0.8, stand: { c: hex('#c2a88e') }, zoom: 0.96 }),
         voice: ({ soft, rep }) => ({ call: [['コホッ', [[0.05, 0.03, [0.7, 0.8], soft()], [0.12, 0, [0.9, 0.98, 0.85], soft()]]], ['コッ', [[0.09, 0, [0.85, 0.95, 0.8], soft()]]]],
           song: [['コホッ コホッ コホッ', rep(3, [0.05, 0.03, [0.7, 0.8], soft()], [0.13, 0.42, [0.9, 0.98, 0.85], soft()])]] }),
@@ -209,7 +209,7 @@
         model({ hex, build, V, K, WHITE, paint, ss }) {
           const brown = hex('#5f4634'), dark = hex('#30241b');
           return build.inuwashi({ brown, dark, gold: hex('#4a3729'), mid: hex('#7d6049'), nape: hex('#6e5442'), covertEdge: hex('#d9c8b0'),
-            crest(m, hc) { for (let i = 0; i < 13; i++) { const k = i / 6 - 1, a = Math.abs(k); m.feather((t) => ({ p: V.add(hc, [-0.1 - 0.03 * a - 0.3 * t, 0.2 - 0.09 * a + (0.12 - 0.1 * a) * t - 0.16 * t * t, k * (0.17 + 0.08 * t)]), n: V.norm([-0.7, 1, k]) }), 0.05, K, { c: WHITE, from: 0.3, to: 0.6, both: true }, 1); } },
+            crest(m, hc) { for (let i = 0; i < 13; i++) { const k = i / 6 - 1, a = Math.abs(k); m.feather((t) => ({ p: V.add(hc, [-0.1 - 0.03 * a - 0.34 * t, 0.2 - 0.09 * a + (0.12 - 0.1 * a) * t - 0.16 * t * t, k * (0.17 + 0.08 * t)]), n: V.norm([-0.7, 1, k]) }), 0.075, K, { c: hex('#2b2320'), from: 0.6, both: true }, 1, { c: WHITE, from: 0.42, to: 0.66 }); } },
             more: { zoom: 0.94, beak: { len: 0.18, r: 0.095, hook: 0.13, curve: 0.05, sharp: 0.45, wide: 0.68, c: (t) => (t < 0.4 ? hex('#f0c22c') : hex('#33363a')), e: -8 }, eye: { a: 48, e: 9, r: 0.05, iris: hex('#f2c21e'), ring: hex('#efc02c') },
               color: (c) => paint(brown, [hex('#8a6a50'), ss(-0.05, 0.15, c.x) * (1 - c.H) * 0.8], [WHITE, ss(0.72, 0.86, Math.sin(c.y * 26) * Math.sin(Math.atan2(c.p[2], c.x + 0.1) * 11)) * (1 - ss(-0.1, 0.2, c.t))], [dark, c.H * ss(16, 28, c.e)]) } });
         },

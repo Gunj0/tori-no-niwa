@@ -61,14 +61,14 @@
         note: '春の空高くまいあがり、長いあいださえずりつづける。頭の短いかんむりが目じるし。',
         zones: ['grassB', 'grassF', 'mound', 'fence'], at: [140, 383, 12],
         chick: ['#c7ab82', '#f1e4cb'], flap: ['#8a6843'],
-        art: ({ song, pa, el }) => song({ back: '#b08d62', belly: '#f3e6cd', wing: '#8a6843', bar: '#d6b88b', tail: 'mid', tailC: '#6f5338', leg: '#d3a083', under: pa('M48 24L40 8L56 15L58 6L68 20Z', '#a07c52'),
+        art: ({ song, pa, el }) => song({ back: '#b08d62', belly: '#f3e6cd', wing: '#8a6843', bar: '#d6b88b', tail: 'mid', tailC: '#6f5338', leg: '#d3a083', under: pa('M49 26L42 12L53 17L53 10L66 20Z', '#a07c52'),
           inside: '<path d="M54 30C64 26 76 28 86 32" stroke="#f3e6cd" stroke-width="3.4" fill="none"/><path d="M56 58v4M63 60v4M70 59v4M60 67v4M67 67v4M46 24l5 5M55 18l5 5M36 54l6 4" stroke="#6f5338" stroke-width="2.4" stroke-linecap="round"/>' + el(66, 45, 7, 4, '#c19a6c'), beakD: 'M79 37L93 41L79 45Z', beak: '#a58468' }),
         model({ hex, song, WHITE, V, ss, paint, box, near }) {
           const brown = hex('#a07d54'), dark = hex('#5b4430'), buff = hex('#f0e2c6');
           return song({
             beak: { len: 0.18, r: 0.045, c: hex('#96765c') }, stand: { c: hex('#c99678') }, lid: hex('#d8c19a'),
             wing: { flight: [hex('#5f4833'), hex('#6d543c')], edge: hex('#c9a97c'), covert: hex('#86684a'), covertEdge: hex('#d2b58a') }, tail: { len: 0.62, c: (a) => (a > 0.7 ? [WHITE] : [hex('#4f3c2b'), hex('#9a7a56')]) },
-            extra(m, { hc }) { for (let i = 0; i < 7; i++) { const k = i / 3 - 1; m.feather((t) => ({ p: V.add(hc, [0.02 - 0.2 * t, 0.25 - 0.04 * k * k + 0.12 * t - 0.03 * t * t, k * (0.12 + 0.03 * t)]), n: V.norm([-0.4, 1, k]) }), 0.045, dark, { c: buff, from: 0.75, both: true }, 1); } },
+            extra(m, { hc }) { for (let i = 0; i < 14; i++) { const k = (i % 7) / 3 - 1, r = i > 6 ? 0.07 : 0; m.feather((t) => ({ p: V.add(hc, [0.04 - r - 0.2 * t, 0.24 - r * 0.2 - 0.05 * k * k + 0.24 * t - 0.05 * t * t, k * (0.11 + 0.02 * t)]), n: V.norm([-0.4, 1, k]) }), 0.042, dark, { c: hex('#b8946a'), from: 0.45, both: true }, 1); } },
             color: (c) => { const s = ss(0.45, 0.8, Math.sin(c.z * 30) * Math.sin(c.y * 15 + c.x * 12)); return paint(buff, [dark, s * box(c.y, -0.05, 0.3, 0.08) * 0.8], [brown, Math.max(c.B, c.H * 0.8)], [dark, s * c.B * 0.8], [buff, c.H * box(c.a, 25, 140, 10) * box(c.e, 17, 27, 4)], [hex('#8a6641'), c.H * near((c.a - 88) / 26, (c.e + 8) / 13, 1)], [dark, c.H * ss(30, 44, c.e) * s]); },
           });
         },
@@ -223,7 +223,7 @@
           return song({
             beak: { len: 0.15, r: 0.062, sharp: 0.85, c: hex('#bd9086') }, stand: { c: hex('#c7937e') }, lid: hex('#2c2524'),
             wing: { flight: [hex('#3c2a21'), hex('#483228')], edge: hex('#a8805c'), covert: [WHITE, hex('#5b3525')], covertEdge: hex('#b58d68') }, tail: { len: 0.62, c: (a) => (a > 0.75 ? [WHITE] : [hex('#3f2c22'), hex('#7b5a44')]) },
-            color: (c) => paint(yellow, [chest, c.B], [hex('#4b2418'), c.B * 0.7 * ss(0.4, 0.8, Math.sin(c.z * 26) * Math.sin(c.x * 11))], [chest, box(c.y, 0.14, 0.24, 0.03) * (1 - c.H)], [chest, c.H * ss(26, 36, c.e)], [chest, ss(0.1, 0.3, c.t) * ss(100, 125, c.a)], [K, ss(0.3, 0.45, c.t) * ss(112, 94, c.a) * ss(34, 26, c.e)]),
+            color: (c) => paint(yellow, [chest, c.B], [hex('#4b2418'), c.B * 0.7 * ss(0.4, 0.8, Math.sin(c.z * 26) * Math.sin(c.x * 11))], [chest, c.H * ss(26, 36, c.e)], [yellow, box(c.y, -0.05, 0.16, 0.03) * ss(0.14, 0.26, c.x)], [chest, ss(0.1, 0.3, c.t) * ss(100, 125, c.a)], [K, ss(0.3, 0.45, c.t) * ss(112, 94, c.a) * ss(34, 26, c.e) * ss(0.13, 0.2, c.y)], [chest, box(c.y, -0.09, -0.01, 0.02) * ss(0.0, 0.15, c.x)]),
           });
         },
         voice: () => ({ call: [['チッ', [[0.04, 0, [5.8, 5.2]]]], ['ツィッ', [[0.09, 0, [4.6, 5.4, 4.8]]]]],

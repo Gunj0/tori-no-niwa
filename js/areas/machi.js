@@ -127,7 +127,7 @@
         zones: ['wire', 'wireLow', 'roof'], at: [180, 210, 13.5],
         chick: ['#a49c94', '#d8d2ca'], flap: ['#6c7379'],
         art: ({ song, el }) => song({ back: '#8b949c', belly: '#adb3b6', wing: '#6c7379', bar: '#9aa1a7', tail: 'long', tailC: '#636a70', leg: '#4b4340',
-          under: '<path d="M50 24C44 20 40 20 36 22M54 21C48 15 43 14 39 15M60 19C55 12 50 10 46 10" stroke="#8b949c" stroke-width="4" fill="none" stroke-linecap="round"/>',
+          under: '<path d="M50 26C46 22 43 22 40 23M54 22C50 17 46 16 43 17M60 20C56 15 53 14 50 14" stroke="#8b949c" stroke-width="4" fill="none" stroke-linecap="round"/>',
           inside: '<path d="M52 24l8 6M60 20l7 6M46 32l8 5M68 20l5 5M56 62l5 4M66 60l5 4M60 72l5 4M70 72l5 4" stroke="#d5dadc" stroke-width="2.4" stroke-linecap="round"/>' + el(59, 46, 8, 5.4, '#a2583a'), beakD: 'M79 37L95 42L79 45Z', beak: '#2f3133' }),
         model({ hex, song, V, ss, paint, near }) {
           const grey = hex('#848d95'), pale = hex('#cdd3d6');
@@ -171,7 +171,7 @@
           const olive = hex('#75814f'), brown = hex('#80704a'), yellow = hex('#f2c92f');
           return song({
             beak: { len: 0.16, r: 0.075, sharp: 0.85, c: hex('#e3b8a2') }, stand: { c: hex('#c58c7c') }, lid: hex('#a3a87c'),
-            wing: { flight: [hex('#2c2820'), hex('#38332a')], edge: yellow, covert: hex('#6b5d3f'), covertEdge: hex('#8f8058'), inner: hex('#4d4534'), innerEdge: hex('#b8ab88') }, tail: { len: 0.56, fork: 0.2, c: () => [hex('#2c2820'), yellow] },
+            wing: { flight: [hex('#2c2820'), hex('#38332a')], edge: yellow, covert: hex('#6b5d3f'), covertEdge: hex('#8f8058'), bar: 1, barColor: yellow, inner: hex('#4d4534'), innerEdge: hex('#b8ab88') }, tail: { len: 0.56, fork: 0.2, c: () => [hex('#2c2820'), yellow] },
             color: (c) => paint(hex('#a8985e'), [brown, c.B], [hex('#ece3b4'), ss(-0.35, -0.55, c.x) * ss(-0.1, -0.4, c.by)], [olive, ss(-0.3, 0.1, c.t)], [hex('#8d8f76'), c.H * ss(80, 120, c.a) * 0.7], [hex('#566234'), c.H * ss(48, 30, c.a) * box(c.e, -26, 14, 7)]),
           });
         },

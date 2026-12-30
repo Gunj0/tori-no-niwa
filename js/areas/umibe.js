@@ -71,7 +71,7 @@
         zones: ['cliff', 'rock', 'wave', 'shore', 'sand'], at: [330, 384, 14.5],
         chick: ['#c9b89c', '#f1e8d6'], flap: ['#6d7a86'],
         art: ({ song, pa, INK, WING }) => song({ back: '#fff', belly: '#fff', wing: '#6d7a86', tail: 'mid', tailC: '#fff', leg: '#e0b030',
-          edge: '#cfdae2', under: '', inside: '', over: `${pa('M28 62L4 72L8 80L34 76Z', '#fff')}${pa('M13 68L6 71L10 79L17 78Z', INK)}${pa(WING, '#6d7a86')}${pa('M34 61C28 65 24 69 22 72C29 75 36 76 43 74Z', INK)}${pa('M89 38L97 42L95 47L88 44Z', '#d23a2c')}`, beakD: 'M79 35L92 38L95 46L79 45Z', beak: '#f0bf33' }),
+          edge: '#cfdae2', under: '', inside: '', over: `${pa('M28 62L4 72L8 80L34 76Z', '#fff')}${pa('M13 68L6 71L10 79L17 78Z', INK)}${pa(WING, '#6d7a86')}${pa('M34 61C28 65 24 69 22 72C29 75 36 76 43 74Z', INK)}${pa('M86 36.5L90 37.5L89 45.5L85.5 45.2Z', INK)}${pa('M89 38L97 42L95 47L88 44Z', '#d23a2c')}`, beakD: 'M79 35L92 38L95 46L79 45Z', beak: '#f0bf33' }),
         model({ hex, K, bird, WHITE, paint, ss }, { grey = hex('#65717d'), leg = hex('#e0b32e'), greyEdge = hex('#7b8792'), bill, tail = { c: K, from: 0.66, to: 0.94 } } = {}) {
           return bird({
             balls: [[0, -0.06, 0, 0.6, 0.38, 0.38], [0.42, 0.42, 0, 0.28, 0.25, 0.25], [0.28, 0.16, 0, 0.28, 0.28, 0.27], [-0.54, -0.08, 0, 0.36, 0.19, 0.2]], neck: [0.26, 0.12, 0], fur: [0.06, 0.035], zoom: 0.95, view: [0.16, 0.08],
@@ -174,7 +174,7 @@
         chick: ['#a3886b', '#efe4d2'], flap: ['#3f2f23'],
         art: ({ song, pa }) => song({ back: '#54402f', belly: '#fbf8f1', wing: '#3f2f23', tail: 'mid', leg: '#a9b3b5',
           inside: pa('M40 40C46 22 56 16 64 16C80 16 86 30 84 52C70 56 54 54 42 58Z', '#fbf8f1') + pa('M34 48C48 38 62 34 80 36V41C64 42 52 48 40 60Z', '#3f2f23') + '<path d="M56 60C64 64 74 63 81 59" stroke="#8a6d52" stroke-width="4" stroke-dasharray="5 3" fill="none"/>',
-          over: `<path d="M44 26C40 24 37 25 34 28" stroke="#d8cdbd" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="69" cy="37" r="5.4" fill="#f0c02e"/>`, beakD: 'M78 33C88 32 94 38 91 48C88 43 84 44 78 44Z', beak: '#2f3236' }),
+          over: `<circle cx="69" cy="37" r="5.4" fill="#f0c02e"/>`, beakD: 'M78 33C88 32 94 38 91 48C88 43 84 44 78 44Z', beak: '#2f3236' }),
         model({ hex, bird, ss, paint, WHITE, box }) {
           const brown = hex('#4b3829'), dark = hex('#33261c');
           return bird({
@@ -223,7 +223,7 @@
           return song({
             balls: [[0, -0.06, 0, 0.54, 0.37, 0.36], [0.38, 0.32, 0, 0.3, 0.27, 0.27], [-0.48, -0.12, 0, 0.36, 0.18, 0.18]], fur: [0.055, 0.032], zoom: 0.98,
             beak: { len: 0.34, r: 0.04, c: (t) => (t > 0.8 ? K : hex('#eebc28')) }, eye: { a: 56, e: 6 }, lid: hex('#4b4e52'), stand: { on: 'rock', y: -0.8, hip: [0.02, -0.34], z: 0.11, r: 0.02, toe: 0.9, c: hex('#ee9428'), rock: hex('#b9a582') },
-            wing: { root: [0.15, 0.0], tip: [-1.25, -0.12], spread: 0.3, flight: [hex('#5b6670'), hex('#8c99a5')], edge: hex('#c4ced6'), covert: grey, covertEdge: hex('#bfc9d2') }, tail: { root: [-0.66, -0.13], len: 0.6, fork: 0.95, spread: 0.06, width: 0.055, c: () => [WHITE, hex('#d9e0e6')] },
+            wing: { root: [0.15, 0.0], tip: [-1.25, -0.12], spread: 0.3, flight: [hex('#5b6670'), hex('#8c99a5')], edge: hex('#c4ced6'), covert: grey, covertEdge: hex('#bfc9d2') }, tail: { root: [-0.66, -0.13], len: 0.5, fork: 0.6, spread: 0.06, width: 0.055, c: () => [WHITE, hex('#d9e0e6')] },
             color: (c) => paint(WHITE, [grey, c.B], [WHITE, c.H], [K, c.H * ss(9, 17, c.e) * (1 - ss(40, 28, c.a) * ss(44, 34, c.e))], [K, c.H * box(c.a, 6, 60, 6) * box(c.e, 2, 11, 3)]),
           });
         },
@@ -241,7 +241,7 @@
           const yel = hex('#f0c869'), dark = hex('#2f3438');
           return bird({
             balls: [[-0.04, -0.12, 0, 0.66, 0.43, 0.43], [0.44, 0.56, 0, 0.29, 0.26, 0.25], [0.34, 0.2, 0, 0.26, 0.34, 0.24], [-0.56, -0.1, 0, 0.34, 0.22, 0.23]], neck: [0.32, 0.14, 0], fur: [0.07, 0.045], zoom: 0.88, view: [-0.04, 0.08],
-            beak: { len: 0.52, r: 0.082, hook: 0.08, sharp: 0.36, wide: 0.8, c: (t) => (t > 0.86 ? hex('#8fb0c8') : hex('#eeaaa6')), e: -10 }, eye: { a: 56, e: 10, r: 0.042 }, lid: hex('#f3e2ae'), stand: { on: 'rock', y: -0.88, z: 0.17, hip: [-0.02, -0.48], r: 0.034, toe: 1.5, c: hex('#8ca3bb') },
+            beak: { len: 0.52, r: 0.115, hook: 0.09, sharp: 0.32, wide: 0.72, c: (t) => (t > 0.86 ? hex('#8fb0c8') : hex('#eeaaa6')), e: -10 }, eye: { a: 56, e: 10, r: 0.042 }, lid: hex('#f3e2ae'), stand: { on: 'rock', y: -0.88, z: 0.17, hip: [-0.02, -0.48], r: 0.034, toe: 1.5, c: hex('#8ca3bb') },
             wing: { root: [0.12, 0.0], tip: [-1.15, -0.02], spread: 0.38, flight: [dark, hex('#3b4146')], edge: hex('#555c62'), inner: hex('#444b51'), innerEdge: WHITE, covert: WHITE, covertEdge: hex('#dfe4e7') }, tail: { root: [-0.74, -0.08], dir: [-1, -0.05], len: 0.4, width: 0.08, c: () => [dark] },
             color: (c) => paint(WHITE, [hex('#e0e5e8'), ss(0, -0.8, c.by) * 0.5], [yel, ss(0.1, 0.55, c.t) * ss(20, 75, c.a) * 0.95], [yel, c.H * ss(10, 40, c.e) * 0.7]),
           });

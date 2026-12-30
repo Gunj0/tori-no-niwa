@@ -143,7 +143,7 @@
           return song({
             beak: { len: 0.16, r: 0.04, c: hex('#2a292b') }, stand: { c: hex('#d09884'), r: 0.024 }, lid: hex('#c9632a'),
             wing: { flight: [hex('#6f3a20'), hex('#7f4426')], edge: hex('#bd7345'), covert: hex('#94491f'), covertEdge: hex('#c47a4a') }, tail: { len: 0.56, c: () => [hex('#b04f22'), hex('#d97a3f')] },
-            color: (c) => paint(grey, [WHITE, ss(-0.2, -0.45, c.y)], [hex('#33383c'), box(c.y, 0.08, 0.2, 0.05)], [rust, c.B], [orange, ss(0.12, 0.28, c.t)], [rust, c.H * ss(30, 48, c.e) * 0.6]),
+            color: (c) => paint(grey, [WHITE, ss(-0.2, -0.45, c.y)], [rust, c.B], [orange, ss(0.12, 0.28, c.t)], [rust, c.H * ss(30, 48, c.e) * 0.6], [hex('#33383c'), box(c.y, -0.06, 0.02, 0.025) * ss(0.08, 0.22, c.x)]),
           });
         },
         voice: ({ rep }) => ({ call: [['ツン', [[0.06, 0, [4.8, 4.2]]]], ['ヒン', [[0.14, 0, [4.2, 4.3]]]]],
@@ -162,7 +162,7 @@
           return song({
             balls: [[0, -0.1, 0, 0.45, 0.47, 0.42], [0.26, 0.44, 0, 0.4, 0.34, 0.34], [-0.32, -0.26, 0, 0.33, 0.27, 0.25]], fur: [0.08, 0.05], zoom: 0.92, view: [0.06, 0.12], beak: { len: 0.56, r: 0.078, sharp: 0.72, c: (t) => (t > 0.88 ? hex('#c9ccc8') : hex('#363e45')), e: -8 }, eye: { a: 50, e: 6, r: 0.052 }, stand: { z: 0.12, r: 0.026, hip: [0.02, -0.5], c: hex('#86837e') }, lid: slate,
             wing: { root: [0.1, 0.0], tip: [-0.74, -0.46], spread: 0.42, flight: [hex('#3a434b'), hex('#454f58')], edge: pale, covert: slate, covertEdge: pale, bar: 3, barColor: pale }, tail: { root: [-0.45, -0.34], dir: [-1, -0.5], len: 0.52, width: 0.075, c: () => [slate, pale] },
-            extra(m, { hc }) { for (let i = 0; i < 18; i++) { const k = (i % 6) / 2.5 - 1, r = Math.floor(i / 6); m.feather((t) => ({ p: V.add(hc, [0.06 - 0.15 * r - 0.16 * t, 0.29 - 0.07 * r - 0.05 * k * k + (0.3 - 0.04 * r) * t - 0.1 * t * t, k * (0.12 + 0.14 * t)]), n: V.norm([-0.7, 0.7, k]) }), 0.05, i % 2 ? slate : pale, { c: i % 2 ? pale : slate, from: 0.55, both: true }, 1); } },
+            extra(m, { hc }) { for (let i = 0; i < 18; i++) { const k = (i % 6) / 2.5 - 1, r = Math.floor(i / 6); m.feather((t) => ({ p: V.add(hc, [0.06 - 0.15 * r - 0.16 * t, 0.29 - 0.07 * r - 0.05 * k * k + (0.44 - 0.06 * r) * t - 0.1 * t * t, k * (0.12 + 0.14 * t)]), n: V.norm([-0.7, 0.7, k]) }), 0.05, i % 2 ? slate : pale, { c: i % 2 ? pale : slate, from: 0.55, both: true }, 1); } },
             color: (c) => { const s = ss(0.0, 0.35, Math.sin(c.y * 30 + 0.5) * Math.sin(c.z * 24 + c.x * 16)); return paint(pale, [slate, c.B], [pale, c.B * s], [slate, c.H * ss(8, 18, c.e)], [pale, c.H * ss(8, 18, c.e) * s * 0.8], [slate, box(c.t, 0.04, 0.2, 0.05) * (0.3 + 0.7 * s) * (1 - c.B)], [slate, c.H * box(c.a, 24, 100, 8) * box(c.e, -26, -19, 3)]); },
           });
         },

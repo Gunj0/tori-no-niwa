@@ -162,7 +162,7 @@
         zones: ['cold', 'cold', 'iceF'], at: [440, 500, 14.5],
         chick: ['#6b5a4e', '#f4efe6'], flap: ['#4a3a32', -4, 10],
         art: ({ INK, duck, el, pa }) => `<path d="M22 72C8 66 -6 50 -14 32" stroke="${INK}" stroke-width="4.4" fill="none" stroke-linecap="round"/>` + duck({ tail: '#3b2f2a', body: '#f3f1ec', chest: '#3f322c', wing: '#4a3a32', head: '#fdfcf8', bill: '#2c2f33',
-          over: `${el(66, 51, 7, 8.5, '#6b5446')}${pa('M88 40.5L96 43.5L95 47L88 47Z', '#ee9aa2')}<path d="M22 74C32 80 44 80 54 76" stroke="#f3f1ec" stroke-width="3" fill="none"/>` }),
+          over: `${el(66, 51, 7, 8.5, '#6b5446')}<path d="M22 74C32 80 44 80 54 76" stroke="#f3f1ec" stroke-width="3" fill="none"/>` }) + pa('M87 38.8C91 40 95 42 97 44.2C95 47.4 91 49.4 87 49.4Z', '#ee9aa2'),
         model({ hex, duck, paint, ss, box, near }) {
           const choco = hex('#3a2c25'), cheek = hex('#6a5244');
           return duck({

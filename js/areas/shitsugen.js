@@ -144,7 +144,7 @@
             balls: [[-0.04, -0.12, 0, 0.6, 0.42, 0.42], [0.36, 0.42, 0, 0.26, 0.24, 0.24], [0.3, 0.12, 0, 0.23, 0.3, 0.22], [-0.52, -0.08, 0, 0.3, 0.25, 0.25]], neck: [0.28, 0.08, 0], fur: [0.085, 0.045], zoom: 1.04,
             beak: { len: 0.2, r: 0.048, wide: 0.8, sharp: 0.7, up: -0.05, c: (t) => (t > 0.85 ? hex('#efe6c0') : K), e: -10 }, eye: { iris: hex('#e9df8c'), r: 0.044 }, lid: hex('#9a5a44'), stand: { c: hex('#4b5150'), toe: 1.4 },
             wing: { tip: [-0.72, -0.08], spread: 0.3, flight: [hex('#46372d'), hex('#4f3f34')], edge: hex('#6d594a'), covert: brown, covertEdge: hex('#6f5a4b') }, tail: null,
-            color: (c) => paint(hex('#a58c74'), [brown, ss(-0.5, 0.1, c.by)], [hex('#d8c7ae'), ss(-0.66, -0.8, c.x) * 0.7], [rust, ss(0.0, 0.25, c.t)], [cap, c.H * ss(6, 18, c.e + 10 * ss(100, 150, c.a))], [hex('#f0e58a'), ss(0.13, 0.08, V.len(V.sub(c.p, [0.61, 0.36, Math.sign(c.p[2]) * 0.09])))]),
+            color: (c) => paint(hex('#a58c74'), [brown, ss(-0.5, 0.1, c.by)], [hex('#d8c7ae'), ss(-0.66, -0.8, c.x) * 0.7], [rust, ss(0.0, 0.25, c.t)], [cap, c.H * ss(6, 18, c.e + 10 * ss(100, 150, c.a))], [hex('#f0e58a'), ss(0.085, 0.05, V.len(V.sub(c.p, [0.61, 0.36, Math.sign(c.p[2]) * 0.09])))]),
           });
         },
         voice: ({ soft, rep }) => ({ call: [['ピッ', [[0.07, 0, [2.6, 3.2]]]], ['キュッ', [[0.09, 0, [2, 2.9, 2.4], soft()]]]],
@@ -221,7 +221,7 @@
           const neckBalls = Array.from({ length: 7 }, (_, i) => { const t = i / 6, r = 0.16 - 0.06 * Math.min(1, t * 1.6); return [0.36 + 0.12 * Math.sin(t * 2.4), 0.22 + 0.62 * t, 0, r, 0.13, r]; }), red = hex('#c33a2c');
           return bird({
             balls: [[0, 0.06, 0, 0.48, 0.29, 0.28], [0.5, 0.92, 0, 0.17, 0.125, 0.12], [-0.34, 0.03, 0, 0.27, 0.2, 0.2], ...neckBalls], neck: [0.36, 0.26, 0], k: 0.13, fur: [0.06, 0.03], cell: 0.03, zoom: 0.86, view: [0.04, 0.12], yaw: -0.6,
-            beak: { len: 0.52, r: 0.056, sharp: 0.75, c: hex('#2b2d30'), e: -6 }, eye: { a: 58, e: 6, r: 0.025, iris: hex('#f1ecd6'), ring: red }, lid: red, stand: { on: 'rock', y: -1.2, hip: [-0.02, -0.12], z: 0.1, x: 0.02, r: 0.021, toe: 1, c: hex('#cf4a3a'), thigh: 0.035, rock: hex('#7d9468') },
+            beak: { len: 0.54, r: 0.072, sharp: 0.75, c: hex('#2b2d30'), e: -6 }, eye: { a: 58, e: 6, r: 0.025, iris: hex('#f1ecd6'), ring: red }, lid: red, stand: { on: 'rock', y: -1.2, hip: [-0.02, -0.12], z: 0.1, x: 0.02, r: 0.021, toe: 1, c: hex('#cf4a3a'), thigh: 0.035, rock: hex('#7d9468') },
             wing: { root: [0.16, 0.1], tip: [-0.84, -0.06], spread: 0.36, flight: [K, hex('#24272b')], edge: hex('#3b4046'), covert: WHITE, covertEdge: hex('#e4e6e6') }, tail: { root: [-0.5, 0.0], dir: [-1, -0.3], len: 0.3, width: 0.07, n: 5, c: () => [WHITE] },
             color: (c) => paint(WHITE, [hex('#e2e4e4'), ss(0, -0.8, c.by) * 0.5], [red, ss(0.85, 0.95, c.t) * near((c.a - 45) / 24, (c.e - 2) / 16, 1) * 0.8]),
           });

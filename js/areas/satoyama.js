@@ -144,7 +144,7 @@
         zones: [...TREE, 'back'], at: [436, 363, 13],
         chick: ['#8d9c96', '#f4f1dc'], flap: ['#6f8797'],
         art: ({ song, pa, CAP, INK, el }) => song({ back: '#8fa88c', belly: '#fbfaf4', wing: '#6f8797', bar: '#fff',
-          inside: pa(CAP, INK) + pa('M30 40H84V56H30Z', INK) + el(61, 45, 11, 8, '#fff') + pa('M72 52L82 54L74 92L66 92Z', INK) }),
+          inside: pa(CAP, INK) + pa('M30 30H84V56H30Z', INK) + el(61, 45, 11, 8, '#fff') + pa('M72 52L82 54L74 92L66 92Z', INK) }),
         model({ hex, song, WHITE, ss, paint, K, near }) {
           const olive = hex('#8f9c4c'), slate = hex('#6f8494');
           return song({
@@ -166,7 +166,7 @@
         zones: [...TREE, 'twig'], at: [560, 238, 13],
         chick: ['#5d6f94', '#f6ece0'], flap: ['#1c3158'],
         art: ({ song, el, pa }) => song({ back: '#27406f', belly: '#fbf7ef', wing: '#1c3158', tail: 'fork',
-          inside: el(80, 48, 13, 10, '#b8452f') + pa('M56 56C66 62 76 60 84 56V62C74 66 64 66 54 61Z', '#27406f'), beakD: 'M80 37L89 41L80 44Z' }),
+          inside: pa('M62 17H86V35L76 32C74 27 69 23 62 17Z', '#b8452f') + el(80, 48, 13, 10, '#b8452f') + pa('M56 56C66 62 76 60 84 56V62C74 66 64 66 54 61Z', '#27406f'), beakD: 'M80 37L89 41L80 44Z' }),
         model({ hex, song, paint, ss, box }) {
           const blue = hex('#1c2f5c'), red = hex('#a33a22'), cream = hex('#f6efe4');
           return song({
@@ -174,7 +174,7 @@
             beak: { len: 0.1, r: 0.042, wide: 1.5, sharp: 0.7 }, eye: { a: 56, e: 10 }, lid: hex('#3c4a72'), stand: { hip: [0, -0.38], c: hex('#4a4040') },
             wing: { root: [0.16, 0.0], tip: [-1.35, -0.26], spread: 0.32, zt: 0.12, flight: [hex('#1a2140'), hex('#212a4c')], edge: hex('#33406b'), covert: blue, covertEdge: hex('#2f4a86') },
             tail: { root: [-0.7, -0.16], len: 0.62, fork: 1.35, spread: 0.075, width: 0.055, c: () => [hex('#1a2140'), hex('#2a3763')] },
-            color: (c) => paint(cream, [blue, Math.max(c.B, c.H, ss(-0.55, -0.2, c.t) * ss(0.1, 0.25, c.x))], [red, ss(-0.2, 0.05, c.t) * ss(-2, -14, c.e) * ss(72, 52, c.a)], [red, c.H * box(c.a, -9, 26, 6) * box(c.e, 8, 38, 6)]),
+            color: (c) => paint(cream, [blue, Math.max(c.B, c.H, ss(-0.55, -0.2, c.t) * ss(0.1, 0.25, c.x))], [red, ss(0.12, 0.28, c.t) * ss(-6, -16, c.e) * ss(66, 48, c.a)], [red, c.H * ss(26, 16, c.a) * box(c.e, 8, 26, 5)]),
           });
         },
         voice: ({ soft, rep, raw }) => ({ call: [['ツピッ', [[0.05, 0.03, [4, 5.4]], [0.06, 0, [5.2, 4.2]]]], ['チュビッ', [[0.05, 0.02, [3.2, 4.8]], [0.07, 0, [4.4, 3.2], soft({ am: 60 })]]]],
@@ -472,7 +472,7 @@
         zones: [...TREE, 'twig'], at: [300, 214, 12.5],
         chick: ['#7d6470', '#f0e8e4'], flap: ['#4b2f3a'],
         art: ({ song, pa }) => song({ back: '#5b3a44', belly: '#fff', wing: '#4b2f3a', tail: 'long', tailC: '#2b2430', leg: '#4a5568',
-          under: `<path d="M32 70C14 70 -2 80 -14 100M32 73C18 78 6 88 -2 104" stroke="#2b2430" stroke-width="5" fill="none" stroke-linecap="round"/>${pa('M54 24L40 12L60 16Z', '#2a2638')}`, inside: pa('M40 40C44 18 60 12 86 18V60C70 64 52 62 40 54Z', '#2a2638'), over: '<circle cx="69" cy="37" r="7" fill="#58b4e6"/>', beakD: 'M79 36L93 41L79 46Z', beak: '#58b4e6' }),
+          under: `<path d="M32 70C12 66 -12 76 -27 104M32 73C16 74 -4 86 -15 108" stroke="#2b2430" stroke-width="5" fill="none" stroke-linecap="round"/>${pa('M54 24L40 12L60 16Z', '#2a2638')}`, inside: pa('M40 40C44 18 60 12 86 18V60C70 64 52 62 40 54Z', '#2a2638'), over: '<circle cx="69" cy="37" r="7" fill="#58b4e6"/>', beakD: 'M79 36L93 41L79 46Z', beak: '#58b4e6' }),
         model({ hex, song, V, paint, WHITE, ss }) {
           const night = hex('#262238'), back = hex('#54333f'), blue = hex('#3fa6e2');
           return song({
