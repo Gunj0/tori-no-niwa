@@ -193,14 +193,17 @@
         art: ({ song, el, pa }) => song({ back: '#12a072', belly: '#d3262c', wing: '#0c8463', bar: '#6fe0b0', tail: 'mid', tailC: '#f1f4f2', leg: '#7c7a66',
           under: '<g fill="none" stroke-linecap="round" stroke-width="6"><path d="M30 66C10 74 -6 92 -14 122" stroke="#0f9a78"/><path d="M32 72C16 82 6 98 4 126" stroke="#27b98a"/></g>' + pa('M46 30C42 14 56 4 70 8C80 11 84 18 82 28Z', '#17ab78'),
           inside: pa('M30 40V60C46 72 66 66 90 58V10H30Z', '#14a474') + '<path d="M50 30q4 5 8 0t8 0M44 42q4 5 8 0t8 0M46 53q4 5 8 0t8 0t8 0" stroke="#5fdcab" stroke-width="2.4" fill="none"/>', beakD: 'M79 35C86 34 91 38 90 44C86 43 83 45 79 45Z', beak: '#f2c93c' }),
-        model({ hex, parrot, V, paint, ss, WHITE }) {
+        model({ hex, parrot, V, onSurface, DEG, paint, ss, WHITE }) {
           const green = hex('#0c8a60'), bright = hex('#3fd69c'), red = hex('#bf1a20'), teal = hex('#0f7f86');
           return parrot({
             zoom: 0.64, view: [0.16, 0.42], fur: [0.09, 0.075], beak: { len: 0.12, r: 0.062, hook: 0.03, c: hex('#ecc02f') }, eye: { r: 0.05 }, stand: { c: hex('#77745f') }, lid: hex('#1c8a66'),
             wing: { flight: [hex('#17221f'), hex('#1e2c28')], edge: hex('#2f4a42'), covert: [green, hex('#0e9468')], covertEdge: bright }, tail: { len: 0.66, width: 0.08, c: (a) => (a > 0.4 ? [WHITE] : [hex('#1a2422')]) },
-            extra(m, { hc }) { // こしから長くたれるかざり羽と、丸いかんむり
+            extra(m, { f, hc }) { // こしから長くたれるかざり羽と、丸いかんむり
               for (let i = 0; i < 4; i++) { const s = i % 2 ? 1 : -1, L = i < 2 ? 2.0 : 1.4; m.feather((t) => ({ p: [-0.36 - 0.5 * Math.sin(t * 2.1) + 0.04 * Math.sin(t * 9 + i), -0.42 - L * t * (0.4 + 0.6 * t), s * (0.06 + 0.14 * t)], n: V.norm([-1, 0.35, s * 0.3]) }), 0.07, i < 2 ? green : teal, { c: bright, from: 0.5, both: true }, -1); }
-              for (let i = 0; i < 26; i++) { const k = (i % 13) / 6 - 1, r = i > 12 ? 1 : 0; m.feather((t) => ({ p: V.add(hc, [0.22 - 0.16 * r - 0.1 * t, 0.17 + 0.07 * r + 0.17 * t - 0.05 * t * t - 0.12 * k * k, k * (0.13 + 0.07 * t)]), n: V.norm([-0.8, 0.4, k * 0.6]) }), 0.034, green, { c: bright, from: 0.45, both: true }, 1); }
+              for (let r = 0; r < 17; r++) for (let i = 0; i < 17; i++) { // ひたいから首のうしろまで、短い羽を毛並みのように立てる
+                const a = (24 + r * 7.5 + (i % 2) * 3.7) * DEG, k = (i - 8) / 8, b = k * 50 * DEG, d = [Math.cos(a) * Math.cos(b), Math.sin(a) * Math.cos(b), Math.sin(b)], o = onSurface(f, V.add(hc, d, 0.33), -0.01), L = 0.172 - 0.05 * k * k + 0.007 * ((i * 5 + r * 3) % 4 - 1.5);
+                m.feather((t) => ({ p: V.add(o, [d[0] * L * t - 0.05 * t * t, d[1] * L * t, d[2] * L * t]), n: V.norm([-d[1], d[0], ((i + r) % 3 - 1) * 0.8]) }), 0.017, hex('#17a06c'), { c: hex('#2fbd80'), from: 0.5, both: true }, 1, { c: hex('#5fae45'), from: 0.86 });
+              }
             },
             color: (c) => { const s = ss(0.1, 0.8, Math.sin(c.y * 36 + Math.sin(c.z * 18) * 1.3)); const g = Math.max(ss(0.02, 0.1, c.y), ss(0.1, -0.05, c.x) * ss(-0.5, -0.3, c.y), c.H); return paint(red, [hex('#dc4040'), s * 0.35], [green, g], [bright, g * s * 0.55]); },
           });
