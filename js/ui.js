@@ -168,7 +168,11 @@
       if (!n) { toast('データを読みこめませんでした。コードをもう一度確認してください'); return; }
       Object.assign(S, n); C.advance(S, Date.now()); save(); $('dlg').close(); toast('データを読みこみました');
     },
-    reset() { ask('最初からやりなおしますか？', '鳥もずかんも、すべて消えます。元には戻せません。', 'すべて消す', 'resetYes'); },
+    reset() { ask('最初からやりなおしますか？', '鳥もずかんも、すべて消えます。元には戻せません。', '次へ進む', 'resetLast'); },
+    resetLast() { // 最後の確認。続けて押しても消えないように、「やめる」を先に置く
+      dialog(`<h2>本当に消しますか？</h2><p>これが最後の確認です。</p><p>いっしょにくらす鳥 <b>${Object.keys(S.birds).length}羽</b>、図鑑の記録 <b>${Object.keys(S.dex).length}種</b>、木の実、庭に置いたものが、すべて消えます。</p><p>残しておきたいときは、やめてから、設定の「いまのデータをコピー」で控えをとってください。</p>
+        <div class="acts"><button class="buy wide" data-act="close">やめる</button><button class="plain danger" data-act="resetYes">すべて消して、最初から</button></div>`);
+    },
     resetYes() { stopped = true; store.clear(); location.reload(); },
     reload() { location.reload(); },
     copyBroken() {
