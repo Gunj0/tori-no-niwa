@@ -58,6 +58,9 @@
         svSunaabi: { name: '水玉の砂あび', items: ['svSuna'], time: ['asa'], hint: '朝、かわいた砂から、白い水玉もようがもこもこ。', text: 'ホロホロチョウが、砂をあびて羽をきれいにしている。水玉もようは、砂まみれでも消えない。', cast: { horohorochou: [[320, 592, 'splash'], [320, 592, 'splash', 1], [210, 592, 'peer']] }, fx: [] },
         svNemuri: { name: '木の上の夜', items: ['svKusa'], time: ['yoru'], hint: '夜、草むらがざわざわするころ。地面の鳥も、枝の上へ。', text: 'ホロホロチョウは、昼は地面を歩くけれど、夜は木にのぼってねむる。となりにはアカハシウシツツキ。', cast: { horohorochou: [[570, 235, 'sleep'], [570, 235, 'sleep']], ushitsutsuki: [[665, 238, 'sleep', 1], [665, 238, 'sleep', 1]] }, fx: [['zzz', 610, 180]] },
         svYuyake: { name: '桃色のひみつ', items: ['svSuiren', 'svDoro'], time: ['yu'], hint: '夕方、水の花とどろの丘。桃色の鳥が2種、夕やけにとけていく。', text: 'フラミンゴの桃色は、食べものの色がうつったもの。モモイロペリカンも、夕日でいっそう桃色に。', cast: { flamingo: [[250, 468, 'peck'], [250, 468, 'peer']], pelikan: [[430, 516, 'peer', 1], [380, 516, 'splash', 1]] }, fx: [['star', 340, 380]] },
+        svGake: { name: '赤い羽の夕やけ', items: ['svIwa'], time: ['yu'], hint: '夕方、見はらしのいい岩の上。夕やけよりも赤い鳥が、虫をまっている。', text: 'ミナミベニハチクイは、とんでいる虫を空中でつかまえる。ハチは、枝にこすりつけて針をぬいてから食べる。', cast: { hachikui: [[600, 466, 'peer', 1], [470, 300, 'wing', 1], [600, 466, 'peck', 1]] }, fx: [] },
+        svKirakira: { name: '日なたの宝石', items: ['svSuna'], time: ['hiru'], hint: '昼、かわいた砂の上で、青い羽がきらり。', text: 'ツキノワテリムクの青は、羽のつくりが光をはねかえしてできる色。むねの白い帯が、月の輪のよう。', cast: { terimuku: [[290, 592, 'peck'], [400, 590, 'peer', 1], [290, 592, 'sing']] }, fx: [['star', 320, 540]] },
+        svSanpo: { name: 'まつげの長いおさんぽ', items: ['svKusa'], time: ['yu'], hint: '夕方、金色の草のそばを、赤いのどの大きな黒い鳥が歩いていく。', text: 'ミナミジサイチョウは、家族でならんで草原を歩く。低くひびく声は、ライオンとまちがえられるほど。', cast: { jisaichou: [[130, 590, 'peer'], [380, 590, 'peck'], [130, 590, 'sing']] }, fx: [] },
         svBennu: { name: 'はじまりの丘', items: ['svDoro', 'svIwa', 'svSuna'], time: ['asa'], hint: '水から出た丘と、岩と、砂。世界のはじめの朝のような景色に、太陽の鳥が来る。', text: 'ベンヌは、世界のはじめに、水からあらわれた丘へまいおりたという。古代エジプトの、太陽の鳥。', cast: { bennu: [[340, 424, 'glow'], [340, 424, 'glow']], horohorochou: [[130, 590, 'peer'], [130, 590, 'peer']] }, fx: [['star', 340, 300]] },
       },
     },
@@ -280,6 +283,66 @@
         },
         voice: ({ raw, rep, reed }) => ({ call: [['カタカタ', rep(5, [0.03, 0.045, [0.9, 0.55], raw()])], ['グゥ', [[0.24, 0, [0.45, 0.5, 0.4], reed({ am: 24 })]]]],
           song: [['カタカタカタカタ ガガガッ', [...rep(12, [0.03, 0.045, [0.9, 0.55], raw()]), ...rep(6, [0.03, 0.025, [0.7, 0.45], raw()])]]] }),
+      },
+      hachikui: {
+        name: 'ミナミベニハチクイ', r: 1,
+        note: 'あざやかな赤い羽と、青緑の頭。川の土のがけに穴をほり、大きな群れで巣をつくる。',
+        zones: ['acaUp', 'acaLow', 'ant'], at: [520, 235, 13],
+        chick: ['#c98a7c', '#f0c9b8'], flap: ['#b8323a'],
+        art: ({ song, pa, el }) => song({ back: '#c23a40', belly: '#ee6f70', wing: '#a92f38', bar: '#d9585c', tail: 'mid', tailC: '#a92f38', leg: '#6d5a55',
+          under: '<path d="M30 70C14 78 -2 88 -18 102" stroke="#8f2630" stroke-width="3" stroke-linecap="round" fill="none"/>', inside: pa('M34 8H88V33C72 34 58 34 40 34Z', '#1f8a92') + el(74, 52, 16, 10, '#f0607c') + pa('M58 35C68 32 78 34 86 38V42C76 42 66 42 58 40Z', '#23232a') + el(30, 68, 9, 7, '#58bcd0'), beakD: 'M78 34C90 34 101 39 108 47C98 44 88 44 78 44Z', beak: '#25252a' }),
+        model({ hex, song, V, paint, ss, box, K }) {
+          const red = hex('#a82530'), rose = hex('#e0555c'), teal = hex('#157a84');
+          return song({
+            zoom: 0.92, view: [0.18, 0.0], beak: { len: 0.44, r: 0.055, curve: 0.13, sharp: 0.7, c: K }, eye: { r: 0.048, iris: hex('#5a1a14') }, stand: { c: hex('#5d4c48'), r: 0.018 }, lid: hex('#2c5f66'),
+            wing: { flight: [hex('#8f2029'), hex('#9c2630')], edge: hex('#c84a4c'), covert: [red, hex('#b52c36')], covertEdge: hex('#d0545a') }, tail: { len: 0.8, width: 0.055, c: () => [hex('#8f2029'), red] },
+            extra(m) { for (const s of [-1, 1]) m.feather((t) => ({ p: [-0.62 - 1.05 * t, -0.17 - 0.27 * t - 0.06 * t * t, s * (0.015 + 0.03 * t)], n: V.norm([-0.2, 1, s * 0.1]) }), 0.022, hex('#7c1c26'), { c: red, from: 0.5, both: true }, -1); }, // まん中の長い尾
+            color: (c) => paint(rose, [red, c.B], [hex('#4fb4cc'), c.B * ss(-0.3, -0.45, c.x)], [hex('#5fc0d0'), ss(-0.35, -0.5, c.x) * 0.8], [hex('#e64a68'), ss(-0.35, 0.1, c.t) * ss(110, 85, c.a)], [teal, c.H * ss(6, 13, c.e)], [K, c.H * box(c.a, 22, 104, 8) * box(c.e, -3, 10, 3.5)]),
+          });
+        },
+        voice: ({ reed, rep }) => ({ call: [['テルッ', [[0.13, 0, [1.5, 1.9, 1.4], reed({ am: 40 })]]], ['クルッ', [[0.12, 0, [1.3, 1.7], reed({ am: 46 })]]]],
+          song: [['テルテル クルルー', [...rep(3, [0.12, 0.07, [1.5, 1.9, 1.4], reed({ am: 40 })]), [0.42, 0, [1.4, 1.9, 1.5], reed({ am: 34 })]]]] }),
+      },
+      terimuku: {
+        name: 'ツキノワテリムク', r: 0,
+        note: '青くかがやく背中と、だいだい色のおなか。そのあいだの白い帯を、月の輪に見立てた名前。',
+        zones: ['savB', 'savF', 'ant', 'acaLow'], at: [210, 470, 12],
+        chick: ['#5d6a74', '#c98a5c'], flap: ['#1d6fa0'],
+        art: ({ song, pa, el }) => song({ back: '#1f7fae', belly: '#d9722c', wing: '#1c6a9c', bar: '#3fb6c4', tail: 'mid', tailC: '#1a5484', leg: '#3a3b40',
+          inside: pa('M40 34H88V60C72 63 56 58 44 46Z', '#1f7fae') + pa('M44 44C56 58 72 62 86 58V66C72 71 54 68 42 54Z', '#fff') + pa('M38 8H88V34C82 46 62 48 48 38Z', '#20242c') + [[34, 60], [40, 66], [30, 68]].map(([x, y]) => el(x, y, 1.6, 1.6, '#14243a')).join(''), over: '<circle cx="69" cy="37" r="5.6" fill="#f6f1dc"/>', beakD: 'M79 36L94 41L79 45Z', beak: '#2a2b30' }),
+        model({ hex, song, paint, ss, box, WHITE, K }) {
+          const blue = hex('#146ea2'), green = hex('#1f98a0');
+          return song({
+            beak: { len: 0.2, r: 0.045, c: K }, eye: { iris: hex('#f2ecd2'), r: 0.05 }, stand: { c: hex('#35363b'), r: 0.022, toe: 1.1 }, lid: hex('#2c3440'),
+            wing: { flight: [hex('#125a8e'), hex('#17699c')], edge: hex('#3aa8c0'), covert: [hex('#187c9c'), blue], covertEdge: hex('#3fb4bc'), bar: 2, barColor: hex('#122a48') }, tail: { len: 0.6, width: 0.055, c: () => [hex('#144f82'), hex('#1f7aa8')] },
+            color: (c) => paint(hex('#cf6420'), [WHITE, ss(-0.5, -0.92, c.by) * ss(0, -0.3, c.x)], [WHITE, box(c.t, -0.6, -0.4, 0.05) * ss(100, 80, c.a)], [blue, c.B], [green, c.B * ss(0.3, 0.8, Math.sin(c.x * 9 + c.z * 5)) * 0.6], [hex('#1878b4'), ss(-0.45, -0.36, c.t)], [hex('#171b23'), ss(0.24, 0.46, c.t)], [hex('#24507a'), c.H * ss(30, 60, c.e) * 0.35]),
+          });
+        },
+        voice: ({ rep, reed }) => ({ call: [['チュイッ', [[0.12, 0, [2.4, 3.4, 2.8]]]], ['ジャッ', [[0.1, 0, [2, 1.6], reed({ am: 60 })]]]],
+          song: [['チュイチュイ ピロリー', [...rep(3, [0.11, 0.05, [2.4, 3.4, 2.8]]), [0.16, 0.03, [3, 2.4]], [0.14, 0.03, [2.6, 3.4]], [0.34, 0, [3.6, 3, 2.6]]]]] }),
+      },
+      jisaichou: {
+        name: 'ミナミジサイチョウ', r: 2,
+        note: '草原を歩いてくらす、大きな黒い鳥。赤い顔とのど、長いまつげが目じるし。低い声が遠くまでひびく。',
+        zones: ['savB', 'savF'], at: [420, 582, 20],
+        chick: ['#4b4645', '#8c8380'], flap: ['#26262b'],
+        art: ({ song, pa, el }) => song({ back: '#2b2b31', belly: '#303037', wing: '#212126', bar: '#4a4a53', tail: 'long', tailC: '#212126', leg: '#2a2a2e',
+          inside: '', beakD: 'M77 27C94 27 106 37 112 52C101 46 90 46 78 46Z', beak: '#35363c', over: pa('M80 44C84 52 82 62 74 63C67 62 66 54 69 47C72 43 77 42 80 44Z', '#d8362c') + el(70, 37, 10, 8.4, '#de3f33') + '<path d="M79 37C90 38 101 43 110 51" stroke="#1b1b1f" stroke-width="1.8" fill="none"/><circle cx="69" cy="37" r="5" fill="#f3efe0"/><path d="M63 31l-3 -3M67 29.6l-1.6 -4M71.6 29.8l.6 -4" stroke="#1b1b1f" stroke-width="1.8" stroke-linecap="round"/>' }),
+        model({ hex, bird, V, KIND, WHITE, paint, ss, near, box }) {
+          const black = hex('#1c1c21'), soft = hex('#2c2c33'), red = hex('#cc2f24');
+          return bird({
+            balls: [[-0.06, -0.04, 0, 0.6, 0.42, 0.41], [0.46, 0.74, 0, 0.25, 0.225, 0.21], [0.4, 0.4, 0, 0.2, 0.32, 0.19], [0.28, 0.14, 0, 0.28, 0.32, 0.27], [-0.54, -0.1, 0, 0.36, 0.25, 0.26]], neck: [0.38, 0.4, 0], k: 0.2, fur: [0.08, 0.035], zoom: 0.76, view: [0.02, -0.02], yaw: -0.74, lid: hex('#b83a30'),
+            beak: { len: 0.6, r: 0.115, curve: 0.2, hook: 0.03, sharp: 0.62, wide: 0.62, up: -0.12, e: -6, c: (t, u) => (Math.abs(Math.sin(u * 2 * Math.PI) + 0.1) < 0.07 ? hex('#101013') : hex('#34353b')) }, eye: { a: 56, e: 8, r: 0.042, iris: hex('#efe6c4') },
+            stand: { on: 'rock', y: -1.1, hip: [-0.02, -0.34], z: 0.17, x: 0.02, r: 0.042, toe: 1.3, thigh: 0.09, c: hex('#26262a'), rock: hex('#c4a562') },
+            wing: { root: [0.12, 0.08], tip: [-0.96, -0.12], spread: 0.48, flight: [black, hex('#232329')], edge: hex('#3b3b44'), covert: [black, soft], covertEdge: hex('#3f3f49') }, tail: { root: [-0.72, -0.12], dir: [-1, -0.26], len: 0.7, width: 0.1, c: () => [black, soft] },
+            extra(m, { hc }) { // のどの赤いふくろ。顔からつづいて、首にそう
+              m.grid(24, 18, (u, t) => { const a = u * Math.PI * 2, b = t * Math.PI, d = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)], w = 0.8 + 0.3 * (1 - d[1]) / 2; return { p: V.add(hc, [0.1 + d[0] * 0.12 * w, -0.3 + d[1] * 0.2, d[2] * 0.115 * w]), n: V.norm([d[0] / 0.12, d[1] / 0.2, d[2] / 0.115]), c: V.mix(red, hex('#e2584a'), ss(0.3, 0.9, Math.sin(d[1] * 14 + d[2] * 5)) * 0.35), uv: [u, t], kind: KIND.ring, bone: 1 }; });
+            },
+            color: (c) => paint(black, [soft, ss(0.4, 0.9, Math.sin(c.z * 26 + c.x * 9)) * 0.7], [red, c.H * near((c.a - 56) / 38, (c.e - 6) / 25, 1)], [red, ss(-0.1, 0.1, c.t) * ss(-12, -22, c.e) * ss(66, 48, c.a)]),
+          });
+        },
+        voice: ({ reed, soft }) => ({ call: [['ウッ', [[0.18, 0, [0.38, 0.46, 0.37], reed()]]], ['ブゥ', [[0.26, 0, [0.36, 0.42, 0.36], soft()]]]],
+          song: [['ウッ ウッ ブゥーブゥー', [[0.16, 0.12, [0.38, 0.46, 0.37], reed()], [0.16, 0.12, [0.38, 0.46, 0.37], reed()], [0.5, 0.12, [0.37, 0.45, 0.36], soft()], [0.6, 0, [0.4, 0.48, 0.36], soft()]]]] }),
       },
       bennu: {
         name: 'ベンヌ', r: 4,

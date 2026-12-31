@@ -129,6 +129,23 @@
     wing: { root: [0.06, 0.06], tip: [-0.68, -0.54], spread: 0.38, flight: [hex('#1b1b1e'), hex('#242427')], edge: hex('#3b3b40'), covert: hex('#26262a'), covertEdge: hex('#3b3b40'), ...o.wing }, tail: { root: [-0.46, -0.44], dir: [-0.9, -0.5], len: 0.3, width: 0.07, n: 5, c: () => [hex('#1d1d20')], ...o.tail },
   });
 
+  /* ペンギンの共通の体つき。体を立てて、翼は平たいひれ。color(c, front): front は前がわ（白いおなか）の濃さ、c.w は体のまわりの向き（0 が前） */
+  const penguin = ({ flip = {}, more, color, ...o }) => bird({
+    balls: [[0, -0.2, 0, 0.42, 0.54, 0.4], [0.13, 0.6, 0, 0.255, 0.24, 0.23], [0.06, 0.26, 0, 0.3, 0.34, 0.28], [-0.1, -0.5, 0, 0.34, 0.24, 0.34]], neck: [0.09, 0.36, 0], k: 0.24, fur: [0.045, 0.028], zoom: 0.94, view: [0.02, 0.04], yaw: -0.8, lid: hex('#5a5d64'), ...o,
+    eye: { a: 56, e: 10, r: 0.04, ...o.eye }, beak: { e: -10, sharp: 0.6, ...o.beak }, stand: { on: 'rock', y: -0.88, hip: [0.02, -0.6], z: 0.17, x: 0.08, r: 0.048, toe: 1.3, rock: hex('#dbeaf2'), ...o.stand }, tail: { root: [-0.34, -0.58], dir: [-0.8, -0.5], len: 0.36, width: 0.06, n: 5, c: () => [hex('#22262e')], ...o.tail },
+    extra(m, q) {
+      const { dark = hex('#1d2129'), pale = WHITE, y = 0.18, len = 0.66, z = 0 } = flip;
+      for (const s of [-1, 1]) m.grid(18, 24, (u, t) => {
+        const w = u * Math.PI * 2, r = 0.115 * Math.min(1, 0.55 + t * 1.8) * Math.sqrt(Math.max(0, 1 - t ** 5)), out = Math.sin(w) * s;
+        return { p: [0.0 - 0.2 * t + Math.cos(w) * r, y - len * t, s * (0.3 + z + 0.27 * Math.sin(t * 1.9)) + Math.sin(w) * 0.03 * (1 - 0.6 * t)], n: V.norm([Math.cos(w) * 0.35, 0.12, Math.sin(w)]), c: V.mix(pale, dark, ss(-0.25, -0.05, out)), uv: [u, t], kind: KIND.ring };
+      });
+      if (more) more(m, q);
+    },
+    color: (c) => { c.w = Math.atan2(c.z, c.x + 0.06) / DEG; return color(c, ss(92, 80, c.w) * ss(-0.76, -0.68, c.y + Math.max(0, c.x) * 0.4)); },
+  });
+  /* 背の高いペンギン（オウサマ、コウテイ） */
+  const tall = { balls: [[0, -0.18, 0, 0.42, 0.58, 0.39], [0.14, 0.76, 0, 0.225, 0.21, 0.2], [0.07, 0.4, 0, 0.27, 0.36, 0.25], [-0.1, -0.52, 0, 0.34, 0.24, 0.34]], neck: [0.1, 0.52, 0], zoom: 0.84, view: [-0.02, 0.0], stand: { y: -0.92, hip: [0.02, -0.64] } };
+
   /* ハヤブサのなかまの共通の体つき */
   const falcon = (o) => bird({
     balls: [[0, -0.06, 0, 0.42, 0.52, 0.42], [0.2, 0.56, 0, 0.29, 0.26, 0.27], [0.07, 0.3, 0, 0.31, 0.3, 0.3], [-0.26, -0.42, 0, 0.27, 0.3, 0.24]], neck: [0.08, 0.3, 0], k: 0.26, fur: [0.075, 0.05], zoom: 0.94, view: [0.02, 0.04], yaw: -0.8, lid: hex('#d9b53a'), ...o,
@@ -172,7 +189,7 @@
   }
 
   /* それぞれの鳥。データは areas/ にある。kit は、組み立てるときにわたす部品 */
-  const kit = { V, ss, hex, onSurface, KIND, DEG, box, near, polar, paint, bird, stand, K, WHITE, song, duck, parrot, auk, falcon, owl, OWL_EYE, serpent, cere, build: M.build };
+  const kit = { V, ss, hex, onSurface, KIND, DEG, box, near, polar, paint, bird, stand, K, WHITE, song, duck, parrot, auk, penguin, tall, falcon, owl, OWL_EYE, serpent, cere, build: M.build };
   for (const a of root.Areas || require('./areas/index.js')) for (const [id, b] of Object.entries(a.birds)) if (b.model) M.build[id] = (o) => b.model(kit, o);
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

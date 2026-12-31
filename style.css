@@ -111,7 +111,7 @@ main { max-width: 1240px; margin: 0 auto; }
 .scene[data-time=asa] { --sea1: #93c4dd; --sea2: #6ea9cb; --sand: #f4dfb9; }
 .scene[data-time=yu] { --sea1: #d39a86; --sea2: #8d6f97; --sand: #dcae80; --wet: #a98068; --rock1: #a58578; --rock2: #765f63; }
 .scene[data-time=yoru] { --sea1: #32527f; --sea2: #263f69; --sand: #6d7280; --wet: #4d5568; --rock1: #596578; --rock2: #3d475b; }
-.perch:is([data-zone=wave], [data-zone=lake], [data-zone=pool]) .face { clip-path: inset(-80% -60% 12% -60%); }
+.perch:is([data-zone=wave], [data-zone=lake], [data-zone=pool], [data-zone=umi]) .face { clip-path: inset(-80% -60% 12% -60%); }
 .pair { display: flex; justify-content: center; flex-wrap: wrap; } .pair .bird { width: 27%; max-width: 110px; margin: 10px 2%; }
 .flock { position: absolute; inset: 0; isolation: isolate; }
 /* 鳥が隠れないよう、いつも鳥の後ろに置く */

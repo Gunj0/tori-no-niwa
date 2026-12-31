@@ -28,7 +28,7 @@
   function moveKind(from, to, id) {
     const d = Math.hypot(to.x - from.x, to.y - from.y), g = (z) => GROUND.includes(z);
     if (from.zone === to.zone && WATER.includes(to.zone)) return 'swim';
-    if (g(from.zone) && g(to.zone) && (d < 230 || BIRDS[id].runs)) return 'walk';
+    if (BIRDS[id]?.runs || g(from.zone) && g(to.zone) && d < 230) return 'walk';
     if (from.zone === to.zone && d < 130) return 'hop';
     return 'fly';
   }
