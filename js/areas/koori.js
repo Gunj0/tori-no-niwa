@@ -1,10 +1,7 @@
 /* こおりのうみ：この場所のたまご・景色・曲・鳥。項目の意味は README にある */
 (function (root) {
   'use strict';
-  /* 2Dのペンギンの共通形。inside は体の上、over はくちばしの上にかく */
-  const pen = ({ el, pa, eye }, o) => `${pa('M33 82L15 95L40 94Z', o.tail || o.back)}${el(50, 96, 8.5, 3, o.foot)}${el(65, 96, 8.5, 3, o.foot)}
-      ${pa('M55 6C67 6 74 15 74 26C74 36 78 44 79 58C80 78 72 95 52 95C34 95 25 82 28 62C30 48 38 42 38 26C38 14 44 6 55 6Z', o.back)}${pa('M71 37C76 45 78 54 78 62C78 82 68 94 55 94C46 88 44 74 48 60C51 48 60 42 71 37Z', '#fdfcf8')}${o.inside || ''}
-      ${pa('M45 46C34 54 26 68 24 83C34 81 46 69 51 54Z', o.flip || o.back)}<path d="M50 56C45 68 35 79 25 83" stroke="${o.edge || '#ffffff'}" stroke-width="1.8" fill="none" stroke-linecap="round"/>${pa(o.beakD || 'M73 20C80 21 86 24 88 28C83 31 78 32 73 31Z', o.beak)}${o.over || ''}${eye(65, 23, o.eyeR || 3.4)}`;
+  /* 頭の色をぬる範囲（2Dのペンギン） */
   const HEAD = 'M55 6C67 6 74 15 74 26C74 31 75 35 76 40C66 45 50 44 38 37C39 33 38 30 38 26C38 14 44 6 55 6Z';
 
   const area = {
@@ -72,7 +69,7 @@
         note: '目のまわりの白いふちが目じるし。南極の岩場に小石をつんで、巣をつくる。',
         zones: ['kooriB', 'iso', 'umi', 'kooriF'], at: [180, 440, 13], runs: true, // 飛べない鳥
         chick: ['#6d6a6c', '#a09d9f'], flap: ['#22262e', -4, 6],
-        art: (k) => pen(k, { back: '#22262e', foot: '#e5a39a', beak: '#a3483a', beakD: 'M73 21C79 21 84 24 86 28C82 31 78 31 73 31Z', inside: k.pa(HEAD, '#22262e'), over: k.pa('M73 21C77 21 79 22 80 24L73 27Z', '#22262e') + '<circle cx="65" cy="23" r="5.6" fill="#fff"/>' }),
+        art: (k) => k.penguin({ back: '#22262e', foot: '#e5a39a', beak: '#a3483a', beakD: 'M73 21C79 21 84 24 86 28C82 31 78 31 73 31Z', inside: k.pa(HEAD, '#22262e'), over: k.pa('M73 21C77 21 79 22 80 24L73 27Z', '#22262e') + '<circle cx="65" cy="23" r="5.6" fill="#fff"/>' }),
         model: ({ penguin, hex, paint, WHITE, ss, K }) => penguin({
           eye: { ring: WHITE, r: 0.036 }, beak: { len: 0.17, r: 0.058, c: (t) => (t < 0.35 ? K : hex('#8a3a2e')) }, stand: { c: hex('#e0a096') }, tail: { len: 0.46 },
           color: (c, front) => paint(hex('#20242c'), [WHITE, front * ss(-0.04, -0.12, c.t)]),
@@ -85,7 +82,7 @@
         note: '頭の白いもようと、だいだい色のくちばし。ペンギンのなかで、いちばん泳ぎが速い。',
         zones: ['kooriB', 'umi', 'kooriF', 'iso'], at: [330, 442, 14], runs: true,
         chick: ['#8b8d92', '#f1efe9'], flap: ['#2a2e36', -4, 6],
-        art: (k) => pen(k, { back: '#2a2e36', foot: '#f0893a', beak: '#ee6a2c', inside: k.pa(HEAD, '#2a2e36') + k.pa('M69 14C72 18 72 22 69 23C65 17 60 14 52 14C46 14 44 12 48 9C56 5 65 8 69 14Z', '#fdfcf8'), over: '<circle cx="65" cy="23" r="4.4" fill="#8d97a6"/><path d="M73 21C78 21 83 23 87 27" stroke="#2a2e36" stroke-width="2.6" fill="none"/>' }),
+        art: (k) => k.penguin({ back: '#2a2e36', foot: '#f0893a', beak: '#ee6a2c', inside: k.pa(HEAD, '#2a2e36') + k.pa('M69 14C72 18 72 22 69 23C65 17 60 14 52 14C46 14 44 12 48 9C56 5 65 8 69 14Z', '#fdfcf8'), over: '<circle cx="65" cy="23" r="4.4" fill="#8d97a6"/><path d="M73 21C78 21 83 23 87 27" stroke="#2a2e36" stroke-width="2.6" fill="none"/>' }),
         model: ({ penguin, hex, paint, WHITE, ss, box, K }) => penguin({
           eye: { iris: hex('#7a4a2c'), r: 0.044 }, beak: { len: 0.24, r: 0.05, c: (t, u) => (Math.sin(u * 2 * Math.PI) > 0.55 || t > 0.93 ? K : hex('#e8602a')) }, stand: { c: hex('#ec8434') }, tail: { len: 0.46 },
           color: (c, front) => paint(hex('#262a32'), [WHITE, front * ss(-0.02, -0.1, c.t)], [WHITE, c.H * ss(15, 22, c.e) * box(c.a, 40, 92, 6) * ss(64, 56, c.e)], [WHITE, c.H * ss(52, 58, c.e) * ss(0.02, 0.06, c.x) * ss(0.24, 0.2, c.x)]),
@@ -98,7 +95,7 @@
         note: 'あごの下の黒い線が、ひげや、ぼうしのひもみたい。白い顔で、気の強いペンギン。',
         zones: ['kooriB', 'iso', 'umi', 'kooriF'], at: [440, 580, 13], runs: true,
         chick: ['#9b9da2', '#dfe0e2'], flap: ['#272b34', -4, 6],
-        art: (k) => pen(k, { back: '#272b34', foot: '#eba7a0', beak: '#26282e', inside: k.pa('M74 24C74 35 77 42 78 50L52 58C48 48 49 40 49 32C48 22 54 15 64 14C71 14 74 18 74 24Z', '#fdfcf8') + '<path d="M48 25C50 36 60 42 75.5 37" stroke="#272b34" stroke-width="2.8" fill="none" stroke-linecap="round"/>' }),
+        art: (k) => k.penguin({ back: '#272b34', foot: '#eba7a0', beak: '#26282e', inside: k.pa('M74 24C74 35 77 42 78 50L52 58C48 48 49 40 49 32C48 22 54 15 64 14C71 14 74 18 74 24Z', '#fdfcf8') + '<path d="M48 25C50 36 60 42 75.5 37" stroke="#272b34" stroke-width="2.8" fill="none" stroke-linecap="round"/>' }),
         model: ({ penguin, hex, paint, WHITE, ss, box, K }) => penguin({
           beak: { len: 0.2, r: 0.054, c: K }, stand: { c: hex('#e8a098') }, tail: { len: 0.46 }, lid: hex('#e2e0dc'), eye: { iris: hex('#8a4a26') },
           color: (c, front) => {
@@ -129,7 +126,7 @@
         note: '黄色いまゆのような羽と、赤い目。けわしい岩場を、両足をそろえてぴょんぴょん進む。',
         zones: ['iso', 'iwaba', 'kooriF'], at: [690, 330, 12], runs: true,
         chick: ['#6a5f5b', '#d8d2ca'], flap: ['#252932', -4, 6],
-        art: (k) => pen(k, { back: '#252932', foot: '#eba99f', beak: '#d9582f', beakD: 'M72 20C81 19 87 23 88 28C84 32 78 33 72 32Z', inside: k.pa(HEAD, '#252932'), over: '<path d="M72 16C64 12 54 12 44 17M56 12.6C48 10 40 10 33 12M58 13C50 14 42 18 36 23" stroke="#f4d94a" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="65" cy="23" r="5" fill="#d8432c"/>', eyeR: 2.8 }),
+        art: (k) => k.penguin({ back: '#252932', foot: '#eba99f', beak: '#d9582f', beakD: 'M72 20C81 19 87 23 88 28C84 32 78 33 72 32Z', inside: k.pa(HEAD, '#252932'), over: '<path d="M72 16C64 12 54 12 44 17M56 12.6C48 10 40 10 33 12M58 13C50 14 42 18 36 23" stroke="#f4d94a" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="65" cy="23" r="5" fill="#d8432c"/>', eyeR: 2.8 }),
         model: ({ penguin, hex, paint, WHITE, ss, box, V, near }) => penguin({
           eye: { iris: hex('#c4301c') }, beak: { len: 0.19, r: 0.075, hook: 0.03, sharp: 0.5, c: hex('#cf5428') }, stand: { c: hex('#e6a498') },
           more(m, { hc }) { // 目の上から後ろへのびる、黄色いかざり羽
@@ -145,7 +142,7 @@
         note: '首もとのだいだい色が目じるし。2ばんめに大きなペンギン。茶色い羽毛のひなは、親より大きく見えることも。',
         zones: ['kooriF', 'kooriB', 'iso'], at: [230, 584, 17], runs: true,
         chick: ['#7d5a3f', '#97704f'], flap: ['#6b7a8c', -4, 6],
-        art: (k) => pen(k, { back: '#77879a', flip: '#5c6a7c', tail: '#3b424d', foot: '#33363c', beak: '#2a2c31', beakD: 'M73 21C82 20 91 23 97 28C89 29 80 30 73 29Z',
+        art: (k) => k.penguin({ back: '#77879a', flip: '#5c6a7c', tail: '#3b424d', foot: '#33363c', beak: '#2a2c31', beakD: 'M73 21C82 20 91 23 97 28C89 29 80 30 73 29Z',
           inside: k.pa('M72 38C76 44 78 50 78 56C70 58 60 56 52 52C56 46 64 41 72 38Z', '#f7c251') + k.pa(HEAD, '#23262c') + k.pa('M46 20C52 22 55 28 53 34C52 40 57 43 64 44C57 47 48 45 45 39C42 32 42 23 46 20Z', '#f08a24'), over: '<circle cx="65" cy="23" r="4.4" fill="#7d8796"/><path d="M75 27.6C81 28 87 27.6 92 27" stroke="#ee7f2c" stroke-width="2.4" fill="none" stroke-linecap="round"/>' }),
         model: ({ penguin, hex, paint, WHITE, ss, K, near, tall }) => penguin({
           ...tall, eye: { iris: hex('#7a5230'), r: 0.042 }, beak: { len: 0.36, r: 0.042, sharp: 0.55, hook: 0.03, up: 0.12, c: (t, u) => (t > 0.12 && t < 0.72 && Math.sin(u * 2 * Math.PI) < -0.2 ? hex('#ec7a28') : K) }, stand: { ...tall.stand, c: hex('#33353a') }, flip: { dark: hex('#4d5a6a') }, tail: { len: 0.3, c: () => [hex('#3b424d')] },
@@ -179,7 +176,7 @@
         note: '世界でいちばん大きなペンギン。真冬の南極で、足の上のたまごをおなかの皮でくるみ、2か月あたためる。',
         zones: ['kooriF', 'kooriB'], at: [330, 584, 20], runs: true,
         chick: ['#b9bcc2', '#e3e5e8'], flap: ['#3a4048', -4, 6],
-        art: (k) => pen(k, { back: '#4a515b', flip: '#343a43', tail: '#2c3037', foot: '#26282c', beak: '#26282d', beakD: 'M73 21C81 21 88 25 92 31C85 30 79 30 73 29Z',
+        art: (k) => k.penguin({ back: '#4a515b', flip: '#343a43', tail: '#2c3037', foot: '#26282c', beak: '#26282d', beakD: 'M73 21C81 21 88 25 92 31C85 30 79 30 73 29Z',
           inside: k.pa('M66 86C58 94 46 95 40 92C50 90 56 84 58 78Z', '#fdfcf8') + k.pa('M72 38C76 44 77 48 78 53C70 55 62 53 55 50C60 45 66 41 72 38Z', '#fbeab0') + k.pa(HEAD, '#1f2227') + k.pa('M45 25C51 26 54 31 55 36C57 40 63 43 69 41C64 48 52 48 46 41C43 36 42 28 45 25Z', '#f6d262') + k.pa('M43 28C46 30 47 35 50 38C46 39 43 36 42 33Z', '#fff6da'), over: '<circle cx="65" cy="23" r="4.4" fill="#7d8796"/><path d="M75 27.8C80 28 85 28.6 88 29.4" stroke="#d98aa8" stroke-width="2.2" fill="none" stroke-linecap="round"/>' }),
         model: ({ penguin, hex, paint, WHITE, ss, K, near, tall }) => penguin({
           ...tall, balls: [[0, -0.16, 0, 0.48, 0.6, 0.46], [0.15, 0.76, 0, 0.23, 0.215, 0.205], [0.07, 0.4, 0, 0.31, 0.36, 0.29], [-0.12, -0.52, 0, 0.38, 0.26, 0.38]], zoom: 0.8,

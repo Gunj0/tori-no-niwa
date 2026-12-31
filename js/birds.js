@@ -36,6 +36,11 @@
       ${pa('M60 62C72 60 86 68 84 80C82 92 72 96 60 96C54 84 54 72 60 62Z', o.chest)}${pa('M16 70C28 60 46 62 58 72C48 86 26 86 16 70Z', o.wing)}
       ${pa('M54 68C50 50 54 30 70 28C84 27 88 40 84 50C80 58 80 64 80 72Z', o.head)}${o.over || ''}${pa(o.billD || 'M83 38C90 39 97 42 99 46C95 50 89 50 83 49Z', o.bill)}${eye(76, 40, 3.2)}`;
 
+  /* 2Dのペンギンの共通形。inside は体の上、over はくちばしの上にかく */
+  const penguin = (o) => `${pa('M33 82L15 95L40 94Z', o.tail || o.back)}${el(50, 96, 8.5, 3, o.foot)}${el(65, 96, 8.5, 3, o.foot)}
+      ${pa('M55 6C67 6 74 15 74 26C74 36 78 44 79 58C80 78 72 95 52 95C34 95 25 82 28 62C30 48 38 42 38 26C38 14 44 6 55 6Z', o.back)}${pa('M71 37C76 45 78 54 78 62C78 82 68 94 55 94C46 88 44 74 48 60C51 48 60 42 71 37Z', '#fdfcf8')}${o.inside || ''}
+      ${pa('M45 46C34 54 26 68 24 83C34 81 46 69 51 54Z', o.flip || o.back)}<path d="M50 56C45 68 35 79 25 83" stroke="${o.edge || '#ffffff'}" stroke-width="1.8" fill="none" stroke-linecap="round"/>${pa(o.beakD || 'M73 20C80 21 86 24 88 28C83 31 78 32 73 31Z', o.beak)}${o.over || ''}${eye(65, 23, o.eyeR || 3.4)}`;
+
   function chick(id) {
     const [a, b] = BIRDS[id].chick;
     return `${legs('#d99a4a', 88)}${pa('M26 72L14 70L20 80Z', a)}
@@ -97,7 +102,7 @@
 
   /* areas/ の絵をかくときにわたす部品 */
   const ART = Object.fromEntries(Object.entries(BIRDS).map(([id, b]) => [id, () => b.art(KIT)]));
-  const KIT = { P: window.Props, ART, INK, CAP, WING, eye, legs, el, pa, song, owl, duck, acorn, fish, berry, millet, bread, leaf, tuft, wrap, cloud };
+  const KIT = { P: window.Props, ART, INK, CAP, WING, eye, legs, el, pa, song, owl, duck, penguin, acorn, fish, berry, millet, bread, leaf, tuft, wrap, cloud };
   const FOODS = LIST.map((a) => a.feeder.food(KIT)), SCENES = LIST.map((a) => a.scene(KIT));
   const SPOTS = Object.fromEntries(Object.entries(BIRDS).map(([id, b]) => [id, b.at])); // 足もとの位置 (800×600) と大きさ (幅%)
 
