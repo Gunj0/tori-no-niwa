@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..'), PAGE = path.join(ROOT, 'index.html');
 
 function stamp(html) {
-  return html.replace(/\b(src|href)="([\w./-]+\.(?:js|css|svg))(?:\?v=\w*)?"/g, (_, attr, file) => {
+  return html.replace(/\b(src|href)="([\w./-]+\.(?:js|css|svg|png))(?:\?v=\w*)?"/g, (_, attr, file) => {
     const text = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n'); // 改行の種類で番号が変わらないように
     return `${attr}="${file}?v=${crypto.createHash('sha256').update(text).digest('hex').slice(0, 8)}"`;
   });
