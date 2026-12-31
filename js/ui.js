@@ -33,7 +33,8 @@
     const hot = S.nests.filter((n) => n.left <= 0);
     if (hot.length) return `たまごがかえりそう！ ${C.areaOpen(S, 1) ? C.AREAS[C.nestArea(hot.find((n) => C.nestArea(n) === world.area) || hot[0])] + 'の' : ''}巣をタップしよう`;
     if (!birds.length) return '巣のたまごをタップして、あたためよう';
-    if (birds.length === 1 && top < 3) return '鳥をなでて木の実をあつめ、「そだてる」でごはんをあげよう';
+    if (S.taps < C.TAP_MAX) return `鳥をタップすると、木の実${A.NUT}がもらえるよ（あと${C.TAP_MAX - S.taps}回）`;
+    if (birds.length === 1 && top < 3) return '鳥をタップして木の実をあつめ、「そだてる」でごはんをあげよう';
     if (birds.length < 3) return '「たまご」で新しいたまごをむかえよう';
     if (!C.facLv(S, 'feeder')) return '「にわ」でえさ台をつくろう';
     if (!Object.keys(S.scenes).length && C.SCENES.some((s) => Object.keys(s.cast).every((i) => S.birds[i]))) return `${C.areaOpen(S, 1) ? 'さとやまの' : ''}「にわ」で庭づくり。できごと帖のヒントを手がかりに、なにか置いてみよう`;
@@ -49,9 +50,18 @@
     return 'すべての鳥とできごとに出会った！ ★をふやして、もっとにぎやかな庭に';
   }
 
+  /* はじめのうちだけ、鳥の上に「タップで木の実」と出す。鳥が動いてもついていく */
+  function tapTip() {
+    const old = document.querySelector('.taptip'), b = S.taps < C.TAP_MAX && document.querySelectorAll('.land')[world.area].querySelector('.perch');
+    if (old && old.parentNode !== b) old.remove();
+    if (!b) return;
+    if (!old || old.parentNode !== b) b.insertAdjacentHTML('beforeend', `<span class="taptip" aria-hidden="true">タップで木の実${A.NUT}</span>`);
+    const { x } = world.at(b.dataset.id), t = b.querySelector('.taptip'); t.classList.toggle('l', x < 20); t.classList.toggle('r', x > 80); // 画面のはしでは内側へよせる
+  }
+
   $('nuts').innerHTML = A.NUT + ' ';
   function render() {
-    menu.draw(world.area); world.draw();
+    menu.draw(world.area); world.draw(); tapTip();
     $('nuts').lastChild.data = fmt(S.nuts); set($('rate'), `毎秒 ${fmt(C.rate(S))}`);
     const now = yard.caption(), g = now || `<b>めあて</b>${goal()}`; if ($('goal').dataset.t !== g) { $('goal').dataset.t = g; $('goal').innerHTML = g; $('goal').classList.toggle('now', !!now); }
   }
@@ -122,7 +132,7 @@
       const v = C.tapValue(S), { x, y, w } = world.at(d.id); C.earn(S, v); voice(d.id, Math.random() < 0.25 ? 'song' : 'call');
       const k = C.bond(S, d.id);
       b.classList.remove('pat'); void b.offsetWidth; b.classList.add('pat'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('pat'), 400);
-      float(x + (Math.random() * 6 - 3), y - w, '+' + fmt(v) + (k.lv > 1 ? ' ♥' : ''));
+      float(x + (Math.random() * 6 - 3), y - w - (S.taps < C.TAP_MAX ? 9 : 0), '+' + fmt(v) + (k.lv > 1 ? ' ♥' : ''), A.NUT); if (S.taps < C.TAP_MAX) S.taps++;
     },
     nest(d) {
       const n = S.nests[d.i]; if (!n) return;

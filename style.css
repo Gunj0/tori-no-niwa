@@ -135,6 +135,10 @@ main { max-width: 1240px; margin: 0 auto; }
 @keyframes shake { 20% { transform: rotate(-10deg); } 60% { transform: rotate(10deg); } }
 .nest .tag { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: .72rem; font-weight: 700; background: #fff; border-radius: 6px; padding: 1px 7px; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
 .nest.ready .tag { background: var(--seed); }
+/* はじめのうちだけ、鳥の上に出す案内 */
+.taptip { position: absolute; bottom: calc(62% + 8px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 3px; padding: 4px 10px; border-radius: 14px; background: var(--seed); color: #26312f; font-size: .85rem; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(12, 32, 26, .3); animation: taptip .8s ease-in-out infinite alternate; }
+.taptip::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--seed); border-bottom: 0; } .taptip.l { left: 0; transform: none; } .taptip.l::after { left: 20px; } .taptip.r { left: auto; right: 0; transform: none; } .taptip.r::after { left: auto; right: 14px; }
+.taptip .nut, #fx .nut, .goal .nut { width: 1.15em; height: 1.15em; vertical-align: -.2em; } @keyframes taptip { to { translate: 0 -5px; } } @media (prefers-reduced-motion: reduce) { .taptip { animation: none; } }
 .nest.empty { pointer-events: none; }
 .visitor { width: 15%; top: 24%; left: -18%; animation: fly 12s linear forwards; padding: 1% 0; z-index: 2; filter: drop-shadow(0 0 8px #fff3a8) drop-shadow(0 0 3px #f4b92f); }
 .visitor .wing { transform-origin: 50% 55%; animation: flap .5s ease-in-out infinite alternate; }

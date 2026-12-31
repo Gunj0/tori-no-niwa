@@ -44,7 +44,7 @@
   const ofYard = (k) => LIST.flatMap((a, i) => Object.entries((a.yard || {})[k] || {}).map(([id, x]) => ({ ...x, id, area: i })));
   const ITEMS = ofYard('items'), SCENES = ofYard('scenes'), ITEM_BY_ID = Object.fromEntries(ITEMS.map((t) => [t.id, t])), SCENE_BY_ID = Object.fromEntries(SCENES.map((t) => [t.id, t]));
 
-  const TIP_MAX = 3;
+  const TIP_MAX = 3, TAP_MAX = 5;
   const YOUNG = 5, ADULT = 15, STAR_MAX = 20;
 
   const VOLUME = 50; // 音量のはじめの値
@@ -56,7 +56,7 @@
       dex: {},              // id -> かえした回数
       bought: {},           // たまごごとの購入数
       fac: {},
-      nests: [{ egg: 'futsu', left: 5, total: 5 }],
+      nests: [{ egg: 'futsu', left: 0, total: 5 }], // 最初のたまごは、すぐにかえせる
       play: { best: {} },   // ミニゲームの最高点
       keep: 0,              // 自動ごはんが使わずに残しておく、ミニゲームのごほうび
       own: [],              // 庭に置くもののうち、買ったもの
@@ -64,6 +64,7 @@
       scenes: {},           // できごと -> 見た回数
       full: {},             // id -> なでた回数（ごきげんのゲージが満ちた回数）
       swipeTip: 0,          // 「横にはらう」のお手本を見せた回数。一度はらったら TIP_MAX
+      taps: 0,              // はじめて鳥をタップした回数。TAP_MAX まで「タップで木の実」の案内を出す
       cheered: [],          // 場所ごとに、すべてそろったお祝いをしたときの種数。鳥がふえて、またそろったら、もう一度祝う
       areaSeen: 1,          // 開いた知らせを見た場所の数（1は庭だけ）
       area: 0, tab: 'birds', // さいごに見ていた場所とメニュー
@@ -99,7 +100,7 @@
     s.own = known(raw.own || raw.yard); // 買うしくみができる前に置いていたものは、もらったことにする
     for (const id of known(raw.yard)) yardToggle(s, id);
     for (const c of SCENES) { const n = int(obj(raw.scenes)[c.id], 1e9); if (n) s.scenes[c.id] = n; }
-    s.keep = num(raw.keep, s.nuts); s.swipeTip = int(raw.swipeTip, TIP_MAX); s.areaSeen = Math.max(1, int(raw.areaSeen, AREAS.length) || (raw.seaSeen === true ? 2 : 1)); s.auto = raw.auto === true; s.dexHere = raw.dexHere === true; for (const k of ['sound', 'bgm']) s[k] = typeof raw[k] === 'number' ? int(raw[k], 100) : raw[k] === false ? 0 : VOLUME; // 前はオン・オフだけだった
+    s.keep = num(raw.keep, s.nuts); s.swipeTip = int(raw.swipeTip, TIP_MAX); s.taps = raw.taps === undefined && Object.values(s.birds).some((b) => b.lv > 1) ? TAP_MAX : int(raw.taps, TAP_MAX); s.areaSeen = Math.max(1, int(raw.areaSeen, AREAS.length) || (raw.seaSeen === true ? 2 : 1)); s.auto = raw.auto === true; s.dexHere = raw.dexHere === true; for (const k of ['sound', 'bgm']) s[k] = typeof raw[k] === 'number' ? int(raw[k], 100) : raw[k] === false ? 0 : VOLUME; // 前はオン・オフだけだった
     const at = int(raw.area); if (at < AREAS.length && (!at || s.dex.houou)) s.area = at;
     if (typeof raw.tab === 'string') s.tab = raw.tab;
     s.cheered = AREAS.map((_, a) => int(obj(raw.cheered)[a], 1000));
@@ -267,7 +268,7 @@
     return h ? `${h}時間${m}分` : m ? `${m}分${s}秒` : `${s}秒`;
   }
 
-  const Core = { YARD_MAX, ITEMS, ITEM_BY_ID, SCENES, SCENE_BY_ID, itemCost, buyItem, yardToggle, sceneReady, DAY_NAME, finder, TIP_MAX, VOLUME, RARITY, AREAS, SHORT, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
+  const Core = { YARD_MAX, ITEMS, ITEM_BY_ID, SCENES, SCENE_BY_ID, itemCost, buyItem, yardToggle, sceneReady, DAY_NAME, finder, TIP_MAX, TAP_MAX, VOLUME, RARITY, AREAS, SHORT, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
     stars, stage, birdRate, rate, tapValue, petValue, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
     PLAYS, PLAY_BY_ID, playOpen, playEnd, offlineCap, advance, DAY_SEC, dayPhase, fmt, fmtTime, legendReady, cheer };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;

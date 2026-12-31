@@ -2,8 +2,8 @@ const test = require('node:test'), assert = require('node:assert');
 const C = require('../js/core.js');
 
 test('最初のたまごがかえり、木の実が集まる', () => {
-  const s = C.newState(0); assert.equal(C.hatch(s, 0), null);
-  C.advance(s, 5000); const r = C.hatch(s, 0); assert.ok(r.isNew && r.joined);
+  const s = C.newState(0), r = C.hatch(s, 0); assert.ok(r.isNew && r.joined, '最初のたまごは待たずにかえる');
+  s.nuts = 1e3; assert.ok(C.buyEgg(s, 'futsu')); assert.ok(s.nests[0].left > 0); assert.equal(C.hatch(s, 0), null, '2つめからは、あたためてから'); s.nests = []; s.nuts = 0;
   C.advance(s, 15000); assert.ok(s.nuts >= 10);
 });
 test('留守の上限と、時計が戻ったとき', () => {
@@ -40,6 +40,10 @@ test('壊れた保存データを受けつけない・直す', () => {
   const s = C.sanitize({ v: 1, nuts: 'x', birds: { '<b>': { lv: 3 }, toki: { lv: -5 } }, nests: [{ egg: 'constructor' }, null], fac: { nest: 99 } }, 0);
   assert.equal(s.nuts, 0); assert.deepEqual(Object.keys(s.birds), ['toki']); assert.equal(s.birds.toki.lv, 1); assert.equal(s.nests.length, 0); assert.equal(s.fac.nest, 2);
   const t = C.newState(5); assert.deepEqual(C.sanitize(JSON.parse(JSON.stringify(t)), 9).nests, t.nests);
+});
+test('タップの案内は、はじめての人にだけ出す', () => {
+  const load = (o) => C.sanitize({ ...JSON.parse(JSON.stringify(C.newState(0))), ...o }, 0).taps;
+  assert.equal(load({}), 0); assert.equal(load({ taps: 3 }), 3); assert.equal(load({ taps: undefined, birds: { suzume: { lv: 8 } } }), C.TAP_MAX);
 });
 test('数の表示', () => {
   assert.equal(C.fmt(9999), '9999'); assert.equal(C.fmt(10000), '1.00万'); assert.equal(C.fmt(123456789), '1.23億');

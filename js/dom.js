@@ -4,8 +4,8 @@
   const { fmt } = window.Core, $ = (id) => document.getElementById(id);
   let toastT;
   function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
-  function float(x, y, m) {
-    const e = document.createElement('span'); e.textContent = m; e.style.left = x + '%'; e.style.top = y + '%';
+  function float(x, y, m, icon = '') { // icon: 文の前につける絵（SVG）
+    const e = document.createElement('span'); e.innerHTML = icon; e.append(m); e.style.left = x + '%'; e.style.top = y + '%';
     $('fx').append(e); setTimeout(() => e.remove(), 1000);
   }
   function dialog(html) { const d = $('dlg'); d.innerHTML = html; if (!d.open) d.showModal(); }
