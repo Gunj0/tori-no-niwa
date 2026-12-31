@@ -65,6 +65,7 @@
       full: {},             // id -> なでた回数（ごきげんのゲージが満ちた回数）
       swipeTip: 0,          // 「横にはらう」のお手本を見せた回数。一度はらったら TIP_MAX
       taps: 0,              // はじめて鳥をタップした回数。TAP_MAX まで「タップで木の実」の案内を出す
+      held: false,          // 成鳥を長押しして、じっくりなでたことがあるか。まだなら案内を出す
       cheered: [],          // 場所ごとに、すべてそろったお祝いをしたときの種数。鳥がふえて、またそろったら、もう一度祝う
       areaSeen: 1,          // 開いた知らせを見た場所の数（1は庭だけ）
       area: 0, tab: 'birds', // さいごに見ていた場所とメニュー
@@ -100,7 +101,7 @@
     s.own = known(raw.own || raw.yard); // 買うしくみができる前に置いていたものは、もらったことにする
     for (const id of known(raw.yard)) yardToggle(s, id);
     for (const c of SCENES) { const n = int(obj(raw.scenes)[c.id], 1e9); if (n) s.scenes[c.id] = n; }
-    s.keep = num(raw.keep, s.nuts); s.swipeTip = int(raw.swipeTip, TIP_MAX); s.taps = raw.taps === undefined && Object.values(s.birds).some((b) => b.lv > 1) ? TAP_MAX : int(raw.taps, TAP_MAX); s.areaSeen = Math.max(1, int(raw.areaSeen, AREAS.length) || (raw.seaSeen === true ? 2 : 1)); s.auto = raw.auto === true; s.dexHere = raw.dexHere === true; for (const k of ['sound', 'bgm']) s[k] = typeof raw[k] === 'number' ? int(raw[k], 100) : raw[k] === false ? 0 : VOLUME; // 前はオン・オフだけだった
+    s.keep = num(raw.keep, s.nuts); s.swipeTip = int(raw.swipeTip, TIP_MAX); s.taps = raw.taps === undefined && Object.values(s.birds).some((b) => b.lv > 1) ? TAP_MAX : int(raw.taps, TAP_MAX); s.areaSeen = Math.max(1, int(raw.areaSeen, AREAS.length) || (raw.seaSeen === true ? 2 : 1)); s.held = raw.held === undefined ? Object.keys(s.full).length > 0 : raw.held === true; s.auto = raw.auto === true; s.dexHere = raw.dexHere === true; for (const k of ['sound', 'bgm']) s[k] = typeof raw[k] === 'number' ? int(raw[k], 100) : raw[k] === false ? 0 : VOLUME; // 前はオン・オフだけだった
     const at = int(raw.area); if (at < AREAS.length && (!at || s.dex.houou)) s.area = at;
     if (typeof raw.tab === 'string') s.tab = raw.tab;
     s.cheered = AREAS.map((_, a) => int(obj(raw.cheered)[a], 1000));

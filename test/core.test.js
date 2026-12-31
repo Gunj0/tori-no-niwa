@@ -45,6 +45,10 @@ test('タップの案内は、はじめての人にだけ出す', () => {
   const load = (o) => C.sanitize({ ...JSON.parse(JSON.stringify(C.newState(0))), ...o }, 0).taps;
   assert.equal(load({}), 0); assert.equal(load({ taps: 3 }), 3); assert.equal(load({ taps: undefined, birds: { suzume: { lv: 8 } } }), C.TAP_MAX);
 });
+test('長押しの案内は、なでたことのない人にだけ出す', () => {
+  const load = (o) => C.sanitize({ ...JSON.parse(JSON.stringify(C.newState(0))), ...o }, 0).held;
+  assert.equal(load({}), false); assert.equal(load({ held: true }), true); assert.equal(load({ held: undefined }), false); assert.equal(load({ held: undefined, full: { suzume: 2 } }), true);
+});
 test('数の表示', () => {
   assert.equal(C.fmt(9999), '9999'); assert.equal(C.fmt(10000), '1.00万'); assert.equal(C.fmt(123456789), '1.23億');
   assert.equal(C.fmt(1e8), '1.00億'); assert.equal(C.fmtTime(3700), '1時間1分');

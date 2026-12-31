@@ -23,7 +23,7 @@
 
   /* ---- 音・景色・メニュー ---- */
   const { voice, chirp, hatchSound, crackle, listen, bgm: playBgm } = window.Sound.create(S, () => bgm());
-  const world = window.World.create(S, { save, onHold: petOpen, onMove: () => render() });
+  const world = window.World.create(S, { save, onHold: (id) => { if (canHold(id)) { S.held = true; save(); } petOpen(id); }, onMove: () => render() });
   const yard = window.Yard.create(S, { world, voice, save }), menu = window.Menu.create(S, () => render(), yard);
   const bgm = () => playBgm(document.hidden || stopped ? null : $('play').open ? 'play' : String(world.area));
 
@@ -34,6 +34,7 @@
     if (hot.length) return `たまごがかえりそう！ ${C.areaOpen(S, 1) ? C.AREAS[C.nestArea(hot.find((n) => C.nestArea(n) === world.area) || hot[0])] + 'の' : ''}巣をタップしよう`;
     if (!birds.length) return '巣のたまごをタップして、あたためよう';
     if (S.taps < C.TAP_MAX) return `鳥をタップすると、木の実${A.NUT}がもらえるよ（あと${C.TAP_MAX - S.taps}回）`;
+    if (holdTip()) return '成鳥になった鳥を長押しすると、じっくりなでられるよ ♥';
     if (birds.length === 1 && top < 3) return '鳥をタップして木の実をあつめ、「そだてる」でごはんをあげよう';
     if (birds.length < 3) return '「たまご」で新しいたまごをむかえよう';
     if (!C.facLv(S, 'feeder')) return '「にわ」でえさ台をつくろう';
@@ -50,18 +51,21 @@
     return 'すべての鳥とできごとに出会った！ ★をふやして、もっとにぎやかな庭に';
   }
 
-  /* はじめのうちだけ、鳥の上に「タップで木の実」と出す。鳥が動いてもついていく */
-  function tapTip() {
-    const old = document.querySelector('.taptip'), b = S.taps < C.TAP_MAX && document.querySelectorAll('.land')[world.area].querySelector('.perch');
-    if (old && old.parentNode !== b) old.remove();
+  /* はじめのうちだけ、鳥の上に操作の案内を出す。鳥が動いてもついていく */
+  const canHold = (id) => grown(id) && window.Pet.has(id), holdTip = () => !S.held && Object.keys(S.birds).some(canHold);
+  function birdTip() {
+    const tap = S.taps < C.TAP_MAX, old = document.querySelector('.birdtip');
+    const b = (tap || holdTip()) && !yard.caption() && [...document.querySelectorAll('.land')[world.area].querySelectorAll('.perch')].find((e) => tap || canHold(e.dataset.id));
+    const kind = tap ? 'tap' : 'hold'; if (old && (old.parentNode !== b || old.dataset.kind !== kind)) old.remove();
     if (!b) return;
-    if (!old || old.parentNode !== b) b.insertAdjacentHTML('beforeend', `<span class="taptip" aria-hidden="true">タップで木の実${A.NUT}</span>`);
-    const { x } = world.at(b.dataset.id), t = b.querySelector('.taptip'); t.classList.toggle('l', x < 20); t.classList.toggle('r', x > 80); // 画面のはしでは内側へよせる
+    if (!b.querySelector('.birdtip')) b.insertAdjacentHTML('beforeend', `<span class="birdtip" data-kind="${kind}" aria-hidden="true">${tap ? 'タップで木の実' + A.NUT : '長押しで、なでる ♥'}</span>`);
+    const { x } = world.at(b.dataset.id), t = b.querySelector('.birdtip'); t.classList.toggle('l', x < 20); t.classList.toggle('r', x > 80); // 画面のはしでは内側へよせる
+    t.classList.toggle('up', C.stage(S.birds[b.dataset.id].lv) > 0); // ひなは小さいので、低いところに出す
   }
 
   $('nuts').innerHTML = A.NUT + ' ';
   function render() {
-    menu.draw(world.area); world.draw(); tapTip();
+    menu.draw(world.area); world.draw(); birdTip();
     $('nuts').lastChild.data = fmt(S.nuts); set($('rate'), `毎秒 ${fmt(C.rate(S))}`);
     const now = yard.caption(), g = now || `<b>めあて</b>${goal()}`; if ($('goal').dataset.t !== g) { $('goal').dataset.t = g; $('goal').innerHTML = g; $('goal').classList.toggle('now', !!now); }
   }
@@ -132,7 +136,7 @@
       const v = C.tapValue(S), { x, y, w } = world.at(d.id); C.earn(S, v); voice(d.id, Math.random() < 0.25 ? 'song' : 'call');
       const k = C.bond(S, d.id);
       b.classList.remove('pat'); void b.offsetWidth; b.classList.add('pat'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('pat'), 400);
-      float(x + (Math.random() * 6 - 3), y - w - (S.taps < C.TAP_MAX ? 9 : 0), '+' + fmt(v) + (k.lv > 1 ? ' ♥' : ''), A.NUT); if (S.taps < C.TAP_MAX) S.taps++;
+      float(x + (Math.random() * 6 - 3), y - w - (b.querySelector('.birdtip') ? 12 : 0), '+' + fmt(v) + (k.lv > 1 ? ' ♥' : ''), A.NUT); if (S.taps < C.TAP_MAX) S.taps++;
     },
     nest(d) {
       const n = S.nests[d.i]; if (!n) return;
