@@ -67,8 +67,8 @@
 
     /* メニュー「にわ」の上に出すところ */
     const seen = (area) => C.SCENES.filter((s) => s.area === area && S.scenes[s.id]).length;
-    const panel = (area) => (!YARDS[area] ? '' : `<section class="yard"><h3>庭づくり<small></small></h3><p class="lead">置いたもの、時間帯、庭にいる鳥しだいで、いろいろなできごとが起きます。買うのは最初の1回だけで、あとはいつでも置きかえられます。1つ買うと、つぎは少し高くなります。</p>
-      <div class="items">${C.ITEMS.filter((t) => t.area === area).map((t) => `<button data-act="item" data-id="${t.id}" data-key="item${t.id}" ${S.own.includes(t.id) ? `aria-pressed="${S.yard.includes(t.id)}"` : 'class="shop"'}>${icon(t.id)}<b>${t.name}</b><small>${t.note}</small>${S.own.includes(t.id) ? '' : `<em>${A.NUT}${C.fmt(Math.ceil(C.itemCost(S, t.id)))}</em>`}</button>`).join('')}</div>
+    const panel = (area) => (!YARDS[area] ? '' : `<section class="yard"><h3>庭づくり<small></small></h3><p class="lead">置いたもの、時間帯、庭にいる鳥しだいで、いろいろなできごとが起きます。</p>
+      <div class="items">${C.ITEMS.filter((t) => t.area === area).map((t) => `<button data-act="item" data-id="${t.id}" data-key="item${t.id}" ${S.own.includes(t.id) ? `aria-pressed="${S.yard.includes(t.id)}"` : 'class="shop"'}>${icon(t.id)}<b>${t.name}</b><small>${t.note}</small>${S.own.includes(t.id) ? `<em class="put">${S.yard.includes(t.id) ? 'タップで片づける' : 'タップで置く'}</em>` : `<em>${A.NUT}${C.fmt(Math.ceil(C.itemCost(S, t.id)))}</em>`}</button>`).join('')}</div>
       <button class="plain book" data-act="book" data-key="book">できごと帖<b>${seen(area)} / ${C.SCENES.filter((s) => s.area === area).length}</b></button></section>`);
     const live = (p, area) => { const e = p.querySelector('.yard h3 small'); if (e) set(e, `${S.yard.filter((i) => C.ITEM_BY_ID[i].area === area).length} / ${C.YARD_MAX}　いまは${C.DAY_NAME[C.dayPhase(Date.now())]}`); p.querySelectorAll('.items .shop').forEach((b) => b.classList.toggle('poor', C.itemCost(S, b.dataset.id) > S.nuts)); };
 
