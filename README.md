@@ -82,7 +82,7 @@ GitHub Pages では Settings → Pages で「Deploy from a branch」、`main` / 
 
 ## 変更したら
 
-JS・CSS・アイコンを変えたら、公開する前に `node tools/version.js` を実行します。`icon.svg` を変えたら、同じ絵の `icon.png`（96×96）と、iPad・iPhone用の `apple-touch-icon.png`（180×180、角を丸めず透明なし）も作り直します。
+JS・CSS・アイコンを変えたら、公開する前に `node tools/version.js` を実行します。`icon.svg` を変えたら、同じ絵の `icon.png`（96×96）と、iPad・iPhone用の `apple-touch-icon.png`（180×180、白地に少し小さくのせ、透明なし）も作り直します。
 `index.html` の `?v=…` が更新され、古いファイルが混ざらなくなります。忘れると `node --test` が失敗します。
 
 見た目や操作にかかわる変更は `node tools/screen.js 出力フォルダ` でも確かめられます（Mac の Chrome を使います）。
