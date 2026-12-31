@@ -126,6 +126,9 @@
   const rate = (s) => Object.keys(s.birds).reduce((a, id) => a + birdRate(s, id), 0);
   const tapValue = (s) => 1 + rate(s) * (0.1 + 0.05 * facLv(s, 'bath'));
 
+  /* 木の実を使う。使った量は、画面で「減った」と見せるためにためておき、takePaid で受けとる */
+  let paid = 0;
+  const pay = (s, c) => { s.nuts -= c; paid += c; }, takePaid = () => { const p = paid; paid = 0; return p; };
   const petValue = (s) => tapValue(s) * 20; // じっくりなでて、ごきげんが満ちたとき
 
   /* なでた回数で決まる、なつき度 */
@@ -165,7 +168,7 @@
     if (!s.birds[id]) return false;
     const p = feedPlan(s, id, want);
     if (p.cost > s.nuts) return false;
-    s.nuts -= p.cost; s.birds[id].lv += p.n; return true;
+    pay(s, p.cost); s.birds[id].lv += p.n; return true;
   }
 
   const areaOpen = (s, area) => !area || !!s.dex.houou;
@@ -174,7 +177,7 @@
   function buyEgg(s, id) {
     const c = eggCost(s, id);
     if (!areaOpen(s, areaOf(EGG_BY_ID[id])) || nestFree(s, areaOf(EGG_BY_ID[id])) < 1 || c > s.nuts) return false;
-    s.nuts -= c; s.bought[id] = (s.bought[id] || 0) + 1;
+    pay(s, c); s.bought[id] = (s.bought[id] || 0) + 1;
     const t = eggTime(s, id); s.nests.push({ egg: id, left: t, total: t }); return true;
   }
   const legendReady = (s, area) => { const all = SPECIES.filter((x) => x.r < 4 && areaOf(x) === area); return all.filter((x) => s.dex[x.id]).length >= (LIST[area].legendNeed || all.length); };
@@ -210,12 +213,12 @@
   function buyFac(s, id) {
     const c = facCost(s, id);
     if (!areaOpen(s, areaOf(FAC_BY_ID[id])) || facLv(s, id) >= FAC_BY_ID[id].max || c > s.nuts) return false;
-    s.nuts -= c; s.fac[id] = facLv(s, id) + 1; return true;
+    pay(s, c); s.fac[id] = facLv(s, id) + 1; return true;
   }
 
   /* 庭に置くものは、最初に1回だけ買う。どれも同じ値段で、1つ買うたびに、つぎが高くなる。さとやまと、ほかの場所ぜんぶで、べつべつに数える */
   function itemCost(s, id) { const far = ITEM_BY_ID[id].area > 0, n = s.own.filter((i) => ITEM_BY_ID[i].area > 0 === far).length; return far ? 1e10 * 1.5 ** n : 300 * 5 ** n; }
-  function buyItem(s, id) { const c = itemCost(s, id); if (s.own.includes(id) || c > s.nuts || !areaOpen(s, ITEM_BY_ID[id].area)) return false; s.nuts -= c; s.own.push(id); return true; }
+  function buyItem(s, id) { const c = itemCost(s, id); if (s.own.includes(id) || c > s.nuts || !areaOpen(s, ITEM_BY_ID[id].area)) return false; pay(s, c); s.own.push(id); return true; }
   /* 庭に置く、または片づける。場所ごとに YARD_MAX まで */
   function yardToggle(s, id) {
     if (!s.own.includes(id)) return 'buy';
@@ -270,7 +273,7 @@
   }
 
   const Core = { YARD_MAX, ITEMS, ITEM_BY_ID, SCENES, SCENE_BY_ID, itemCost, buyItem, yardToggle, sceneReady, DAY_NAME, finder, TIP_MAX, TAP_MAX, VOLUME, RARITY, AREAS, SHORT, areaOf, areaOpen, SPECIES, BY_ID, EGGS, EGG_BY_ID, FACILITIES, YOUNG, ADULT, STAR_MAX, newState, sanitize, facLv, nestCount, nestArea, nestFree,
-    stars, stage, birdRate, rate, tapValue, petValue, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
+    stars, stage, birdRate, rate, tapValue, petValue, takePaid, BONDS, bond, pat, earn, feedPlan, feed, eggCost, eggTime, buyEgg, oddsOf, hatch, facCost, buyFac,
     PLAYS, PLAY_BY_ID, playOpen, playEnd, offlineCap, advance, DAY_SEC, dayPhase, fmt, fmtTime, legendReady, cheer };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
 })(typeof window !== 'undefined' ? window : globalThis);

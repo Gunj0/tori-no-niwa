@@ -49,6 +49,11 @@ test('長押しの案内は、なでたことのない人にだけ出す', () =>
   const load = (o) => C.sanitize({ ...JSON.parse(JSON.stringify(C.newState(0))), ...o }, 0).held;
   assert.equal(load({}), false); assert.equal(load({ held: true }), true); assert.equal(load({ held: undefined }), false); assert.equal(load({ held: undefined, full: { suzume: 2 } }), true);
 });
+test('使った木の実の量を、受けとれる', () => {
+  const s = C.newState(0); s.nuts = 1e6; s.birds.suzume = { lv: 1 }; s.nests = []; C.takePaid();
+  assert.ok(C.feed(s, 'suzume', 1) && C.buyEgg(s, 'futsu') && C.buyFac(s, 'feeder') && C.buyItem(s, 'kaki')); assert.ok(Math.abs(C.takePaid() - (1e6 - s.nuts)) < 1e-6); assert.equal(C.takePaid(), 0);
+  s.auto = true; const n = s.nuts; C.advance(s, 0); assert.ok(n > s.nuts); assert.ok(Math.abs(C.takePaid() - (n - s.nuts)) < 1e-6);
+});
 test('数の表示', () => {
   assert.equal(C.fmt(9999), '9999'); assert.equal(C.fmt(10000), '1.00万'); assert.equal(C.fmt(123456789), '1.23億');
   assert.equal(C.fmt(1e8), '1.00億'); assert.equal(C.fmtTime(3700), '1時間1分');

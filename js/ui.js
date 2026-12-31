@@ -63,10 +63,22 @@
     t.classList.toggle('up', C.stage(S.birds[b.dataset.id].lv) > 0); // ひなは小さいので、低いところに出す
   }
 
-  $('nuts').innerHTML = A.NUT + ' ';
+  $('nuts').innerHTML = A.NUT + ' '; const nutsText = $('nuts').lastChild;
+  /* 使った木の実が、上の合計からこぼれ落ちる。続けて買うと足していき、自動ごはんは2秒に1回だけ、ひかえめに出す */
+  let fall = null, fallSum = 0, fallAt = -1e9, autoSum = 0;
+  function spend(auto) {
+    const p = C.takePaid(), now = performance.now(); if (document.hidden) { autoSum = 0; return; }
+    if (auto) { autoSum += p; if (!autoSum || now - fallAt < 2000) return; } else if (!p) return;
+    fallSum = auto ? autoSum : p + (fall && !fall.auto && now - fallAt < 700 ? fallSum : 0); if (auto) autoSum = 0;
+    fallAt = now; if (fall) fall.el.remove();
+    const el = document.createElement('span'); el.className = 'fall' + (auto ? ' auto' : ''); el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<b>−${fmt(Math.max(1, fallSum))}</b>${(auto ? [-1, 1] : [-1.6, -0.8, 0.8, 1.6, 0]).map((x, i) => `<i style="--x:${x};--d:${i * 0.05}s">${A.NUT}</i>`).join('')}`;
+    const mine = fall = { el, auto }; $('nuts').append(el); setTimeout(() => { el.remove(); if (fall === mine) fall = null; }, 1100);
+  }
+
   function render() {
     menu.draw(world.area); world.draw(); birdTip();
-    $('nuts').lastChild.data = fmt(S.nuts); set($('rate'), `毎秒 ${fmt(C.rate(S))}`);
+    nutsText.data = fmt(S.nuts); set($('rate'), `毎秒 ${fmt(C.rate(S))}`);
     const now = yard.caption(), g = now || `<b>めあて</b>${goal()}`; if ($('goal').dataset.t !== g) { $('goal').dataset.t = g; $('goal').innerHTML = g; $('goal').classList.toggle('now', !!now); }
   }
 
@@ -198,7 +210,7 @@
   document.addEventListener('click', (e) => {
     if (world.stray(e)) return;
     const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
-    ACT[b.dataset.act](b.dataset, b); render();
+    ACT[b.dataset.act](b.dataset, b); spend(false); render();
   });
 
   /* 音量のバー。動かしているあいだもBGMの大きさが変わり、鳥の声は指をはなすと試しに鳴く */
@@ -233,7 +245,7 @@
         <div class="pop pair">${names.map((n, i) => A.bird(C.SPECIES.find((s) => C.areaOf(s) === from + i).id)).join('')}</div>
         <p>${names.length > 1 ? 'それぞれの場所のたまごから、あわせて' : 'この場所のたまごから、'}${birds}種の鳥が新しくうまれます。</p><div class="acts"><button class="buy wide" data-act="visit" data-id="${from}">${names[0]}へ行く</button><button class="plain" data-act="close">あとで</button></div>`);
     }
-    visitor(Math.min(r.elapsed, 1)); yard.tick(Math.min(r.elapsed, 1)); render(); bgm(); world.tip();
+    visitor(Math.min(r.elapsed, 1)); yard.tick(Math.min(r.elapsed, 1)); spend(true); render(); bgm(); world.tip();
   }
   if (store.broken) dialog(`<h2>保存データを読めませんでした</h2><p>${store.from === 'old' ? '1つ前の控えから続けます。少し前の進みぐあいに戻っています。' : '控えもなかったので、はじめから始まります。'}</p><p>読めなかったデータは、消さずに残してあります。</p><textarea id="broken" readonly aria-label="読めなかったデータ"></textarea><div class="acts"><button class="plain" data-act="copyBroken">読めなかったデータをコピー</button>${close}</div>`);
   if (store.broken) $('broken').value = store.brokenText();
