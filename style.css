@@ -102,6 +102,15 @@ main { max-width: 1240px; margin: 0 auto; }
 .scene[data-time=yoru] { --snow1: #8fa5c4; --snow2: #6b82a6; --sea3: #2c6b80; }
 /* ことりのへや。夜は豆電球がともる */
 .wall { fill: var(--wall); } .wall-dot { fill: #fff; opacity: .28; } .floor { fill: var(--floor); } .cloth { fill: var(--cloth); } .wood1 { fill: var(--wood1); } .wood2 { fill: var(--wood2); }
+/* こうようのもり。葉の色 */
+.mo1 { fill: #d9512f; } .mo2 { fill: #ee8f34; } .mo3 { fill: #f2bd45; } .mo4 { fill: #c9783a; } .flow :is(.mo1, .mo2, .mo3, .mo4) { transition: fill 5s linear; }
+.scene[data-time=asa] { .mo1 { fill: #dd6a4a; } .mo2 { fill: #f0a452; } .mo3 { fill: #f4cb68; } .mo4 { fill: #cf8b54; } }
+.scene[data-time=yu] { .mo1 { fill: #b8402f; } .mo2 { fill: #cf7036; } .mo3 { fill: #d9983f; } .mo4 { fill: #a05f3a; } }
+.scene[data-time=yoru] { .mo1 { fill: #6e3540; } .mo2 { fill: #80513f; } .mo3 { fill: #857049; } .mo4 { fill: #5d4540; } }
+/* はすのいけ。花の色 */
+.hs1 { fill: #f08fb0; } .hs2 { fill: #fbd0de; } .flow :is(.hs1, .hs2) { transition: fill 5s linear; }
+.scene[data-time=yu] { .hs1 { fill: #d9799a; } .hs2 { fill: #f0b0b8; } }
+.scene[data-time=yoru] { .hs1 { fill: #7d5a86; } .hs2 { fill: #a68bb0; } }
 /* まち。夜は窓に明かりがつく */
 .bld1 { fill: var(--bld1); } .bld2 { fill: var(--bld2); }
 .scene { --bld1: #bccbd8; --bld2: #9db0c1; }
@@ -119,7 +128,7 @@ main { max-width: 1240px; margin: 0 auto; }
 .scene[data-time=asa] { --sea1: #93c4dd; --sea2: #6ea9cb; --sand: #f4dfb9; }
 .scene[data-time=yu] { --sea1: #d39a86; --sea2: #8d6f97; --sand: #dcae80; --wet: #a98068; --rock1: #a58578; --rock2: #765f63; }
 .scene[data-time=yoru] { --sea1: #32527f; --sea2: #263f69; --sand: #6d7280; --wet: #4d5568; --rock1: #596578; --rock2: #3d475b; }
-.perch:is([data-zone=wave], [data-zone=lake], [data-zone=pool], [data-zone=umi], [data-zone=irie]) .face { clip-path: inset(-80% -60% 12% -60%); }
+.perch:is([data-zone=wave], [data-zone=lake], [data-zone=pool], [data-zone=umi], [data-zone=irie], [data-zone=mizuumi], [data-zone=ike]) .face { clip-path: inset(-80% -60% 12% -60%); }
 .pair { display: flex; justify-content: center; flex-wrap: wrap; } .pair .bird { width: 27%; max-width: 110px; margin: 10px 2%; }
 .flock { position: absolute; inset: 0; isolation: isolate; }
 /* 鳥が隠れないよう、いつも鳥の後ろに置く */

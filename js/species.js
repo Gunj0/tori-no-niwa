@@ -164,11 +164,11 @@
     extra(m, { hc }) { // 頭の羽角
       if (ear) for (const s of [-1, 1]) for (let i = 0; i < 5; i++) m.feather((t) => ({ p: V.add(hc, [0.1 - 0.05 * i - 0.06 * t, 0.2 + ear[1] * (1 - i * 0.12) * t, s * (0.17 + 0.02 * i + ear[2] * t)]), n: V.norm([0.6, 0.2, s * (i - 2) * 0.3]) }), 0.05, ear[0], { c: V.mix(ear[0], pale, 0.4), from: 0.7, both: true }, 1);
     },
-    color: (c) => {
+    color: o.color || ((c) => {
       const w = Math.atan2(c.p[2], c.x + 0.1), s = ss(0.35, 0.8, Math.sin(w * streak)) * ss(-0.5, 0.2, Math.sin(c.y * 14 + 1.4 * Math.cos(w * 6.5))), h = horiz * ss(0.6, 0.9, Math.sin(c.y * 44 + Math.sin(w * 8)));
       const disc = ss(0.35, 0.3, c.eye) * ss(88, 74, c.a);
       return paint(pale, [body, h * 0.5], [dark, s * 0.85], [body, ss(0.06, -0.12, c.x)], [dark, ss(0.06, -0.12, c.x) * s * 0.5], [body, ss(0.0, 0.3, c.t)], [dark, c.H * ss(0.3, 0.8, Math.sin(c.a * 0.3) * Math.sin(c.e * 0.36)) * 0.6], [dark, c.H * ss(0.41, 0.35, c.eye) * ss(100, 82, c.a) * 0.8], [face, c.H * disc], [rim, c.H * ss(0.16, 0.1, c.eye)], [pale, c.H * ss(9, 5, c.a) * box(c.e, 4, 34, 6) * 0.7]);
-    },
+    }),
   });
 
   /* へびのような体。点 P をなめらかにつなぐ。R(t): 太さ、color(t, u): 色。bone -1 = 尾といっしょに動く */
